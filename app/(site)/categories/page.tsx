@@ -8,6 +8,8 @@ import { PLATFORMS, PLATFORM_ORDER } from "@/lib/platforms";
 
 export const metadata: Metadata = { title: "Browse open-source apps by platform", description: "Open-source apps for Android, iOS, Windows, macOS, Linux and web.", alternates: { canonical: "/categories" } };
 
+export const revalidate = 60;
+
 export default async function Categories() {
   await ensureRuntime();
   return (

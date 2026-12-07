@@ -9,7 +9,7 @@ import { getPlatformApps, safe } from "@/lib/github";
 import { catalogPlatform, catalogReady } from "@/lib/catalog";
 import { PLATFORMS, PLATFORM_ORDER, isPlatform } from "@/lib/platforms";
 
-export const revalidate = 3600;
+export const revalidate = 60; // admin changes (sponsors, featured, hidden) show up within ~1 minute
 export const dynamicParams = false;
 export const generateStaticParams = () => PLATFORM_ORDER.map((slug) => ({ slug }));
 

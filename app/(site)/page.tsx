@@ -9,7 +9,7 @@ import { getPlatformApps, safe, type App } from "@/lib/github";
 import { catalogFeatured, catalogPlatform, catalogReady, catalogSponsored } from "@/lib/catalog";
 import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
 
-export const revalidate = 3600;
+export const revalidate = 60; // admin changes (sponsors, featured, hidden) show up within ~1 minute
 
 export const metadata: Metadata = { title: { absolute: "GetFoss — free open-source apps for Android, iOS, Windows, macOS, Linux & web" }, alternates: { canonical: "/" } };
 

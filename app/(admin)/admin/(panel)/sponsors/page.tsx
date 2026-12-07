@@ -41,7 +41,7 @@ export default async function Sponsors() {
           );
         })}
       </div>
-      <p className="adm-hint">Changes reach the public pages within about an hour (they are cached); they take effect immediately for new visitors after the next refresh.</p>
+      <p className="adm-hint">Changes reach the public pages within about a minute.</p>
     </>
   );
 }
