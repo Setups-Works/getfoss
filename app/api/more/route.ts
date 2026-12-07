@@ -1,3 +1,4 @@
+import { allow, tooMany } from "@/lib/ratelimit";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import { NextResponse } from "next/server";
 import { discoverPage, pickAsset } from "@/lib/github";
@@ -9,6 +10,7 @@ export const dynamic = "force-dynamic";
 
 /** New apps beyond the catalog: GET /api/more?platform=android&page=1 */
 export async function GET(req: Request) {
+  if (!allow(req, "more", 20)) return tooMany();
   const sp = new URL(req.url).searchParams;
   const id = sp.get("platform") ?? "";
   const page = Math.min(8, Math.max(1, Number(sp.get("page")) || 1));

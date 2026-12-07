@@ -5,7 +5,10 @@ import { redirect } from "next/navigation";
 export const COOKIE = "gf_admin";
 const TTL_MS = 12 * 3600 * 1000;
 
-export const adminEnabled = () => !!process.env.ADMIN_PASSWORD;
+/** In production the admin also needs a strong, separate session secret (and a password); otherwise it stays switched off. */
+export const adminEnabled = () =>
+  !!process.env.ADMIN_PASSWORD && (process.env.NODE_ENV !== "production" || (process.env.ADMIN_SESSION_SECRET ?? "").length >= 32);
+export const weakPassword = () => (process.env.ADMIN_PASSWORD ?? "").length < 12;
 
 const secret = () =>
   process.env.ADMIN_SESSION_SECRET || createHash("sha256").update("getfoss-session:" + (process.env.ADMIN_PASSWORD ?? "")).digest("hex");

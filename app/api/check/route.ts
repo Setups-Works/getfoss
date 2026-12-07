@@ -1,3 +1,4 @@
+import { allow, tooMany } from "@/lib/ratelimit";
 import { NextResponse } from "next/server";
 import { getIcon, pickAsset } from "@/lib/github";
 import { loadRepo } from "@/lib/repo";
@@ -7,6 +8,7 @@ import { PLATFORMS, PLATFORM_ORDER } from "@/lib/platforms";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
+  if (!allow(req, "check", 20)) return tooMany();
   const repo = new URL(req.url).searchParams.get("repo")?.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "") ?? "";
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) {
     return NextResponse.json({ ok: false, error: "Enter a repository as owner/name, e.g. vercel/next.js" }, { status: 400 });

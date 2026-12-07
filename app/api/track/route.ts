@@ -1,3 +1,4 @@
+import { allow, tooMany } from "@/lib/ratelimit";
 import { NextResponse } from "next/server";
 import { record } from "@/lib/admin/stats";
 import { getSettings } from "@/lib/admin/settings";
@@ -11,6 +12,7 @@ const clip = (s: unknown, n: number) => (typeof s === "string" ? s.slice(0, n) :
 export async function POST(req: Request) {
   const quiet = new NextResponse(null, { status: 204 });
   try {
+    if (!allow(req, "track", 120)) return quiet;
     const h = req.headers;
     const ua = h.get("user-agent") ?? "";
     if (BOT.test(ua) || h.get("dnt") === "1" || (h.get("cookie") ?? "").includes("gf_admin=")) return quiet; // bots, Do-Not-Track, and the admins themselves

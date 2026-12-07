@@ -1,3 +1,4 @@
+import { allow, tooMany } from "@/lib/ratelimit";
 import { NextResponse } from "next/server";
 import { getSubmissions, saveSubmissions } from "@/lib/admin/data";
 import { REPO_RE } from "@/lib/admin/ops";
@@ -7,15 +8,8 @@ import { loadRepo } from "@/lib/repo";
 
 export const dynamic = "force-dynamic";
 
-// 5 requests per IP per hour (per server instance): enough to stop a script flooding the admin queue
-const hits = new Map<string, number[]>();
-
 export async function POST(req: Request) {
-  const ip = (req.headers.get("x-forwarded-for") ?? "local").split(",")[0].trim();
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
-  if (recent.length >= 5) return NextResponse.json({ ok: false, error: "Too many requests. Try again later." }, { status: 429 });
-  hits.set(ip, [...recent, now]);
+  if (!allow(req, "submit", 5, 3_600_000)) return tooMany(); // 5 per IP per hour: keeps scripts out of the admin queue
 
   let repo = "";
   try {

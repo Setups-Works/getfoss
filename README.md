@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src=".github/assets/logo.svg" alt="GetFoss logo" width="96" height="96">
+
 # GetFoss
 
 **The open-source app store.** A Play Store–style catalog of free and open-source apps for Android, iOS, Windows, macOS, Linux and the web.

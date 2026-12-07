@@ -10,7 +10,7 @@ export default function LoginPage() {
       <section className="card pad">
         <h1 className="h2">{SITE.name} admin</h1>
         {adminEnabled() ? <LoginForm /> : (
-          <p className="check-msg bad">Admin is disabled. Set <code>ADMIN_PASSWORD</code> (and <code>ADMIN_SESSION_SECRET</code>) in the server’s environment, then reload.</p>
+          <p className="check-msg bad">Admin is disabled. Set <code>ADMIN_PASSWORD</code> and a random <code>ADMIN_SESSION_SECRET</code> (32+ characters, e.g. <code>openssl rand -hex 32</code>) in the server’s environment, then reload.</p>
         )}
       </section>
     </main>

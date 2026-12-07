@@ -1,3 +1,4 @@
+import { allow, tooMany } from "@/lib/ratelimit";
 import { NextResponse } from "next/server";
 import { getReleases, pickAsset } from "@/lib/github";
 import { PLATFORMS, PLATFORM_ORDER } from "@/lib/platforms";
@@ -5,6 +6,7 @@ import { PLATFORMS, PLATFORM_ORDER } from "@/lib/platforms";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
+  if (!allow(req, "releases", 30)) return tooMany();
   const repo = new URL(req.url).searchParams.get("repo") ?? "";
   if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) return NextResponse.json({ error: "Bad repo" }, { status: 400 });
   const [owner, name] = repo.split("/");
