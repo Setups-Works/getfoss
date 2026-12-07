@@ -7,6 +7,7 @@ export interface Settings {
   googleVerify: string; // Search Console HTML-tag verification token
   bingVerify: string;   // Bing Webmaster verification token
   adsense: string;      // Google AdSense publisher id, e.g. ca-pub-1234567890123456
+  adsenseSlot: string;  // ad unit id for the app page sidebar
   track: boolean;       // built-in privacy-friendly analytics (the Analytics page)
 }
 
@@ -16,10 +17,12 @@ const DEFAULTS = (): Settings => ({
   googleVerify: process.env.GOOGLE_SITE_VERIFICATION ?? "",
   bingVerify: process.env.BING_SITE_VERIFICATION ?? "",
   adsense: process.env.ADSENSE_PUBLISHER_ID ?? "",
+  adsenseSlot: process.env.ADSENSE_SIDEBAR_SLOT ?? "",
   track: true,
 });
 
 export const VALID = {
+  adsenseSlot: /^\d{6,20}$/,
   adsense: /^ca-pub-\d{16}$/,
   ga4: /^G-[A-Z0-9]{4,14}$/,
   clarity: /^[a-z0-9]{6,16}$/,

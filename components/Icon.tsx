@@ -1,7 +1,11 @@
 import { BRAND } from "./brand-paths";
 import { OCTI } from "./octicon-paths";
+import { FA } from "./fa-paths";
 
 const P: Record<string, string> = {
+  // thin line versions for the bottom bar, to match the Font Awesome outline icons beside them
+  "line-search": "M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-4.300-4.300",
+  "line-menu": "M4 6h16M4 12h16M4 18h16",
   home: "M3 11 12 3l9 8M5 10v10h14V10",
   android: "M6 18V9h12v9a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1zM8 9a4 4 0 0 1 8 0M9 4 8 2M15 4l1-2M3 11v5M21 11v5",
   ios: "M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2",
@@ -45,6 +49,13 @@ const P: Record<string, string> = {
 };
 
 export function Icon({ n, size, filled }: { n: keyof typeof P | string; size?: number; filled?: boolean }) {
+  if (FA[n]) {
+    return (
+      <svg className="i glyph" viewBox={FA[n].box} style={{ ...(size ? { width: size, height: size } : {}), fill: "currentColor", stroke: "none" }} aria-hidden="true">
+        <path d={FA[n].d} />
+      </svg>
+    );
+  }
   if (BRAND[n]) {
     // official platform logos are solid shapes, not outlines
     return (

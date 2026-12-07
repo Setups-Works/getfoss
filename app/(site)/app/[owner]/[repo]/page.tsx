@@ -1,9 +1,11 @@
 import { AdSense } from "@/components/AdSense";
+import { SidebarAd } from "@/components/SidebarAd";
 import { adsAllowed } from "@/lib/ads";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { LicenseShield } from "@/components/LicenseShield";
 import { Icon } from "@/components/Icon";
 import { GhError, getIcon, getInstallCommands, getScreenshots, pickAsset, type Asset } from "@/lib/github";
 import { loadRepo } from "@/lib/repo";
@@ -138,7 +140,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
               <span><Icon n="fork" />{compact(app.forks)}</span>
               <span><Icon n="clock" />{ago(app.pushedAt)}</span>
             </div>
-            <h1>{app.name}</h1>
+            <h1>{app.name} <LicenseShield license={app.license} size={24} /></h1>
             <p className="desc">{app.description || "No description provided."}</p>
             <div className="tags">{app.topics.slice(0, 10).map((t) => <Link key={t} href={`/search?q=${t}`}>{t}</Link>)}</div>
           </article>
@@ -250,11 +252,13 @@ export default async function AppPage({ params, searchParams }: { params: Promis
               <span className="cap">Similar</span>
               {similar.map((s) => (
                 <Link key={s.fullName} href={`/app/${s.owner}/${s.name}`}>
-                  <AppIcon icon={s.icon} name={s.name} platform={appPlatform(s)} className="sim-ic" /><span className="n">{s.name}</span><small>★ {compact(s.stars)}</small>
+                  <AppIcon icon={s.icon} name={s.name} platform={appPlatform(s)} className="sim-ic" /><span className="n"><span>{s.name}</span><LicenseShield license={s.license} /></span><small>★ {compact(s.stars)}</small>
                 </Link>
               ))}
             </section>
           )}
+
+          {app.license && adsAllowed(app) && <SidebarAd key={app.fullName} />}
         </aside>
       </div>
     </>

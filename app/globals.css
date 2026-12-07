@@ -77,7 +77,11 @@ header.top{display:flex;align-items:center;gap:16px;height:60px}
 .ph b{font:700 1.6em/1 var(--font)}
 .ph svg.i{width:56%;height:56%;stroke-width:1.9}
 .app-tile .ic{width:72px;height:72px;border-radius:17px;margin-bottom:12px;aspect-ratio:1;flex:none}
-.app-tile .t{font-size:16px;font-weight:500;color:var(--text);line-height:22px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-tile .t{display:flex;align-items:center;justify-content:center;gap:4px;font-size:16px;font-weight:500;color:var(--text);line-height:22px;max-width:100%}
+.app-tile .t>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lic{display:inline-flex;flex:none;color:var(--success)}
+/* title: sit the shield on the text baseline, so it lines up with the letters rather than the line box */
+.hcard h1 .lic{vertical-align:baseline;position:relative;top:1px;margin-left:2px}
 .app-tile .v{font-size:14px;color:var(--text);margin-top:6px;line-height:20px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .app-tile .c{font-size:14px;color:var(--text-2);margin-top:2px;line-height:20px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .upd{position:absolute;left:12px;top:12px;width:22px;height:22px;border-radius:50%;background:var(--text-2);display:grid;place-items:center;z-index:2}
@@ -146,7 +150,8 @@ details.more summary::-webkit-details-marker{display:none}
 .sim a{display:flex;align-items:center;gap:12px;height:57px;padding:0 16px 0 24px;transition:background .15s}
 .sim a:hover{background:var(--surface-2)}
 .sim-ic{width:32px;height:32px;border-radius:8px;object-fit:contain;background:#fff;flex:none}
-.sim a .n{flex:1;color:var(--text);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sim a .n{flex:1;display:flex;align-items:center;gap:4px;color:var(--text);min-width:0}
+.sim a .n>span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sim a small{font-size:13px}
 .sim a:last-child{border-radius:0 0 16px 16px}
 
@@ -184,7 +189,7 @@ details.more summary::-webkit-details-marker{display:none}
   .hbrand{display:grid;place-items:center;flex:none}
   .search{height:48px;padding:0 12px 0 14px}
   .search input{font-size:15px}
-  .hbtn{margin-left:0}
+  .hbtn{display:none} /* the theme switch is in the bottom bar Menu */
   .gh-star{height:44px;padding:0 6px 0 12px}
   .gh-star .t{display:none}
   .gh-star:not(:has(b)){padding:0 12px}
@@ -318,9 +323,9 @@ details.more summary::-webkit-details-marker{display:none}
 @media (min-width:761px){.mmenu{display:none}}
 
 @media (max-width:760px){
-  .mnav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;height:calc(76px + env(safe-area-inset-bottom));padding:8px 8px env(safe-area-inset-bottom);background:var(--surface-3)}
-  .mnav a,.mnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--text-2);font-size:13px;font-weight:500;border-radius:12px}
-  .mnav svg.i{width:28px;height:28px}
+  .mnav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;display:flex;justify-content:space-around;height:68px;padding:6px;border-radius:999px;background:var(--bg);border:1px solid var(--surface-3);box-shadow:0 8px 24px rgba(0,0,0,.14)}
+  .mnav a,.mnav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-2);font-size:12px;line-height:16px;font-weight:500;border-radius:999px}
+  .mnav svg.i{width:24px;height:24px}
   .mnav .on{color:var(--text)}
   .mnav .on svg.i{color:var(--accent)}
   .wrap{padding-bottom:calc(110px + env(safe-area-inset-bottom))}

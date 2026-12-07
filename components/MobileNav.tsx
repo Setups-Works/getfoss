@@ -36,10 +36,10 @@ export function MobileNav() {
   return (
     <>
       <nav className="mnav" aria-label="Main">
-        <Link href="/" className={home ? "on" : ""}><Icon n="home" /><span>Home</span></Link>
-        <Link href="/categories" className={cats ? "on" : ""}><Icon n="grid" /><span>Categories</span></Link>
-        <button type="button" className={search ? "on" : ""} onClick={() => router.push("/search")}><Icon n="search" /><span>Search</span></button>
-        <button type="button" className={menu ? "on" : ""} onClick={() => setMenu(true)} aria-haspopup="dialog"><Icon n="menu" /><span>Menu</span></button>
+        <Link href="/" className={home ? "on" : ""}><Icon n="fa-house" /><span>Home</span></Link>
+        <Link href="/categories" className={cats ? "on" : ""}><Icon n="fa-list" /><span>Categories</span></Link>
+        <button type="button" className={search ? "on" : ""} onClick={() => router.push("/search")}><Icon n="line-search" /><span>Search</span></button>
+        <button type="button" className={menu ? "on" : ""} onClick={() => setMenu(true)} aria-haspopup="dialog"><Icon n="line-menu" /><span>Menu</span></button>
       </nav>
 
       {menu && createPortal(

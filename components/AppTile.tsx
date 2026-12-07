@@ -5,6 +5,7 @@ import { appPlatform } from "@/lib/icon";
 import { PLATFORMS, type PlatformId } from "@/lib/platforms";
 import { autoCategories, CATEGORIES } from "@/lib/categories";
 import { AppIcon } from "./AppIcon";
+import { LicenseShield } from "@/components/LicenseShield";
 import { Icon } from "./Icon";
 
 function badges(app: App): { text: string; cls: string }[] {
@@ -31,7 +32,7 @@ export function AppTile({ app, platform }: { app: App; platform?: PlatformId }) 
       )}
       {d?.file && d.size > 0 && <span className="size">{bytes(d.size)}</span>}
       <AppIcon icon={app.icon} name={app.name} platform={appPlatform(app, platform)} />
-      <span className="t">{app.name}</span>
+      <span className="t"><span>{app.name}</span><LicenseShield license={app.license} /></span>
       <span className="v">{app.version ?? `★ ${compact(app.stars)}`}</span>
       <span className="c">{app.version ? `★ ${compact(app.stars)} · ` : ""}{app.language ?? app.license}</span>
       {cat !== "other" && <span className="cat-bdg"><Icon n={CATEGORIES[cat].icon} />{CATEGORIES[cat].label}</span>}

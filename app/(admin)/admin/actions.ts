@@ -164,7 +164,9 @@ export async function saveIntegrations(_prev: { ok?: string; error?: string } | 
   const adsense = str(f, "adsense").toLowerCase().replace(/^pub-/, "ca-pub-");
   // accept a pasted <meta ... content="TOKEN"> as well as the bare token
   const googleVerify = (str(f, "googleVerify").match(/content="([^"]+)"/)?.[1] ?? str(f, "googleVerify")).trim();
+  const adsenseSlot = str(f, "adsenseSlot");
   const bad = [
+    adsenseSlot && !VALID.adsenseSlot.test(adsenseSlot) && "AdSense ad unit id is digits only.",
     adsense && !VALID.adsense.test(adsense) && "AdSense publisher id looks like ca-pub- followed by 16 digits.",
     ga4 && !VALID.ga4.test(ga4) && "Google Analytics id looks like G-XXXXXXXXXX.",
     clarity && !VALID.clarity.test(clarity) && "Clarity project id is 6-16 lowercase letters/digits.",
@@ -172,7 +174,7 @@ export async function saveIntegrations(_prev: { ok?: string; error?: string } | 
     bingVerify && !VALID.bingVerify.test(bingVerify) && "Bing token is 32 hex characters.",
   ].find(Boolean);
   if (bad) return { error: String(bad) };
-  await saveSettings({ adsense, ga4, clarity, googleVerify, bingVerify, track: f.get("track") === "on" });
+  await saveSettings({ adsense, adsenseSlot, ga4, clarity, googleVerify, bingVerify, track: f.get("track") === "on" });
   await audit("integrations");
   changed();
   return { ok: "Saved. Public pages pick this up within a minute." };
