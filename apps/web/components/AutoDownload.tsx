@@ -1,6 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { trackDownload } from "./Tracker";
 
 /**
  * Starts the download when the page was reached through a "Download app" link (?download=1). A visit
@@ -17,6 +18,7 @@ export function AutoDownload({ url }: { url: string }) {
     // an iPhone or iPad cannot install an APK
     if (/iPhone|iPad|iPod/.test(navigator.userAgent)) return;
     setStarted(true);
+    trackDownload(url);
     location.assign(url);
   }, [asked, url]);
 

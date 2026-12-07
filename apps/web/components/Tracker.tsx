@@ -8,6 +8,11 @@ const send = (body: object) => {
   try { navigator.sendBeacon("/api/track", JSON.stringify(body)); } catch { /* ignore */ }
 };
 
+/** For a download the page starts by itself, which no click listener sees. */
+export const trackDownload = (url: string) => {
+  if (!dnt()) send({ t: "dl", p: location.pathname, to: url });
+};
+
 /** Page views, app downloads + outbound-link clicks for the admin Analytics page. No cookies, honours Do Not Track. */
 export function Tracker() {
   const path = usePathname();

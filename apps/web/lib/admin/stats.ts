@@ -10,8 +10,10 @@ export interface Day {
   v: number; u: string[]; pages: Rec; apps: Rec; refs: Rec; utm: Rec; dev: Rec; geo: Rec; out: Rec; q: Rec;
   /** downloads: total, per app (owner/repo), per platform, per file ("owner/repo · file"), per country */
   d: number; dl: Rec; dlp: Rec; dlf: Rec; dlg: Rec;
+  /** the GetFoss app: new installs, phones that opened it, downloads made inside it; then by app, version, system and country */
+  ai: number; ao: number; ad: number; adl: Rec; av: Rec; aos: Rec; ag: Rec;
 }
-const empty = (): Day => ({ v: 0, u: [], pages: {}, apps: {}, refs: {}, utm: {}, dev: {}, geo: {}, out: {}, q: {}, d: 0, dl: {}, dlp: {}, dlf: {}, dlg: {} });
+const empty = (): Day => ({ v: 0, u: [], pages: {}, apps: {}, refs: {}, utm: {}, dev: {}, geo: {}, out: {}, q: {}, d: 0, dl: {}, dlp: {}, dlf: {}, dlg: {}, ai: 0, ao: 0, ad: 0, adl: {}, av: {}, aos: {}, ag: {} });
 
 const MAX_KEYS = 400, MAX_VISITORS = 5000;
 const bump = (r: Rec, k: string, n = 1) => { if (k) r[k] = (r[k] ?? 0) + n; };
@@ -20,12 +22,13 @@ function prune(r: Rec) {
   if (keys.length <= MAX_KEYS) return;
   keys.sort((a, b) => r[b] - r[a]).slice(MAX_KEYS).forEach((k) => delete r[k]);
 }
-const FIELDS = ["pages", "apps", "refs", "utm", "dev", "geo", "out", "q", "dl", "dlp", "dlf", "dlg"] as const;
+const FIELDS = ["pages", "apps", "refs", "utm", "dev", "geo", "out", "q", "dl", "dlp", "dlf", "dlg", "adl", "av", "aos", "ag"] as const;
 
 function merge(a: Day, b: Day): Day {
   const o = empty();
   o.v = a.v + b.v;
   o.d = (a.d ?? 0) + (b.d ?? 0);
+  for (const f of ["ai", "ao", "ad"] as const) o[f] = (a[f] ?? 0) + (b[f] ?? 0);
   o.u = [...new Set([...a.u, ...b.u])].slice(0, MAX_VISITORS);
   for (const f of FIELDS) {
     for (const k of Object.keys(a[f] ?? {})) bump(o[f], k, a[f][k]);
@@ -34,6 +37,9 @@ function merge(a: Day, b: Day): Day {
   }
   return o;
 }
+
+const INSTALLS = "app:installs"; // all-time, since the daily documents only cover a range
+export const totalInstalls = async () => (await store.get<number>(INSTALLS).catch(() => null)) ?? 0;
 
 export const dayKey = (d = new Date()) => d.toISOString().slice(0, 10);
 const buffer = new Map<string, Day>();
@@ -49,6 +55,7 @@ export function flush(): Promise<void> {
       try {
         const cur = (await store.get<Day>(`stats:${day}`)) ?? empty();
         await store.set(`stats:${day}`, merge({ ...empty(), ...cur }, d));
+        if (d.ai) await store.set(INSTALLS, ((await store.get<number>(INSTALLS)) ?? 0) + d.ai);
       } catch (e) {
         console.error("stats flush failed", e instanceof Error ? e.message : e);
       }
@@ -94,6 +101,27 @@ export function record(h: Hit) {
     bump(d.out, `${h.path} → ${h.to}`);
   }
   timer ??= setTimeout(() => void flush(), 8000);
+}
+
+export type AppHit = { os: string; version: string; country: string } & ({ type: "install" | "open" } | { type: "dl"; repo: string });
+
+/** A count sent by the GetFoss app. Written at once: these are rare, and a serverless instance may sleep before a timer fires. */
+export function recordApp(h: AppHit) {
+  const day = dayKey();
+  const d = buffer.get(day) ?? empty();
+  buffer.set(day, d);
+  if (h.type === "dl") {
+    d.ad++;
+    bump(d.adl, h.repo);
+  } else if (h.type === "install") {
+    d.ai++;
+    bump(d.ag, h.country || "Unknown");
+  } else {
+    d.ao++;
+    bump(d.av, h.version || "Unknown");
+    bump(d.aos, h.os);
+  }
+  return flush();
 }
 
 /** Last `days` days, oldest first, with anything still buffered included. */

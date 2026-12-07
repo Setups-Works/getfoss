@@ -135,6 +135,7 @@ Set `ADMIN_USERS` and `ADMIN_PASSWORD` and open `/admin` (the panel is hidden fr
 | **Add app** | Add any GitHub repo by hand |
 | **Sponsors** | Sell **sponsored listings**: pick an app, sponsor, dates and price; while live it is shown first on its platform pages and in a labelled "Sponsored" row on the home page |
 | **Blocklist** | Block repos or whole developers everywhere |
+| **App installs** | GetFoss APK downloads from GitHub, plus the app's anonymous counts: installs, daily openings, versions, and apps downloaded inside it |
 | **Integrations** | Google Analytics 4, Microsoft Clarity, Search Console and Bing verification, sitemap checklist |
 
 Admin data is stored in DynamoDB (`DDB_TABLE`) or a local JSON file. See [DEPLOY-AWS.md](DEPLOY-AWS.md): one command (`./deploy/deploy.sh`) deploys to AWS free tier (Amplify + DynamoDB) with the `getfoss.space` domain.

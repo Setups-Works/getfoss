@@ -3,6 +3,7 @@ import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
 import { AppState, Linking, ToastAndroid } from "react-native";
 import Installer, { type PackageDetails } from "../../modules/apk-installer";
+import { countDownload } from "./stats";
 
 // The app manager: what GetFoss has downloaded and installed on this phone.
 // Everything stays on the device. Android confirms each install and removal itself.
@@ -95,6 +96,7 @@ export function refresh() {
 
 /** Downloads a release file. APKs are managed here; anything else opens in the browser. */
 export function download(app: AppRef, url: string) {
+  countDownload(url);
   const match = url.match(/^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\/([^/]+)\/([^/?]+\.apk)$/i);
   if (!Installer || !match) return void Linking.openURL(url);
   const repo = `${app.owner}/${app.name}`;

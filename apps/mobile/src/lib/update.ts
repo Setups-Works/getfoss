@@ -1,15 +1,15 @@
 import type { ReleaseItem } from "@getfoss/shared/api";
-import Constants from "expo-constants";
 import { Alert } from "react-native";
 import { get } from "./api";
 import { canManage, download, install, installOf } from "./installs";
+import { VERSION } from "./version";
 
 // GetFoss updates itself from its own GitHub releases. Android confirms the install.
 
 const OWNER = "Setups-Works";
 const NAME = "getfoss";
 export const REPO_NAME = `${OWNER}/${NAME}`;
-export const VERSION = Constants.expoConfig?.version ?? "dev";
+export { VERSION };
 
 export interface AppRelease { tag: string; url: string; newer: boolean }
 

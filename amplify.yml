@@ -12,7 +12,8 @@ applications:
             - npm ci
         build:
           commands:
-            - env | grep -E '^(NEXT_PUBLIC_|GITHUB_|ADMIN_|DDB_|GOOGLE_SITE_|BING_SITE_|ADSENSE_)' >> apps/web/.env.production || true
+            # quoted, with $ escaped: unquoted, a # in a password starts a comment and a $ is expanded
+            - env | grep -E '^(NEXT_PUBLIC_|GITHUB_|ADMIN_|DDB_|GOOGLE_SITE_|BING_SITE_|ADSENSE_)' | sed -e 's/\$/\\$/g' -e "s/=/='/" -e "s/$/'/" >> apps/web/.env.production || true
             - npm run build
       artifacts:
         baseDirectory: apps/web/.next

@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { FloatingTabBar } from "@/components/FloatingTabBar";
 import { Splash } from "@/components/Splash";
 import "@/lib/settings"; // applies the saved light/dark choice at startup
+import { startCounting } from "@/lib/stats";
 import { useTheme } from "@/lib/theme";
 import { checkOnLaunch } from "@/lib/update";
 
@@ -15,6 +16,7 @@ export default function RootLayout() {
   const { c, dark } = useTheme();
   const base = dark ? DarkTheme : DefaultTheme;
   useEffect(() => void checkOnLaunch(), []);
+  useEffect(startCounting, []);
   return (
     <ThemeProvider value={{ ...base, colors: { ...base.colors, background: c.bg, card: c.bg, primary: c.accent, text: c.text } }}>
       <StatusBar style={dark ? "light" : "dark"} />

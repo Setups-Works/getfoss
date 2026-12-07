@@ -10,6 +10,8 @@ export interface Settings {
   first: PlatformId;
   accent: AccentName;
   links: LinkPref;
+  /** anonymous install and download counts */
+  stats: "on" | "off";
 }
 
 export type LinkPref = "app" | "browser";
@@ -31,6 +33,7 @@ let current: Settings = {
   first: isPlatform(first) ? first : Platform.OS === "android" ? "android" : "ios",
   accent: Object.hasOwn(ACCENTS, accent) ? (accent as AccentName) : "blue",
   links: Storage.getItemSync("links") === "browser" ? "browser" : "app",
+  stats: Storage.getItemSync("stats") === "off" ? "off" : "on",
 };
 
 /** Overrides the colour scheme for the whole app, native bars and glass included. */

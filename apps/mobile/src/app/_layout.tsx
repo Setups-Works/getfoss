@@ -1,8 +1,10 @@
 import { DarkTheme, DefaultTheme, ThemeProvider } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { StatusBar } from "expo-status-bar";
+import { useEffect } from "react";
 import { Splash } from "@/components/Splash";
 import "@/lib/settings"; // applies the saved light/dark choice at startup
+import { startCounting } from "@/lib/stats";
 import { useTheme } from "@/lib/theme";
 
 // open on Discover
@@ -11,6 +13,7 @@ export const unstable_settings = { anchor: "(discover)" };
 export default function RootLayout() {
   const { c, dark } = useTheme();
   const base = dark ? DarkTheme : DefaultTheme;
+  useEffect(startCounting, []);
   return (
     <ThemeProvider value={{ ...base, colors: { ...base.colors, background: c.bg, card: c.bg, primary: c.accent, text: c.text } }}>
       <StatusBar style="auto" />

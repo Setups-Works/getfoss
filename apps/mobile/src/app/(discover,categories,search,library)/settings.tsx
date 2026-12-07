@@ -25,6 +25,10 @@ const LINKS: { value: LinkPref; label: string }[] = [
   { value: "app", label: "Inside the app" },
   { value: "browser", label: "Phone’s browser" },
 ];
+const STATS: { value: "on" | "off"; label: string }[] = [
+  { value: "on", label: "On" },
+  { value: "off", label: "Off" },
+];
 const PLATFORM_OPTIONS = PLATFORM_ORDER.map((id) => ({ value: id, label: PLATFORMS[id].label }));
 
 const icon = (ios: RowIcon["ios"], android: RowIcon["android"], color: string): RowIcon => ({ ios, android, color });
@@ -32,7 +36,7 @@ const BLUE = "#0C85FF", GREEN = "#2FA84F", PURPLE = "#8A4FD8", ORANGE = "#E8871E
 
 export default function SettingsScreen() {
   const { c, dark } = useTheme();
-  const { theme, first, accent, links } = useSettings();
+  const { theme, first, accent, links, stats } = useSettings();
   const [cleared, setCleared] = useState(false);
   const [update, setUpdate] = useState<{ text: string; release?: AppRelease }>();
 
@@ -107,6 +111,12 @@ export default function SettingsScreen() {
         <Row label="Clear image cache" value={cleared ? "Cleared" : undefined} icon={icon("trash", "delete", RED)} onPress={clearCache} />
       </Section>
 
+      <Section title="Privacy" note="Counts installs, days the app is opened and downloads, so we know how GetFoss is used. Nothing identifies you or your phone.">
+        <Control label="Anonymous counts" icon={icon("chart.bar", "bar_chart", BLUE)}>
+          <FilterBar options={STATS} value={stats} onChange={(v) => setSetting("stats", v)} />
+        </Control>
+      </Section>
+
       <Section title="GetFoss">
         <Row label="Submit an app" icon={icon("plus.circle", "add_circle", BLUE)} onPress={() => router.push("/submit")} />
         <Row label="Website" icon={icon("globe", "public", PURPLE)} onPress={() => openLink(SITE)} />
@@ -115,7 +125,7 @@ export default function SettingsScreen() {
         <Row label="Share GetFoss" icon={icon("square.and.arrow.up", "share", GREEN)} onPress={() => void Share.share({ message: `GetFoss: free and open-source apps ${SITE}` })} />
       </Section>
 
-      <Section title="About" note="GetFoss links to each project's own release files and hosts none itself. No ads or tracking in this app.">
+      <Section title="About" note="GetFoss links to each project's own release files and hosts none itself. No ads in this app.">
         <Row label="About GetFoss" icon={icon("info.circle", "info", BLUE)} onPress={() => router.push("/about")} />
         <Row label="Contact" icon={icon("envelope", "mail", GREEN)} onPress={() => openLink(`${SITE}/contact`)} />
         <Row label="Privacy policy" icon={icon("hand.raised", "shield", PURPLE)} onPress={() => openLink(`${SITE}/privacy`)} />

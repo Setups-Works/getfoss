@@ -296,6 +296,12 @@ export async function getLatestRelease(owner: string, repo: string, revalidate =
   }
 }
 
+/** How often GitHub has served the APKs of each release, newest release first. */
+export async function getApkDownloads(owner: string, repo: string): Promise<{ tag: string; count: number }[]> {
+  const list = await gh<{ tag_name: string; assets: { name: string; download_count: number }[] }[]>(`/repos/${owner}/${repo}/releases?per_page=30`, 600);
+  return list.map((r) => ({ tag: r.tag_name, count: r.assets.reduce((n, a) => n + (/\.apk$/i.test(a.name) ? a.download_count : 0), 0) }));
+}
+
 const ICON_RULES: { re: RegExp; score: number }[] = [
   { re: /^fastlane\/metadata\/android\/[^/]+\/images\/icon\.(png|webp|jpe?g)$/i, score: 100 },
   { re: /(^|\/)ic_launcher-web\.png$/i, score: 98 },
