@@ -52,6 +52,7 @@ export function Sidebar() {
             <Icon n={it.icon} /><span className="lbl">{it.label}</span>
           </Link>
         ))}
+        <Link href="/categories" className={"nav-i" + (on("/categories") ? " active" : "")}><Icon n="fa-list" /><span className="lbl">Categories</span></Link>
       </nav>
       <p className="note">Every app is open source. Downloads come straight from the project’s GitHub releases.</p>
       <div className="foot">

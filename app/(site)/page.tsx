@@ -12,7 +12,7 @@ import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
 
 export const revalidate = 60; // admin changes (sponsors, featured, hidden) show up within ~1 minute
 
-export const metadata: Metadata = { title: { absolute: "GetFoss — free open-source apps for Android, iOS, Windows, macOS, Linux & web" }, alternates: { canonical: "/" } };
+export const metadata: Metadata = { title: { absolute: "GetFoss: free and open-source apps" }, alternates: { canonical: "/" } };
 
 const slides: Slide[] = [
   { over: "Welcome", title: "GetFoss: free and open-source apps, for every device you own", cta: "Start exploring", href: "/platform/android", bg: "linear-gradient(135deg,#1453B8,#3F8CFF)" },
@@ -52,7 +52,7 @@ export default async function Home() {
         <section className="sec" key={id} id={id}>
           <div className="sec-h">
             <h2>{PLATFORMS[id].label}</h2>
-            <Link className="link" href={`/platform/${id}`}>See all</Link>
+            <Link className="link" href={`/platform/${id}`}>All {PLATFORMS[id].label} apps</Link>
           </div>
           <Grid apps={lists[k]} platform={id} />
         </section>

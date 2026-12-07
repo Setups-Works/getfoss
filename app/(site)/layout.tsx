@@ -18,7 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
         <Header repo={SITE.repo || undefined} />
         {children}
         <footer className="site-foot">
-          <Link href="/about">About</Link><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link>
+          <Link href="/categories">Categories</Link><Link href="/submit">Submit an app</Link><Link href="/about">About</Link><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link>
         </footer>
       </main>
       <MobileNav />

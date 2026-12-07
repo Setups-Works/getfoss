@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isCategory(slug)) return {};
   const c = CATEGORIES[slug];
   return {
-    title: `Best open-source ${c.label.toLowerCase()} apps`,
+    title: `${c.label}: open-source apps`,
     description: c.blurb,
     alternates: { canonical: `/category/${slug}` },
     openGraph: { type: "website", url: `/category/${slug}`, title: `Open-source ${c.label.toLowerCase()} apps`, description: c.blurb, images: ["/opengraph-image"] },
@@ -44,7 +44,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <AdSense />
       <nav className="crumbs"><a href="/">Home</a><span>/</span><a href="/categories">Categories</a><span>/</span><span className="cur">{c.label}</span></nav>
       <section className="sec" style={{ marginTop: 24 }}>
-        <div className="sec-h"><h2>{c.label}</h2><span style={{ fontSize: 14 }}>{apps.length} apps</span></div>
+        <div className="sec-h"><h1>{c.label} apps</h1><span style={{ fontSize: 14 }}>{apps.length} apps</span></div>
         <p className="cat-sub">{c.blurb}</p>
         <div className="chips cat-plats" aria-label="Platform">
           <Link href={`/category/${slug}`} className={"chip sm" + (!platform ? " on" : "")}>Any platform</Link>

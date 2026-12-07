@@ -12,7 +12,7 @@ export const viewport = {
 
 const base: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: "GetFoss — free open-source apps for Android, iOS, Windows, macOS, Linux & web", template: "%s — GetFoss" },
+  title: { default: "GetFoss: free and open-source apps", template: "%s — GetFoss" },
   description: "Discover and download free, open-source apps for Android, iOS, Windows, macOS, Linux and the web. Direct download links from each project's GitHub releases.",
   applicationName: SITE.name,
   keywords: ["open source apps", "free software", "FOSS", "Android APK", "Windows apps", "macOS apps", "Linux apps", "self-hosted", "GitHub releases", "app store"],

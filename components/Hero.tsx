@@ -94,7 +94,7 @@ export function Hero({ slides }: { slides: Slide[] }) {
             <span style={{ position: "absolute", right: 120, bottom: -160, width: 340, height: 340, borderRadius: "50%", background: "rgba(0,0,0,.08)" }} />
             <div className="slide-c">
               <span className="over">{s.over}</span>
-              <h3>{s.title}</h3>
+              {k === 0 ? <h1>{s.title}</h1> : <h3>{s.title}</h3>}
               <Link className="sbtn" href={s.href} draggable={false} tabIndex={k === i ? 0 : -1}>{s.cta}</Link>
             </div>
           </div>

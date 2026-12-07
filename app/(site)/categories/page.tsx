@@ -7,7 +7,7 @@ import { catalogCategoryCounts, catalogCount } from "@/lib/catalog";
 import { CATEGORIES, CATEGORY_ORDER } from "@/lib/categories";
 import { PLATFORMS, PLATFORM_ORDER } from "@/lib/platforms";
 
-export const metadata: Metadata = { title: "Browse open-source apps by category", description: "Open-source apps by category (AI, developer tools, music & video, privacy and more) and by platform: Android, iOS, Windows, macOS, Linux and web.", alternates: { canonical: "/categories" } };
+export const metadata: Metadata = { title: "App categories", description: "Open-source apps by category (AI, developer tools, music & video, privacy and more) and by platform: Android, iOS, Windows, macOS, Linux and web.", alternates: { canonical: "/categories" } };
 
 export const revalidate = 60;
 
@@ -17,7 +17,7 @@ export default async function Categories() {
   return (
     <>
       <section className="sec" style={{ marginTop: 24 }}>
-        <div className="sec-h"><h2>Categories</h2></div>
+        <div className="sec-h"><h1>App categories</h1></div>
         <div className="cat-grid">
           {CATEGORY_ORDER.filter((id) => counts[id]).map((id) => (
             <Link key={id} href={`/category/${id}`} className="card cat-tile">

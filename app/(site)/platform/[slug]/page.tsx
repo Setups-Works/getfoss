@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!isPlatform(slug)) return {};
   const label = PLATFORMS[slug].label;
   return {
-    title: `Best open-source ${label} apps: free downloads`,
+    title: `Open-source ${label} apps`,
     description: BLURB[slug],
     alternates: { canonical: `/platform/${slug}` },
     openGraph: { type: "website", url: `/platform/${slug}`, title: `Open-source ${label} apps`, description: BLURB[slug], images: ["/opengraph-image"] },
@@ -55,7 +55,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
       <AdSense />
       <nav className="crumbs"><a href="/">Home</a><span>/</span><span className="cur">{PLATFORMS[slug].label}</span></nav>
       <section className="sec" style={{ marginTop: 24 }}>
-        <div className="sec-h"><h2>{PLATFORMS[slug].label}</h2><span style={{ fontSize: 14 }}>{apps.length} apps</span></div>
+        <div className="sec-h"><h1>{PLATFORMS[slug].label} apps</h1><span style={{ fontSize: 14 }}>{apps.length} apps</span></div>
         <p className="cat-sub">{BLURB[slug]}</p>
         {apps.length ? <MoreGrid apps={apps} platform={slug} /> : <Grid apps={apps} platform={slug} />}
       </section>
