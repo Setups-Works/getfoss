@@ -7,6 +7,7 @@ import { audit, getExtras, getOverrides, getSubmissions, saveExtras, saveOverrid
 import { addExtra, dispatchIngest, REPO_RE } from "@/lib/admin/ops";
 import { catalogEverything, isBlocked } from "@/lib/catalog";
 import { ensureRuntime } from "@/lib/admin/runtime";
+import { isCategory, MAX_CATEGORIES } from "@/lib/categories";
 import { invalidateRuntime } from "@/lib/admin/runtime";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -71,6 +72,12 @@ export async function saveDetails(f: FormData) {
   const n = str(f, "note").slice(0, 500);
   if (d) o.descriptions[app] = d; else delete o.descriptions[app];
   if (n) o.notes[app] = n; else delete o.notes[app];
+  // only present when the form shows category boxes; none ticked = back to the automatic guess
+  if (f.has("categories-shown")) {
+    const cats = [...new Set(f.getAll("category").map(String).filter(isCategory))].slice(0, MAX_CATEGORIES);
+    o.categories ??= {};
+    if (cats.length) o.categories[app] = cats; else delete o.categories[app];
+  }
   await saveOverrides(o);
   await audit("edit", app);
   changed();

@@ -1,6 +1,7 @@
 import raw from "@/data/catalog.json";
 import type { App } from "./github";
 import type { PlatformId } from "./platforms";
+import { autoCategories, isCategory, type CategoryId } from "./categories";
 import { runtime } from "./admin/runtime";
 
 interface Catalog { generatedAt: string; apps: App[] }
@@ -41,7 +42,18 @@ export function activeSponsors() {
 }
 export const isSponsored = (fullName: string) => activeSponsors().some((s) => lc(s.repo) === lc(fullName));
 
-/** What visitors see: hidden and blocked apps removed, admin description overrides applied. */
+/** The admin's chosen categories for an app, if any were set. */
+export function categoryOverride(fullName: string): CategoryId[] | undefined {
+  const c = runtime().o.categories?.[fullName]?.filter(isCategory);
+  return c?.length ? c : undefined;
+}
+
+/** An app's categories: the admin's choice, else the automatic guess from topics and description. */
+export function categoriesOf(a: Pick<App, "fullName" | "topics" | "description">): CategoryId[] {
+  return categoryOverride(a.fullName) ?? autoCategories(a);
+}
+
+/** What visitors see: hidden and blocked apps removed, admin description overrides applied, categories attached. */
 function visible(): App[] {
   const { o } = runtime();
   const hidden = new Set(o.hidden.map(lc));
@@ -49,7 +61,8 @@ function visible(): App[] {
   for (const a of catalogEverything()) {
     if (hidden.has(lc(a.fullName)) || isBlocked(a.fullName)) continue;
     const d = o.descriptions[a.fullName];
-    out.push(d ? { ...a, description: d } : a);
+    const app = d ? { ...a, description: d } : a;
+    out.push({ ...app, categories: categoriesOf(app) });
   }
   return out;
 }
@@ -120,6 +133,29 @@ export function catalogGet(fullName: string): App | undefined {
   return visible().find((a) => a.fullName.toLowerCase() === n);
 }
 
+/** Apps in a category, ranked like platform pages: sponsored, then featured, then by stars. */
+export function catalogCategory(id: CategoryId, n = 2000, platform?: PlatformId): App[] {
+  const feat = runtime().o.featured.map(lc);
+  const spon = activeSponsors().map((s) => lc(s.repo));
+  const rank = (a: App) => (spon.includes(lc(a.fullName)) ? 0 : feat.includes(lc(a.fullName)) ? 1 : 2);
+  return visible()
+    .filter((a) => a.categories?.includes(id) && (!platform || a.downloads?.[platform]))
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, n)
+    .map((a) => ({
+      ...a,
+      download: platform ? a.downloads?.[platform] : a.downloads ? Object.values(a.downloads)[0] : undefined,
+      ...(rank(a) === 0 ? { sponsored: true } : {}),
+    }));
+}
+
+/** How many visible apps are in each category. */
+export function catalogCategoryCounts(): Record<CategoryId, number> {
+  const out = {} as Record<CategoryId, number>;
+  for (const a of visible()) for (const c of a.categories ?? []) out[c] = (out[c] ?? 0) + 1;
+  return out;
+}
+
 export function catalogCount(id: PlatformId): number {
   return visible().filter((a) => a.downloads?.[id]).length;
 }
@@ -149,12 +185,14 @@ const GENERIC = new Set(["android", "ios", "windows", "linux", "macos", "mac", "
 export function catalogSimilar(app: App, n = 4): App[] {
   const mine = new Set(app.topics.filter((t) => !GENERIC.has(t)));
   const myPlats = new Set(Object.keys(app.downloads ?? {}));
+  const myCats = new Set<CategoryId>(categoriesOf(app).filter((c) => c !== "other"));
   return visible()
     .filter((a) => a.fullName !== app.fullName)
     .map((a) => {
       const topics = a.topics.filter((t) => mine.has(t)).length;
       const plats = Object.keys(a.downloads ?? {}).filter((p) => myPlats.has(p)).length;
-      return { a, s: topics * 10 + (topics ? plats * 2 : 0) + Math.log10(a.stars + 1) * 0.5 };
+      const cats = (a.categories ?? []).filter((c) => myCats.has(c)).length;
+      return { a, s: topics * 10 + cats * 4 + (topics ? plats * 2 : 0) + Math.log10(a.stars + 1) * 0.5 };
     })
     .filter((x) => x.s >= 10)
     .sort((x, y) => y.s - x.s)

@@ -1,3 +1,4 @@
+import type { CategoryId } from "./categories";
 import { githubToken } from "./auth";
 import { cacheGet, cacheSet } from "./diskcache";
 import { PLATFORMS, type PlatformId, platformsFromAssets } from "./platforms";
@@ -31,6 +32,8 @@ export interface App {
   installs?: { manager: string; cmd: string }[];
   /** Screenshots found in the README (set by the ingest job) */
   screenshots?: string[];
+  /** Category ids (set by the catalog: admin choice, else guessed from topics/description) */
+  categories?: CategoryId[];
 }
 
 export interface Download {
@@ -555,6 +558,16 @@ export async function getScreenshots(owner: string, repo: string, exclude?: stri
   const strong = picked.filter((p) => p.score === 2);
   const list = strong.length >= 2 ? strong : picked;
   return list.slice(0, max).map((p) => p.url);
+}
+
+/** A page of GitHub search results for a set of topics, merged and sorted by stars (used by category pages). */
+export async function discoverTopicsPage(topics: string[], minStars: number, page: number, perPage = 30): Promise<{ apps: App[]; end: boolean }> {
+  const lists = await Promise.all(
+    topics.map((t) => search(`topic:${t} stars:>${minStars} archived:false fork:false`, perPage, page)),
+  );
+  const seen = new Set<string>();
+  const apps = lists.flat().filter((a) => (seen.has(a.fullName) ? false : seen.add(a.fullName))).sort((a, b) => b.stars - a.stars);
+  return { apps, end: lists.every((l) => l.length < perPage * 0.5) || page * perPage >= 1000 };
 }
 
 /** One more page of GitHub search results for a platform (used by "Load more" once the catalog runs out). */

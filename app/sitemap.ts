@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
 import { catalogAll, catalogDate, catalogOwnerList, isBlocked } from "@/lib/catalog";
 import { PLATFORM_ORDER } from "@/lib/platforms";
+import { CATEGORY_ORDER } from "@/lib/categories";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await ensureRuntime();
@@ -11,6 +12,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: u("/"), lastModified: built, changeFrequency: "daily", priority: 1 },
     ...PLATFORM_ORDER.map((id) => ({ url: u(`/platform/${id}`), lastModified: built, changeFrequency: "daily" as const, priority: 0.9 })),
+    ...CATEGORY_ORDER.map((id) => ({ url: u(`/category/${id}`), lastModified: built, changeFrequency: "daily" as const, priority: 0.8 })),
     { url: u("/categories"), lastModified: built, changeFrequency: "weekly", priority: 0.7 },
     { url: u("/submit"), changeFrequency: "monthly", priority: 0.5 },
     { url: u("/about"), changeFrequency: "monthly", priority: 0.4 },

@@ -30,7 +30,7 @@ export function MobileNav() {
   };
 
   const home = path === "/";
-  const cats = path === "/categories" || path.startsWith("/platform/");
+  const cats = path === "/categories" || path.startsWith("/platform/") || path.startsWith("/category/");
   const search = path === "/search";
 
   return (

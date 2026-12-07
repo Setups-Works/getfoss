@@ -5,15 +5,27 @@ import { discoverPage, pickAsset } from "@/lib/github";
 import { reposBatch } from "@/lib/graphql";
 import { catalogPlatform, isBlocked } from "@/lib/catalog";
 import { isPlatform, type PlatformId } from "@/lib/platforms";
+import { isCategory } from "@/lib/categories";
+import { liveCategory } from "@/lib/categoryLive";
 
 export const dynamic = "force-dynamic";
 
-/** New apps beyond the catalog: GET /api/more?platform=android&page=1 */
+/** New apps beyond the catalog: GET /api/more?platform=android&page=1, or ?category=ai[&platform=linux]&page=2 */
 export async function GET(req: Request) {
   if (!allow(req, "more", 20)) return tooMany();
   const sp = new URL(req.url).searchParams;
   const id = sp.get("platform") ?? "";
   const page = Math.min(8, Math.max(1, Number(sp.get("page")) || 1));
+  const cat = sp.get("category") ?? "";
+  if (cat) {
+    if (!isCategory(cat)) return NextResponse.json({ apps: [], end: true });
+    await ensureRuntime();
+    try {
+      return NextResponse.json(await liveCategory(cat, Math.max(1, Number(sp.get("page")) || 1), isPlatform(id) ? id : undefined));
+    } catch {
+      return NextResponse.json({ apps: [], end: false, error: true });
+    }
+  }
   if (!isPlatform(id)) return NextResponse.json({ apps: [], end: true });
   await ensureRuntime();
   try {

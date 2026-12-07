@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { siteSchema } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { Analytics } from "@/components/Analytics";
+import { StarPrompt } from "@/components/StarPrompt";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -19,6 +20,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <MobileNav />
       <ToTop />
       <Analytics />
+      {SITE.repo && <StarPrompt repo={SITE.repo} />}
     </>
   );
 }

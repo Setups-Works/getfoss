@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Icon } from "@/components/Icon";
 import { GhError, getIcon, getInstallCommands, getScreenshots, pickAsset, type Asset } from "@/lib/github";
 import { loadRepo } from "@/lib/repo";
-import { catalogGet, catalogSimilar, isBlocked } from "@/lib/catalog";
+import { catalogGet, catalogSimilar, categoriesOf, isBlocked } from "@/lib/catalog";
+import { CATEGORIES } from "@/lib/categories";
 import { Busy } from "@/components/Busy";
 import { JsonLd } from "@/components/JsonLd";
 import { appDescription, appSchema, breadcrumbSchema, platformList } from "@/lib/seo";
@@ -86,6 +87,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
     catalogGet(app.fullName)?.screenshots ? Promise.resolve(catalogGet(app.fullName)!.screenshots!) : getScreenshots(owner, repo),
   ]);
   const icon = catalogGet(app.fullName)?.icon ?? liveIcon;
+  const cats = categoriesOf(app);
 
   // one direct download per platform
   const perPlatform: { p: PlatformId; a: Asset }[] = [];
@@ -164,6 +166,8 @@ export default async function AppPage({ params, searchParams }: { params: Promis
           <section className="card pad o2">
             <dl className="spec">
               <dt>Version</dt><dd>{release?.tag ?? "—"}</dd>
+              <dt>{cats.length > 1 ? "Categories" : "Category"}</dt>
+              <dd>{cats.map((c, i) => <span key={c}>{i > 0 && ", "}<Link className="link" href={`/category/${c}`}>{CATEGORIES[c].label}</Link></span>)}</dd>
               <dt>Developer</dt><dd><Link className="link" href={`/developer/${app.owner}`}>{app.owner}</Link></dd>
               <dt>License</dt><dd>{app.license ? `Free · Open source (${app.license})` : "No license specified"}</dd>
               <dt>Platforms</dt><dd>{perPlatform.length ? perPlatform.map((x) => PLATFORMS[x.p].label).join(", ") : installs.length ? "Command line" : "Source code"}</dd>

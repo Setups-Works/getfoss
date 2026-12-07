@@ -9,6 +9,7 @@ export interface Overrides {
   blockedOwners: string[]; // login
   descriptions: Record<string, string>; // fullName -> replacement description
   notes: Record<string, string>; // fullName -> private admin note
+  categories: Record<string, string[]>; // fullName -> admin-chosen category ids (replaces the automatic guess)
   sponsors: Sponsor[]; // paid placements
 }
 
@@ -35,7 +36,7 @@ export interface Submission {
 
 export interface AuditEntry { at: string; action: string; target?: string; by?: string }
 
-export const EMPTY: Overrides = { hidden: [], featured: [], blockedRepos: [], blockedOwners: [], descriptions: {}, notes: {}, sponsors: [] };
+export const EMPTY: Overrides = { hidden: [], featured: [], blockedRepos: [], blockedOwners: [], descriptions: {}, notes: {}, categories: {}, sponsors: [] };
 
 export const getOverrides = async (): Promise<Overrides> => ({ ...EMPTY, ...((await store.get<Overrides>("overrides")) ?? {}) });
 export const saveOverrides = (o: Overrides) => store.set("overrides", o);
