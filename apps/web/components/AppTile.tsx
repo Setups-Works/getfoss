@@ -19,9 +19,10 @@ function badges(app: App): { text: string; cls: string }[] {
   return out;
 }
 
-export function AppTile({ app, platform }: { app: App; platform?: PlatformId }) {
+export function AppTile({ app, platform, bare }: { app: App; platform?: PlatformId; bare?: boolean }) {
   const d = app.download;
-  const bs = badges(app);
+  // `bare`: lists of tools and skills, where having no release or installer is normal
+  const bs = badges(app).filter((b) => !bare || b.cls === "spon");
   // listed apps carry their categories (admin choice included); live GitHub results are guessed here
   const cat = (app.categories ?? autoCategories(app))[0];
   return (
@@ -41,12 +42,12 @@ export function AppTile({ app, platform }: { app: App; platform?: PlatformId }) 
   );
 }
 
-export function Grid({ apps, empty, platform }: { apps: App[]; empty?: React.ReactNode; platform?: PlatformId }) {
+export function Grid({ apps, empty, platform, bare }: { apps: App[]; empty?: React.ReactNode; platform?: PlatformId; bare?: boolean }) {
   if (!apps.length)
     return (
       <div className="empty">
         {empty ?? "No apps to show right now. This is usually the GitHub API rate limit — check GITHUB_TOKEN in .env.local and reload."}
       </div>
     );
-  return <div className="grid">{apps.map((a) => <AppTile key={a.fullName} app={a} platform={platform} />)}</div>;
+  return <div className="grid">{apps.map((a) => <AppTile key={a.fullName} app={a} platform={platform} bare={bare} />)}</div>;
 }

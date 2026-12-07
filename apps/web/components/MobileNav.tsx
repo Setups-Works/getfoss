@@ -51,6 +51,8 @@ export function MobileNav() {
             </div>
             <div className="modal-b menu-list">
               <Link href="/get-app?download=1" className="get">Download GetFoss app <Icon n="download" size={18} /></Link>
+              <Link href="/command-line">Command-line tools</Link>
+              <Link href="/agent-skills">AI agent skills</Link>
               <Link href="/about">About GetFoss</Link>
               <Link href="/submit">Submit an app</Link>
               <Link href="/privacy">Privacy</Link>

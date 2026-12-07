@@ -18,6 +18,8 @@ const ITEMS = [
   { href: "/platform/macos", icon: "macos", label: "macOS" },
   { href: "/platform/linux", icon: "linux", label: "Linux" },
   { href: "/platform/web", icon: "web", label: "Web" },
+  { href: "/command-line", icon: "terminal", label: "Command line" },
+  { href: "/agent-skills", icon: "sparkle", label: "AI agent skills" },
 ];
 
 export function Sidebar() {
