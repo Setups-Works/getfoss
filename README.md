@@ -8,7 +8,7 @@
 
 Every app is open source. Every download is a direct link to the project's own GitHub release. No accounts, no ads, no tracking.
 
-**[getfoss.space](https://getfoss.space)** · [Submit your app](https://getfoss.space/submit) · [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) · [List your app](https://github.com/Setups-Works/getfoss/issues/new?template=app_request.md) · [Contributing](CONTRIBUTING.md)
+**[getfoss.space](https://getfoss.space)** · [Submit your app](https://getfoss.space/submit) · [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) · [Contributing](CONTRIBUTING.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
