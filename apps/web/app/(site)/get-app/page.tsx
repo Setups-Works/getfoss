@@ -5,8 +5,7 @@ import { AutoDownload } from "@/components/AutoDownload";
 import { Icon } from "@/components/Icon";
 import { JsonLd } from "@/components/JsonLd";
 import { bytes } from "@/lib/format";
-import { pickAsset } from "@/lib/github";
-import { loadRepo } from "@/lib/repo";
+import { getLatestRelease, pickAsset } from "@/lib/github";
 import { abs, breadcrumbSchema } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 
@@ -16,13 +15,10 @@ export const revalidate = 600; // a new release is offered within about ten minu
 /** The newest APK of GetFoss itself, or null until one is released. */
 async function latestApk() {
   const [owner, repo] = new URL(SITE.repo).pathname.slice(1).split("/");
-  try {
-    const { release } = await loadRepo(owner, repo);
-    const file = release && pickAsset(release.assets, "android");
-    return file ? { ...file, tag: release.tag } : null;
-  } catch {
-    return null;
-  }
+  // not loadRepo(): it keeps GitHub's answer for an hour, which hid a new release for that long
+  const release = await getLatestRelease(owner, repo, revalidate);
+  const file = release && pickAsset(release.assets, "android");
+  return file ? { ...file, tag: release.tag } : null;
 }
 
 export default async function GetApp() {

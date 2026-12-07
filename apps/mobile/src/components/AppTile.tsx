@@ -5,6 +5,7 @@ import { Link } from "expo-router";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/lib/theme";
 import { AppIcon } from "./AppIcon";
+import { Stat } from "./Icon";
 import { LicenseShield } from "./LicenseShield";
 
 // Material 3 Expressive uses rounder containers than the site's 16px cards.
@@ -24,10 +25,11 @@ export function AppTile({ app, width }: { app: AppSummary; width: number }) {
           <Text numberOfLines={1} style={[styles.name, { color: c.text }]}>{app.name}</Text>
           <LicenseShield license={app.license} />
         </View>
-        <Text numberOfLines={1} style={[styles.line, { color: c.text }]}>{app.version ?? `★ ${compact(app.stars)}`}</Text>
-        <Text numberOfLines={1} style={[styles.line, { color: c.text2 }]}>
-          {app.version ? `★ ${compact(app.stars)} · ` : ""}{app.language ?? app.license}
-        </Text>
+        {app.version ? <Text numberOfLines={1} style={[styles.line, { color: c.text }]}>{app.version}</Text> : null}
+        <View style={styles.statRow}>
+          <Stat icon="star" label="Stars" value={compact(app.stars)} color={c.text2} style={styles.small} />
+          <Text numberOfLines={1} style={[styles.small, styles.language, { color: c.text2 }]}>{app.language ?? app.license}</Text>
+        </View>
         {app.sponsored && <Text style={[styles.line, { color: c.accent, fontWeight: "600" }]}>Sponsored</Text>}
       </Pressable>
     </Link>
@@ -39,4 +41,7 @@ const styles = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 12, maxWidth: "100%" },
   name: { flexShrink: 1, fontSize: 16, fontWeight: Platform.OS === "android" ? "700" : "600" },
   line: { fontSize: 13, marginTop: 3 },
+  statRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 3, maxWidth: "100%" },
+  small: { fontSize: 13 },
+  language: { flexShrink: 1 },
 });

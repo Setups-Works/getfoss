@@ -6,6 +6,7 @@ import { Text, View } from "react-native";
 import { Scroll } from "@/components/Scroll";
 import { ActionButton } from "@/components/ActionButton";
 import { Card } from "@/components/Card";
+import { Stat } from "@/components/Icon";
 import { Loading } from "@/components/Loading";
 import { Message } from "@/components/Message";
 import { WrapGrid } from "@/components/WrapGrid";
@@ -31,7 +32,10 @@ export default function Developer() {
               <Text style={{ color: c.text, fontSize: 28, fontWeight: "700" }}>{d.name || d.login}</Text>
               <Text style={{ color: c.text2, fontSize: 14 }}>@{d.login} · {d.type === "Organization" ? "Organization" : "Developer"}</Text>
               {d.bio ? <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{d.bio}</Text> : null}
-              <Text style={{ color: c.text2, fontSize: 14 }}>{compact(d.publicRepos)} repos · {compact(d.followers)} followers</Text>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
+                <Stat icon="repo" value={`${compact(d.publicRepos)} repos`} color={c.text2} />
+                <Stat icon="people" value={`${compact(d.followers)} followers`} color={c.text2} />
+              </View>
             </View>
           </Card>
           <ActionButton primary label="GitHub profile" onPress={() => openLink(d.url)} />

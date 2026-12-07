@@ -278,10 +278,10 @@ export async function getApp(owner: string, repo: string): Promise<App> {
   return toApp(await gh(`/repos/${owner}/${repo}`));
 }
 
-export async function getLatestRelease(owner: string, repo: string): Promise<Release | null> {
+export async function getLatestRelease(owner: string, repo: string, revalidate = 3600): Promise<Release | null> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const r = await gh<any>(`/repos/${owner}/${repo}/releases/latest`);
+    const r = await gh<any>(`/repos/${owner}/${repo}/releases/latest`, revalidate);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const assets: Asset[] = (r.assets ?? []).map((a: any) => ({
       name: a.name,

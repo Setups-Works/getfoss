@@ -27,7 +27,9 @@ export function VersionHistory({ repo, onDownload }: { repo: string; onDownload:
             key={r.tag}
             title={r.prerelease ? `${r.tag} (pre-release)` : r.tag}
             sub={ago(r.date)}
-            right={file ? `↓ ${bytes(file.size)}` : "Files ›"}
+            icon="tag"
+            rightIcon={file ? "download" : undefined}
+            right={file ? bytes(file.size) : "Files ›"}
             onPress={file ? () => onDownload(file.url) : all}
           />
         );

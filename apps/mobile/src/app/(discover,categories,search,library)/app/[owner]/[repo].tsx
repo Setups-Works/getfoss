@@ -15,6 +15,7 @@ import { Card, Item } from "@/components/Card";
 import { CopyItem, DownloadRow } from "@/components/CopyItem";
 import { DownloadButton } from "@/components/DownloadButton";
 import { HeaderButton } from "@/components/HeaderButton";
+import { Stat } from "@/components/Icon";
 import { LicenseShield } from "@/components/LicenseShield";
 import { Loading } from "@/components/Loading";
 import { Markdown } from "@/components/Markdown";
@@ -90,7 +91,11 @@ export default function AppDetail() {
             <LicenseShield license={app.license} size={24} />
           </View>
           {(release?.tag ?? app.version) ? <Text style={[styles.version, { color: c.text2 }]}>Version {(release?.tag ?? app.version)!.replace(/^v/i, "")}</Text> : null}
-          <Text style={{ color: c.text2, fontSize: 14 }}>★ {compact(app.stars)}   ⑂ {compact(app.forks)}   Updated {ago(app.pushedAt).toLowerCase()}</Text>
+          <View style={styles.stats}>
+            <Stat icon="star" label="Stars" value={compact(app.stars)} color={c.text2} />
+            <Stat icon="fork" label="Forks" value={compact(app.forks)} color={c.text2} />
+            <Stat icon="clock" value={`Updated ${ago(app.pushedAt).toLowerCase()}`} color={c.text2} />
+          </View>
           <Text style={[styles.body, { color: c.text }]}>{app.description || "No description provided."}</Text>
           {app.topics.length > 0 && (
             <View style={styles.tags}>
@@ -138,21 +143,21 @@ export default function AppDetail() {
       ) : null}
 
       <Section title="Details">
-        <Row label="Version" value={release?.tag ?? app.version ?? "—"} />
-        {release && <Row label="Released" value={ago(release.date)} />}
-        <Row label="Developer" value={app.owner} onPress={() => router.push({ pathname: "/developer/[login]", params: { login: app.owner } })} />
+        <Row glyph="tag" label="Version" value={release?.tag ?? app.version ?? "—"} />
+        {release && <Row glyph="clock" label="Released" value={ago(release.date)} />}
+        <Row glyph="person" label="Developer" value={app.owner} onPress={() => router.push({ pathname: "/developer/[login]", params: { login: app.owner } })} />
         {categories.map((id) => (
-          <Row key={id} label="Category" value={CATEGORIES[id].label} onPress={() => router.push({ pathname: "/browse", params: { category: id } })} />
+          <Row key={id} glyph="grid" label="Category" value={CATEGORIES[id].label} onPress={() => router.push({ pathname: "/browse", params: { category: id } })} />
         ))}
-        <Row label="License" value={app.license || "Not specified"} />
-        <Row label="Platforms" value={platforms.length ? platforms.join(", ") : installs.length ? "Command line" : "Source code"} />
-        {app.language ? <Row label="Language" value={app.language} /> : null}
-        {playId ? <Row label="Package" value={playId} /> : null}
+        <Row glyph="law" label="License" value={app.license || "Not specified"} />
+        <Row glyph="download" label="Platforms" value={platforms.length ? platforms.join(", ") : installs.length ? "Command line" : "Source code"} />
+        {app.language ? <Row glyph="code" label="Language" value={app.language} /> : null}
+        {playId ? <Row glyph="box" label="Package" value={playId} /> : null}
       </Section>
 
       {(downloads.length > 0 || files.length > 0) && (
         <Card title="Downloads">
-          {downloads.map((d) => <Item key={d.platform} title={PLATFORMS[d.platform].label} sub={d.name} right={bytes(d.size)} onPress={() => download(d.url)} />)}
+          {downloads.map((d) => <Item key={d.platform} icon={d.platform} title={PLATFORMS[d.platform].label} sub={d.name} right={bytes(d.size)} onPress={() => download(d.url)} />)}
           {allFiles && files.map((f) => <Item key={f.name} title={f.name} right={bytes(f.size)} onPress={() => download(f.url)} />)}
           {files.length > 0 && <Text style={more} onPress={() => setAllFiles(!allFiles)}>{allFiles ? "Hide other files" : `${files.length} more files`}</Text>}
         </Card>
@@ -187,6 +192,7 @@ export default function AppDetail() {
 const styles = StyleSheet.create({
   page: { padding: 16, gap: 16, paddingBottom: 40 },
   version: { fontSize: 15, marginTop: -6 },
+  stats: { flexDirection: "row", flexWrap: "wrap", columnGap: 16, rowGap: 6 },
   downloadRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   round: { width: 56, height: 56, borderRadius: 28, overflow: "hidden", alignItems: "center", justifyContent: "center" },
   roundLogo: { width: 26, height: 26 },

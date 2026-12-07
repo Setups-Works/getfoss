@@ -2,6 +2,7 @@ import { radius } from "@getfoss/shared/theme";
 import type { ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/lib/theme";
+import { Icon, type IconName } from "./Icon";
 
 const CORNER = Platform.OS === "android" ? 28 : radius.card + 8;
 
@@ -17,14 +18,16 @@ export function Card({ title, small, children }: { title?: string; small?: boole
 }
 
 /** A tappable file inside a card. */
-export function Item({ title, sub, right, onPress }: { title: string; sub?: string; right?: string; onPress: () => void }) {
+export function Item({ title, sub, right, icon, rightIcon, onPress }: { title: string; sub?: string; right?: string; icon?: IconName; rightIcon?: IconName; onPress: () => void }) {
   const { c } = useTheme();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} android_ripple={{ color: c.surface3 }} style={({ pressed }) => [styles.item, { backgroundColor: pressed ? c.surface3 : c.surface2 }]}>
+      {icon && <Icon name={icon} size={22} color={c.text} />}
       <View style={{ flex: 1 }}>
         <Text style={{ color: c.text, fontSize: 15, fontWeight: "600" }}>{title}</Text>
         {sub && <Text numberOfLines={1} style={{ color: c.text2, fontSize: 13 }}>{sub}</Text>}
       </View>
+      {rightIcon && <Icon name={rightIcon} color={c.text2} />}
       {right && <Text style={{ color: c.text2, fontSize: 13 }}>{right}</Text>}
     </Pressable>
   );

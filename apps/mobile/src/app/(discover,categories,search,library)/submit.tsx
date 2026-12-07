@@ -6,6 +6,7 @@ import { Text, TextInput, View } from "react-native";
 import { Scroll } from "@/components/Scroll";
 import { ActionButton } from "@/components/ActionButton";
 import { AppIcon } from "@/components/AppIcon";
+import { Stat } from "@/components/Icon";
 import { Card } from "@/components/Card";
 import { Loading } from "@/components/Loading";
 import { post, API_URL } from "@/lib/api";
@@ -80,7 +81,11 @@ export default function Submit() {
               <AppIcon app={{ icon: res.app.icon ?? undefined, name: res.app.fullName, platform: res.app.platform ?? undefined }} size={56} />
               <View style={{ flex: 1 }}>
                 <Text style={{ color: c.text, fontSize: 17, fontWeight: "700" }}>{res.app.fullName}</Text>
-                <Text style={{ color: c.text2 }}>★ {compact(res.app.stars)} · {res.app.license || "no license"}{res.version ? ` · ${res.version}` : ""}</Text>
+                <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 4, marginTop: 4 }}>
+                  <Stat icon="star" label="Stars" value={compact(res.app.stars)} color={c.text2} />
+                  <Stat icon="law" label="License" value={res.app.license || "no license"} color={c.text2} />
+                  {res.version ? <Stat icon="tag" label="Version" value={res.version} color={c.text2} /> : null}
+                </View>
               </View>
             </View>
             {res.listed && <Text style={{ color: c.success, marginTop: 12 }}>Already listed on GetFoss.</Text>}
