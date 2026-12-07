@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
+import { LogoMark } from "./Sidebar";
 
-export interface Slide { over: string; title: string; cta: string; href: string; bg: string }
+export interface Slide { over: string; title: string; cta: string; href: string; bg: string; logo?: boolean }
 
 export function Hero({ slides }: { slides: Slide[] }) {
   const root = useRef<HTMLElement>(null);
@@ -14,6 +15,7 @@ export function Hero({ slides }: { slides: Slide[] }) {
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const moved = useRef(false); // true once a drag passed the click threshold
   const n = slides.length;
+  const main = slides.findIndex((s) => !s.logo); // the slide that carries the page's h1
 
   useEffect(() => {
     const f = () => {
@@ -93,8 +95,12 @@ export function Hero({ slides }: { slides: Slide[] }) {
             <span style={{ position: "absolute", right: -80, top: -60, width: 520, height: 520, borderRadius: "50%", border: "70px solid rgba(255,255,255,.08)" }} />
             <span style={{ position: "absolute", right: 120, bottom: -160, width: 340, height: 340, borderRadius: "50%", background: "rgba(0,0,0,.08)" }} />
             <div className="slide-c">
-              <span className="over">{s.over}</span>
-              {k === 0 ? <h1>{s.title}</h1> : <h3>{s.title}</h3>}
+              {s.logo ? (
+                <div className="slide-top"><span className="slide-logo"><LogoMark size={28} /></span><span className="over">{s.over}</span></div>
+              ) : (
+                <span className="over">{s.over}</span>
+              )}
+              {k === main ? <h1>{s.title}</h1> : <h3>{s.title}</h3>}
               <Link className="sbtn" href={s.href} draggable={false} tabIndex={k === i ? 0 : -1}>{s.cta}</Link>
             </div>
           </div>

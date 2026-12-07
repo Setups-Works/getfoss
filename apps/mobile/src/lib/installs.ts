@@ -143,6 +143,8 @@ const subscribe = (f: () => void) => {
   return () => void listeners.delete(f);
 };
 
+export const installOf = (repo: string): Install | undefined => current[repo];
+
 export const useInstalls = () => useSyncExternalStore(subscribe, () => current);
 
 if (Installer) {

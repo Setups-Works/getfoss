@@ -1,5 +1,5 @@
 # Builds the Android APK.
-#  - pull requests and pushes to monorepo-mobile that touch the app, and manual runs: the APK is a workflow artifact
+#  - pull requests and pushes to main that touch the app, and manual runs: the APK is a workflow artifact
 #  - tags like v1.0.0 (matching apps/mobile/app.json): a signed APK is attached to a GitHub release
 #
 # Signing uses these repository secrets: ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD,
@@ -11,7 +11,8 @@ on:
   pull_request:
     paths: ["apps/mobile/**", "packages/shared/**", "package-lock.json", ".github/workflows/android.yml"]
   push:
-    branches: [monorepo-mobile]
+    branches: [main, monorepo-mobile]
+    paths: ["apps/mobile/**", "packages/shared/**", "package-lock.json", ".github/workflows/android.yml"] # not applied to tags
     tags: ["v*"]
 permissions: { contents: read }
 jobs:

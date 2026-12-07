@@ -1,7 +1,5 @@
-import type { ReleaseItem } from "@getfoss/shared/api";
 import { PLATFORM_ORDER, PLATFORMS } from "@getfoss/shared/platforms";
 import { colors, radius } from "@getfoss/shared/theme";
-import Constants from "expo-constants";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
@@ -9,15 +7,15 @@ import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { FilterBar } from "@/components/FilterBar";
 import { Scroll } from "@/components/Scroll";
 import { Control, Row, type RowIcon, Section } from "@/components/Section";
-import { API_URL, get } from "@/lib/api";
+import { API_URL } from "@/lib/api";
+import { canManage } from "@/lib/installs";
 import { openLink } from "@/lib/links";
 import { ACCENTS, type AccentName, type LinkPref, setSetting, type ThemePref, useSettings } from "@/lib/settings";
 import { useTheme } from "@/lib/theme";
+import { type AppRelease, findRelease, REPO_NAME, startUpdate, VERSION } from "@/lib/update";
 
 const SITE = "https://getfoss.space";
-const REPO_NAME = "Setups-Works/getfoss";
 const REPO = `https://github.com/${REPO_NAME}`;
-const VERSION = Constants.expoConfig?.version ?? "dev";
 const THEMES: { value: ThemePref; label: string }[] = [
   { value: "system", label: "System" },
   { value: "light", label: "Light" },
@@ -36,7 +34,7 @@ export default function SettingsScreen() {
   const { c, dark } = useTheme();
   const { theme, first, accent, links } = useSettings();
   const [cleared, setCleared] = useState(false);
-  const [update, setUpdate] = useState<{ text: string; url?: string }>();
+  const [update, setUpdate] = useState<{ text: string; release?: AppRelease }>();
 
   const clearCache = async () => {
     await Promise.all([Image.clearMemoryCache(), Image.clearDiskCache()]);
@@ -45,14 +43,16 @@ export default function SettingsScreen() {
 
   // compares with the newest GitHub release that carries an Android app file
   const checkUpdate = async () => {
-    if (update?.url) return openLink(update.url);
+    if (update?.release) {
+      // the built Android app installs it here; elsewhere the release page opens
+      return canManage ? startUpdate(update.release) : openLink(`${REPO}/releases/tag/${update.release.tag}`);
+    }
     setUpdate({ text: "Checking…" });
     try {
-      const releases = await get<ReleaseItem[]>(`/api/releases?repo=${REPO_NAME}`);
-      const latest = releases.find((r) => !r.prerelease && r.downloads.some((d) => d.platform === "android"));
-      if (!latest) setUpdate({ text: "No app release yet" });
-      else if (latest.tag.replace(/^v/, "") === VERSION) setUpdate({ text: "Up to date" });
-      else setUpdate({ text: `${latest.tag} available`, url: `${REPO}/releases/tag/${latest.tag}` });
+      const release = await findRelease();
+      if (!release) setUpdate({ text: "No app release yet" });
+      else if (!release.newer) setUpdate({ text: "Up to date" });
+      else setUpdate({ text: canManage ? `Install ${release.tag}` : `${release.tag} available`, release });
     } catch {
       setUpdate({ text: "Could not check" });
     }

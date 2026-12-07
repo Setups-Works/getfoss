@@ -15,6 +15,7 @@ export const revalidate = 60; // admin changes (sponsors, featured, hidden) show
 export const metadata: Metadata = { title: { absolute: "GetFoss: free and open-source apps" }, alternates: { canonical: "/" } };
 
 const slides: Slide[] = [
+  { over: "Now on mobile", title: "GetFoss is now on Android: download, install and update apps from your phone", cta: "Get the app", href: "/get-app?download=1", bg: "linear-gradient(135deg,#0061E0,var(--accent))", logo: true },
   { over: "Welcome", title: "GetFoss: free and open-source apps, for every device you own", cta: "Start exploring", href: "/platform/android", bg: "linear-gradient(135deg,#1453B8,#3F8CFF)" },
   { over: "Linux", title: "The best open-source desktop apps for Linux", cta: "Browse Linux", href: "/platform/linux", bg: "linear-gradient(160deg,#3A2430,#8A3A2E 60%,#D9783A)" },
   { over: "Android", title: "Replace your closed-source apps with FOSS alternatives", cta: "Browse Android", href: "/platform/android", bg: "linear-gradient(135deg,#2F7D32,#66B53F)" },
