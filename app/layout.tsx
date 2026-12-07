@@ -1,0 +1,29 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import { SITE } from "@/lib/site";
+
+export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" } as const;
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE.url),
+  title: { default: "GetFoss — free open-source apps for Android, iOS, Windows, macOS, Linux & web", template: "%s — GetFoss" },
+  description: "Discover and download free, open-source apps for Android, iOS, Windows, macOS, Linux and the web. Direct download links from each project's GitHub releases. No ads, no tracking.",
+  applicationName: SITE.name,
+  keywords: ["open source apps", "free software", "FOSS", "Android APK", "Windows apps", "macOS apps", "Linux apps", "self-hosted", "GitHub releases", "app store"],
+  alternates: { canonical: "/" },
+  openGraph: { type: "website", siteName: SITE.name, locale: "en_US", url: "/" },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
+  category: "technology",
+};
+
+const themeScript = `try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}`;
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en" data-theme="light" suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+      <body>{children}</body>
+    </html>
+  );
+}

@@ -1,0 +1,53 @@
+import { ensureRuntime } from "@/lib/admin/runtime";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { JsonLd } from "@/components/JsonLd";
+import { itemListSchema } from "@/lib/seo";
+import { Hero, type Slide } from "@/components/Hero";
+import { Grid } from "@/components/AppTile";
+import { getPlatformApps, safe, type App } from "@/lib/github";
+import { catalogFeatured, catalogPlatform, catalogReady } from "@/lib/catalog";
+import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
+
+export const revalidate = 3600;
+
+export const metadata: Metadata = { title: { absolute: "GetFoss — free open-source apps for Android, iOS, Windows, macOS, Linux & web" }, alternates: { canonical: "/" } };
+
+const slides: Slide[] = [
+  { over: "Welcome", title: "GetFoss: free and open-source apps, for every device you own", cta: "Start exploring", href: "/platform/android", bg: "linear-gradient(135deg,#1453B8,#3F8CFF)" },
+  { over: "Linux", title: "The best open-source desktop apps for Linux", cta: "Browse Linux", href: "/platform/linux", bg: "linear-gradient(160deg,#3A2430,#8A3A2E 60%,#D9783A)" },
+  { over: "Android", title: "Replace your closed-source apps with FOSS alternatives", cta: "Browse Android", href: "/platform/android", bg: "linear-gradient(135deg,#2F7D32,#66B53F)" },
+  { over: "Self-hosted", title: "Run your own services: web apps you can host anywhere", cta: "Browse web apps", href: "/platform/web", bg: "linear-gradient(135deg,#5B2A9E,#A45BE0)" },
+];
+
+async function load(id: PlatformId): Promise<App[]> {
+  // Catalog first (fast, no API calls); live GitHub only if the ingest hasn't run yet.
+  return catalogReady ? catalogPlatform(id, 8) : safe(getPlatformApps(id, 8), []);
+}
+
+export default async function Home() {
+  await ensureRuntime();
+  const lists = await Promise.all(PLATFORM_ORDER.map(load));
+  const picks = catalogFeatured(8);
+  return (
+    <>
+      <JsonLd data={itemListSchema("Featured open-source apps", lists.flat(), "/")} />
+      <Hero slides={slides} />
+      {picks.length > 0 && (
+        <section className="sec" id="picks">
+          <div className="sec-h"><h2>Editor’s picks</h2></div>
+          <Grid apps={picks} />
+        </section>
+      )}
+      {PLATFORM_ORDER.map((id, k) => (
+        <section className="sec" key={id} id={id}>
+          <div className="sec-h">
+            <h2>{PLATFORMS[id].label}</h2>
+            <Link className="link" href={`/platform/${id}`}>See all</Link>
+          </div>
+          <Grid apps={lists[k]} platform={id} />
+        </section>
+      ))}
+    </>
+  );
+}

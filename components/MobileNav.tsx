@@ -1,0 +1,68 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Icon } from "./Icon";
+
+export function MobileNav() {
+  const path = usePathname();
+  const router = useRouter();
+  const [menu, setMenu] = useState(false);
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => setMenu(false), [path]);
+  useEffect(() => setDark(document.documentElement.dataset.theme === "dark"), [menu]);
+  useEffect(() => {
+    if (!menu) return;
+    const k = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    addEventListener("keydown", k);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { removeEventListener("keydown", k); document.body.style.overflow = prev; };
+  }, [menu]);
+
+  const toggleTheme = () => {
+    const next = dark ? "light" : "dark";
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem("theme", next);
+    setDark(!dark);
+  };
+
+  const home = path === "/";
+  const cats = path === "/categories" || path.startsWith("/platform/");
+  const search = path === "/search";
+
+  return (
+    <>
+      <nav className="mnav" aria-label="Main">
+        <Link href="/" className={home ? "on" : ""}><Icon n="home" /><span>Home</span></Link>
+        <Link href="/categories" className={cats ? "on" : ""}><Icon n="grid" /><span>Categories</span></Link>
+        <button type="button" className={search ? "on" : ""} onClick={() => router.push("/search")}><Icon n="search" /><span>Search</span></button>
+        <button type="button" className={menu ? "on" : ""} onClick={() => setMenu(true)} aria-haspopup="dialog"><Icon n="menu" /><span>Menu</span></button>
+      </nav>
+
+      {menu && createPortal(
+        <div className="modal-bg mmenu" onMouseDown={(e) => e.target === e.currentTarget && setMenu(false)}>
+          <div className="modal" role="dialog" aria-modal="true" aria-label="Menu">
+            <div className="modal-h">
+              <h2>Menu</h2>
+              <button type="button" className="modal-x" onClick={() => setMenu(false)} aria-label="Close"><Icon n="close" /></button>
+            </div>
+            <div className="modal-b menu-list">
+              <Link href="/about">About GetFoss</Link>
+              <Link href="/submit">Submit an app</Link>
+              <Link href="/privacy">Privacy</Link>
+              <Link href="/contact">Contact</Link>
+              <a href="https://github.com" target="_blank" rel="noreferrer">GitHub <Icon n="external" size={18} /></a>
+              <button type="button" onClick={toggleTheme}>
+                {dark ? "Light mode" : "Dark mode"} <Icon n={dark ? "sun" : "moon"} size={20} />
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
+  );
+}

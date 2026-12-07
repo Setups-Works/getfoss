@@ -1,0 +1,147 @@
+"use server";
+import { cookies, headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { adminEnabled, clearFails, COOKIE, createToken, loginBlocked, passwordOk, recordFail, requireAdmin } from "@/lib/admin/auth";
+import { audit, getExtras, getOverrides, getSubmissions, saveExtras, saveOverrides, saveSubmissions } from "@/lib/admin/data";
+import { addExtra, dispatchIngest, REPO_RE } from "@/lib/admin/ops";
+import { invalidateRuntime } from "@/lib/admin/runtime";
+
+const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
+const toggle = (list: string[], v: string) => (list.some((x) => x.toLowerCase() === v.toLowerCase()) ? list.filter((x) => x.toLowerCase() !== v.toLowerCase()) : [...list, v]);
+
+/** After any change: drop the snapshot and re-render every public page. */
+function changed() {
+  invalidateRuntime();
+  revalidatePath("/", "layout");
+}
+
+export async function login(_prev: { error?: string } | undefined, f: FormData): Promise<{ error?: string }> {
+  if (!adminEnabled()) return { error: "Admin is disabled: set ADMIN_PASSWORD on the server." };
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "local").split(",")[0].trim();
+  if (loginBlocked(ip)) return { error: "Too many attempts. Try again in 15 minutes." };
+  if (!passwordOk(str(f, "password"))) {
+    recordFail(ip);
+    return { error: "Wrong password." };
+  }
+  clearFails(ip);
+  (await cookies()).set(COOKIE, createToken(), { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 12 * 3600 });
+  await audit("login");
+  redirect("/admin");
+}
+
+export async function logout() {
+  (await cookies()).delete(COOKIE);
+  redirect("/admin/login");
+}
+
+export async function toggleHidden(f: FormData) {
+  await requireAdmin();
+  const app = str(f, "app");
+  if (!REPO_RE.test(app)) return;
+  const o = await getOverrides();
+  o.hidden = toggle(o.hidden, app);
+  await saveOverrides(o);
+  await audit(o.hidden.includes(app) ? "hide" : "unhide", app);
+  changed();
+}
+
+export async function toggleFeatured(f: FormData) {
+  await requireAdmin();
+  const app = str(f, "app");
+  if (!REPO_RE.test(app)) return;
+  const o = await getOverrides();
+  o.featured = toggle(o.featured, app);
+  await saveOverrides(o);
+  await audit(o.featured.includes(app) ? "feature" : "unfeature", app);
+  changed();
+}
+
+export async function saveDetails(f: FormData) {
+  await requireAdmin();
+  const app = str(f, "app");
+  if (!REPO_RE.test(app)) return;
+  const o = await getOverrides();
+  const d = str(f, "description").slice(0, 400);
+  const n = str(f, "note").slice(0, 500);
+  if (d) o.descriptions[app] = d; else delete o.descriptions[app];
+  if (n) o.notes[app] = n; else delete o.notes[app];
+  await saveOverrides(o);
+  await audit("edit", app);
+  changed();
+}
+
+export async function addBlock(f: FormData) {
+  await requireAdmin();
+  const kind = str(f, "kind");
+  const value = str(f, "value").replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
+  const o = await getOverrides();
+  if (kind === "repo" && REPO_RE.test(value) && !o.blockedRepos.includes(value)) o.blockedRepos.push(value);
+  else if (kind === "owner" && /^[\w.-]+$/.test(value) && !o.blockedOwners.includes(value)) o.blockedOwners.push(value);
+  else return;
+  await saveOverrides(o);
+  await audit(`block-${kind}`, value);
+  changed();
+}
+
+export async function removeBlock(f: FormData) {
+  await requireAdmin();
+  const kind = str(f, "kind");
+  const value = str(f, "value");
+  const o = await getOverrides();
+  if (kind === "repo") o.blockedRepos = o.blockedRepos.filter((x) => x !== value);
+  else o.blockedOwners = o.blockedOwners.filter((x) => x !== value);
+  await saveOverrides(o);
+  await audit(`unblock-${kind}`, value);
+  changed();
+}
+
+export async function addApp(_prev: { ok?: string; error?: string } | undefined, f: FormData): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin();
+  const repo = str(f, "repo").replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, "");
+  if (!REPO_RE.test(repo)) return { error: "Enter a repository as owner/name." };
+  try {
+    const app = await addExtra(repo);
+    changed();
+    return { ok: `Added ${app.fullName}${app.downloads ? ` (${Object.keys(app.downloads).join(", ")})` : " (no installers found, listed as a repository)"}.` };
+  } catch (e) {
+    return { error: e instanceof Error && /404/.test(e.message) ? "Repository not found (or private)." : "GitHub didn't answer. Try again in a minute." };
+  }
+}
+
+export async function removeExtra(f: FormData) {
+  await requireAdmin();
+  const app = str(f, "app");
+  await saveExtras((await getExtras()).filter((a) => a.fullName !== app));
+  await audit("remove-app", app);
+  changed();
+}
+
+export async function decideSubmission(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id");
+  const approve = str(f, "decision") === "approve";
+  const list = await getSubmissions();
+  const s = list.find((x) => x.id === id);
+  if (!s || s.status !== "pending") return;
+  if (approve) {
+    try {
+      await addExtra(s.fullName);
+    } catch {
+      return; // couldn't fetch it: leave pending so it can be retried
+    }
+  }
+  s.status = approve ? "approved" : "rejected";
+  s.decidedAt = new Date().toISOString();
+  await saveSubmissions(list);
+  await audit(approve ? "approve" : "reject", s.fullName);
+  changed();
+}
+
+export async function runIngest(_prev: { ok?: boolean; message?: string } | undefined): Promise<{ ok?: boolean; message?: string }> {
+  await requireAdmin();
+  const r = await dispatchIngest();
+  await audit(r.ok ? "ingest-started" : "ingest-failed");
+  return r;
+}

@@ -1,0 +1,238 @@
+import { ensureRuntime } from "@/lib/admin/runtime";
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import { Icon } from "@/components/Icon";
+import { GhError, getIcon, getInstallCommands, getScreenshots, pickAsset, type Asset } from "@/lib/github";
+import { loadRepo } from "@/lib/repo";
+import { catalogGet, catalogSimilar, isBlocked } from "@/lib/catalog";
+import { Busy } from "@/components/Busy";
+import { JsonLd } from "@/components/JsonLd";
+import { appDescription, appSchema, breadcrumbSchema, platformList } from "@/lib/seo";
+import { appPlatform, PLATFORM_BG } from "@/lib/icon";
+import { AppIcon } from "@/components/AppIcon";
+import { CopyCommand, CopyPrimary } from "@/components/CopyCommand";
+import { ReleasesModal } from "@/components/ReleasesModal";
+import { BackButton } from "@/components/BackButton";
+import { Markdown } from "@/components/Markdown";
+import { Expandable } from "@/components/Expandable";
+import { ShareButton } from "@/components/ShareButton";
+import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
+import { ago, bytes, compact, isRecent } from "@/lib/format";
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: { params: Promise<{ owner: string; repo: string }> }): Promise<Metadata> {
+  const { owner, repo } = await params;
+  await ensureRuntime();
+  if (isBlocked(`${owner}/${repo}`)) return { title: "App not found", robots: { index: false } };
+  let app;
+  try {
+    app = (await loadRepo(owner, repo)).app;
+  } catch (e) {
+    const known = catalogGet(`${owner}/${repo}`);
+    if (!known) return { title: e instanceof GhError && e.missing ? "App not found" : `${repo} by ${owner}`, robots: { index: false } };
+    app = known;
+  }
+  const plats = platformList(app);
+  const where = plats.length ? ` for ${plats.map((p) => PLATFORMS[p].label).join(", ")}` : "";
+  const title = `${app.name}${where}: free open-source download`;
+  const description = appDescription(app, plats);
+  const path = `/app/${app.owner}/${app.name}`;
+  return {
+    title,
+    description,
+    keywords: [app.name, `${app.name} download`, `${app.name} open source`, ...app.topics.slice(0, 8)],
+    alternates: { canonical: path },
+    authors: [{ name: app.owner, url: `/developer/${app.owner}` }],
+    // repos with no license/release stay reachable but aren't pushed into the index
+    robots: app.license ? { index: true, follow: true } : { index: false, follow: true },
+    openGraph: { type: "website", url: path, title: `${app.name}${where}`, description },
+    twitter: { card: "summary_large_image", title: `${app.name}${where}`, description },
+  };
+}
+
+export default async function AppPage({ params }: { params: Promise<{ owner: string; repo: string }> }) {
+  const { owner, repo } = await params;
+  await ensureRuntime();
+  if (isBlocked(`${owner}/${repo}`)) notFound();
+  let app, release;
+  try {
+    ({ app, release } = await loadRepo(owner, repo));
+  } catch (e) {
+    const known = catalogGet(`${owner}/${repo}`);
+    if (known) { app = known; release = null; } // GitHub is busy but the catalog still knows this app
+    else if (e instanceof GhError && !e.missing) return <Busy what={`${owner}/${repo}`} />;
+    else notFound();
+  }
+  const [similar, liveIcon, installs, shots] = await Promise.all([
+    Promise.resolve(catalogSimilar(app, 4)),
+    catalogGet(app.fullName)?.icon ? Promise.resolve(undefined) : getIcon(owner, repo),
+    catalogGet(app.fullName)?.installs ? Promise.resolve(catalogGet(app.fullName)!.installs!) : getInstallCommands(owner, repo),
+    catalogGet(app.fullName)?.screenshots ? Promise.resolve(catalogGet(app.fullName)!.screenshots!) : getScreenshots(owner, repo),
+  ]);
+  const icon = catalogGet(app.fullName)?.icon ?? liveIcon;
+
+  // one direct download per platform
+  const perPlatform: { p: PlatformId; a: Asset }[] = [];
+  if (release) {
+    for (const p of PLATFORM_ORDER) {
+      if (p === "web") continue;
+      const a = pickAsset(release.assets, p);
+      if (a) perPlatform.push({ p, a });
+    }
+  }
+  const platform = perPlatform[0]?.p ?? appPlatform(app);
+  const used = new Set(perPlatform.map((x) => x.a.name));
+  const others = release?.assets.filter((a) => !used.has(a.name)) ?? [];
+  const primary = perPlatform[0];
+
+  const schemaPlats = perPlatform.length ? perPlatform.map((x) => x.p) : platformList(app);
+  return (
+    <>
+      <JsonLd
+        data={[
+          appSchema(app, { platforms: schemaPlats, release, icon, downloadUrl: primary?.a.url }),
+          breadcrumbSchema([{ name: "Home", path: "/" }, { name: schemaPlats[0] ? PLATFORMS[schemaPlats[0]].label : "Apps", path: schemaPlats[0] ? `/platform/${schemaPlats[0]}` : "/" }, { name: app.name, path: `/app/${app.owner}/${app.name}` }]),
+        ]}
+      />
+      <nav className="crumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link><span>/</span><Link href={`/developer/${app.owner}`}>{app.owner}</Link><span>/</span><span className="cur">{app.name}</span>
+      </nav>
+      <div className="detail">
+        <div className="col">
+          <article className="card hcard o1">
+            <div className="band" style={!icon && platform ? { background: PLATFORM_BG[platform], opacity: 0.35 } : undefined}>{icon && /* eslint-disable-next-line @next/next/no-img-element */ <img src={icon} alt="" />}</div>
+            <BackButton />
+            {isRecent(app.pushedAt) && <span className="badge-up">UPDATED</span>}
+            <AppIcon icon={icon} name={app.name} platform={platform} className="big-ic" />
+            <div className="acts">
+              <ShareButton title={app.name} />
+              <a href={app.url} target="_blank" rel="noreferrer" aria-label="View on GitHub"><Icon n="github" /></a>
+              {app.homepage && <a href={app.homepage} target="_blank" rel="noreferrer" aria-label="Website"><Icon n="external" /></a>}
+            </div>
+            <div className="meta">
+              <span><Icon n="star" filled />{compact(app.stars)}</span>
+              <span><Icon n="fork" />{compact(app.forks)}</span>
+              <span><Icon n="clock" />{ago(app.pushedAt)}</span>
+            </div>
+            <h1>{app.name}</h1>
+            <p className="desc">{app.description || "No description provided."}</p>
+            <div className="tags">{app.topics.slice(0, 10).map((t) => <Link key={t} href={`/search?q=${t}`}>{t}</Link>)}</div>
+          </article>
+
+          {shots.length > 0 && (
+            <section className="card pad o1 shots" aria-label="Screenshots">
+              <h2 className="h2">Screenshots</h2>
+              <div className="shots-row">
+                {shots.map((u, i) => (
+                  <a key={u} href={u} target="_blank" rel="noreferrer" aria-label={`Screenshot ${i + 1}`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={u} alt={`${app.name} screenshot ${i + 1}`} loading="lazy" referrerPolicy="no-referrer" />
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
+          {release?.body && (
+            <section className="card pad o4">
+              <h2 className="h2">What’s new in {release.tag}</h2>
+              <Expandable max={360}><Markdown>{release.body.slice(0, 20000)}</Markdown></Expandable>
+            </section>
+          )}
+        </div>
+
+        <aside className="col">
+          <section className="card pad o2">
+            <dl className="spec">
+              <dt>Version</dt><dd>{release?.tag ?? "—"}</dd>
+              <dt>Developer</dt><dd><Link className="link" href={`/developer/${app.owner}`}>{app.owner}</Link></dd>
+              <dt>License</dt><dd>{app.license ? `Free · Open source (${app.license})` : "No license specified"}</dd>
+              <dt>Platforms</dt><dd>{perPlatform.length ? perPlatform.map((x) => PLATFORMS[x.p].label).join(", ") : installs.length ? "Command line" : "Source code"}</dd>
+              {app.language && (<><dt>Language</dt><dd>{app.language}</dd></>)}
+              {release && (<><dt>Released</dt><dd>{ago(release.publishedAt)}</dd></>)}
+            </dl>
+            {primary ? (
+              <a className="btn-dl" href={primary.a.url}>
+                <Icon n="download" size={20} />Download for {PLATFORMS[primary.p].label} ({bytes(primary.a.size)})
+              </a>
+            ) : installs.length > 0 ? (
+              <>
+                <CopyPrimary cmd={installs[0].cmd} />
+                {app.homepage && (
+                  <a className="btn-2" href={app.homepage} target="_blank" rel="noreferrer">Open website</a>
+                )}
+              </>
+            ) : (
+              <>
+                <CopyPrimary cmd={`git clone ${app.url}.git`} label="Copy clone command" />
+                {app.homepage && (
+                  <a className="btn-2" href={app.homepage} target="_blank" rel="noreferrer">Open website</a>
+                )}
+              </>
+            )}
+            {release && <ReleasesModal repo={app.fullName} repoUrl={app.url} />}
+            <div className="safe"><Icon n="shield" size={22} /><span>{app.license ? `Open source · license ${app.license}` : "Public repository · no license file"}</span></div>
+          </section>
+
+          {!primary && (
+            <section className="card pad o3">
+              <h2 className="h2" style={{ fontSize: 16, marginBottom: 4 }}>Get the source</h2>
+              <CopyCommand manager="git" cmd={`git clone ${app.url}.git`} />
+              <CopyCommand manager="ssh" cmd={`git clone git@github.com:${app.fullName}.git`} />
+              <a className="dl-row" href={`${app.url}/archive/HEAD.zip`} aria-label="Download source as ZIP">
+                <Icon n="download" size={22} />
+                <span className="tx"><b>Download ZIP</b><span>Latest source, no git needed</span></span>
+                <span className="go"><Icon n="download" size={18} /></span>
+              </a>
+            </section>
+          )}
+
+          {installs.length > 0 && (
+            <section className="card pad o3">
+              <h2 className="h2" style={{ fontSize: 16, marginBottom: 4 }}>Install from the command line</h2>
+              {installs.map((c) => <CopyCommand key={c.cmd} manager={c.manager} cmd={c.cmd} />)}
+            </section>
+          )}
+
+          {perPlatform.length > 0 && (
+            <section className="card pad o3">
+              <h2 className="h2" style={{ fontSize: 16, marginBottom: 4 }}>Direct downloads</h2>
+              {perPlatform.map(({ p, a }) => (
+                <a key={p} className="dl-row" href={a.url} aria-label={`Download for ${PLATFORMS[p].label}`}>
+                  <Icon n={p} size={22} />
+                  <span className="tx"><b>{PLATFORMS[p].label}</b><span>{a.name}</span></span>
+                  <span className="sz">{bytes(a.size)}</span>
+                  <span className="go"><Icon n="download" size={18} /></span>
+                </a>
+              ))}
+              {others.length > 0 && (
+                <details className="more">
+                  <summary>{others.length} more files</summary>
+                  {others.slice(0, 30).map((a) => (
+                    <a key={a.name} className="dl-row" href={a.url}>
+                      <span className="tx"><span style={{ color: "var(--text)" }}>{a.name}</span></span>
+                      <span className="sz">{bytes(a.size)}</span>
+                    </a>
+                  ))}
+                </details>
+              )}
+            </section>
+          )}
+
+          {similar.length > 0 && (
+            <section className="card sim o5">
+              <span className="cap">Similar</span>
+              {similar.map((s) => (
+                <Link key={s.fullName} href={`/app/${s.owner}/${s.name}`}>
+                  <AppIcon icon={s.icon} name={s.name} platform={appPlatform(s)} className="sim-ic" /><span className="n">{s.name}</span><small>★ {compact(s.stars)}</small>
+                </Link>
+              ))}
+            </section>
+          )}
+        </aside>
+      </div>
+    </>
+  );
+}
