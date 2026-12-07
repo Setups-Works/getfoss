@@ -1,28 +1,49 @@
 # Deploying GetFoss on AWS (free tier)
 
-## 1. Admin storage: DynamoDB (always-free tier: 25 GB)
-```bash
-aws dynamodb create-table --table-name getfoss-admin \
-  --attribute-definitions AttributeName=pk,AttributeType=S \
-  --key-schema AttributeName=pk,KeyType=HASH \
-  --billing-mode PAY_PER_REQUEST --region us-east-1
-```
-Give the app's compute role `dynamodb:GetItem` and `dynamodb:PutItem` on that table.
+What gets created (all in one CloudFormation stack, `deploy/aws.yml`):
 
-## 2. Hosting: AWS Amplify Hosting (Next.js SSR)
-1. Push the repo to GitHub, then Amplify > New app > Host web app > select the repo.
-2. Environment variables (Amplify console > Hosting > Environment variables):
-   `NEXT_PUBLIC_SITE_URL=https://getfoss.space`, `ADMIN_USERS`, `GITHUB_TOKEN` (or the three `GITHUB_APP_*`), `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`,
-   `DDB_TABLE=getfoss-admin`, `DDB_REGION=us-east-1`, optional `ADMIN_GH_REPO` / `ADMIN_GH_TOKEN`.
-3. Attach an IAM service role with the DynamoDB permissions above (Amplify > App settings > IAM roles > Compute role).
+| Resource | Free-tier note |
+|---|---|
+| **AWS Amplify Hosting** (Next.js SSR, auto-deploy from GitHub) | 1,000 build minutes, 5 GB storage, 15 GB served and 500k SSR requests per month for the first 12 months |
+| **DynamoDB** table for admin data and analytics (5 RCU / 5 WCU) | Always free up to 25 units and 25 GB |
+| **IAM role** the server runs as (only `GetItem`/`PutItem` on that table) | Free |
+| **Custom domain** `getfoss.space` + HTTPS certificate | Certificate is free; you pay only for the domain at your registrar |
+| Optional **budget alert** (email when spend passes 0.80 USD of a 1 USD budget) | Free |
 
-The daily catalog refresh keeps running in GitHub Actions (`.github/workflows/ingest.yml`), which commits `data/catalog.json`; Amplify redeploys on that commit.
+The daily catalog refresh stays in GitHub Actions (`.github/workflows/ingest.yml`); Amplify rebuilds on that commit.
 
-## 3. Custom domain (getfoss.space)
-Amplify > Hosting > Custom domains > Add domain `getfoss.space`. Amplify shows DNS records; add them at your registrar (Hostinger: Domains > DNS / Nameservers):
-- the **CNAME** for validation (`_xxxx.getfoss.space` -> `_yyyy.acm-validations.aws`),
-- a **CNAME** for `www` and an **ALIAS/ANAME** (or CNAME flattening) for the root `getfoss.space` -> the CloudFront domain Amplify gives you.
-If the registrar can't do a root ALIAS, move DNS to Route 53 (create a hosted zone, set Hostinger's nameservers to the four Route 53 ones) and let Amplify add the records. Certificates are issued automatically (allow up to ~30 minutes). Then set `NEXT_PUBLIC_SITE_URL=https://getfoss.space`, redeploy, and in Admin > Integrations verify the site in Google Search Console and submit `https://getfoss.space/sitemap.xml`.
+## Deploy with the AWS CLI
 
-## 4. Admin panel
-Open `/admin` and sign in with `ADMIN_PASSWORD`. Change `ADMIN_SESSION_SECRET` to rotate all sessions.
+1. **Sign in:** `aws login` (or `aws configure`, or `aws sso login`). Check with `aws sts get-caller-identity`.
+2. **Create two GitHub tokens** (<https://github.com/settings/tokens>):
+   - `GH_ACCESS_TOKEN`: classic token with the `repo` scope. Amplify uses it to read the repo and install a webhook.
+   - `APP_GITHUB_TOKEN`: fine-grained token with **no** permissions (public data). The running site uses it for the GitHub API.
+3. **Fill in the settings:**
+   ```bash
+   cp deploy/deploy.env.example deploy/deploy.env   # git-ignored
+   # edit deploy/deploy.env: ADMIN_PASSWORD (12+ chars), ADMIN_SESSION_SECRET (openssl rand -hex 32), the two tokens, BUDGET_EMAIL
+   ```
+4. **Deploy:**
+   ```bash
+   ./deploy/deploy.sh
+   ```
+   The script validates the template, creates or updates the stack, starts the first build and prints the DNS records you need.
+5. **DNS (Hostinger → Domains → getfoss.space → DNS):** add the records the script prints (a certificate-validation CNAME, `www`, and the root/apex record). If Hostinger can't point the root domain at CloudFront, switch the domain's nameservers to Route 53 and let Amplify manage the records. The certificate is issued automatically (up to ~30 minutes).
+6. **Open** `https://getfoss.space`, then `/admin` and sign in with `ADMIN_USERS` + `ADMIN_PASSWORD`.
+
+Re-run `./deploy/deploy.sh` any time to change settings (env vars, domain, admin users). Code changes deploy by themselves when you push to `main`.
+
+### Deploy from GitHub Actions instead
+`.github/workflows/deploy-aws.yml` runs the same script via GitHub OIDC (no stored AWS keys). Create an IAM role that trusts `token.actions.githubusercontent.com` for this repo, then add the repository secrets `AWS_ROLE_ARN`, `GH_ACCESS_TOKEN`, `APP_GITHUB_TOKEN`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` and (optional) the variables `AWS_REGION`, `ADMIN_USERS`, `DOMAIN_NAME`, `BUDGET_EMAIL`.
+
+## After the first deploy
+
+- **Search Console:** open Admin → Integrations, paste the Google verification tag, save, verify, then submit `https://getfoss.space/sitemap.xml`. Add Bing Webmaster the same way.
+- **Analytics:** add your Google Analytics 4 id and Clarity project id on the same page.
+- **Run the catalog job** once from the repo's Actions tab ("Refresh catalog") if you want fresh data right away.
+
+## Cost safety
+
+- Set `BUDGET_EMAIL` so AWS emails you if spend ever passes 0.80 USD in a month.
+- After the 12-month Amplify free period, hosting a small SSR site is typically a few USD a month; DynamoDB stays free.
+- Delete everything with `aws cloudformation delete-stack --stack-name getfoss` (the DynamoDB table is retained on purpose; delete it separately if you want it gone).

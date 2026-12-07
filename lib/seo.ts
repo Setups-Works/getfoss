@@ -9,7 +9,21 @@ type Json = Record<string, unknown>;
 export const ORG_ID = `${SITE.url}/#organization`;
 export const SITE_ID = `${SITE.url}/#website`;
 
+/** Main navigation: also published as SiteNavigationElement so search engines can pick sitelinks. */
+export const NAV_LINKS: { name: string; path: string; description: string }[] = [
+  { name: "Android apps", path: "/platform/android", description: "Open-source Android apps with direct APK downloads" },
+  { name: "iOS apps", path: "/platform/ios", description: "Open-source iOS apps and IPA downloads" },
+  { name: "Windows apps", path: "/platform/windows", description: "Free open-source Windows apps and installers" },
+  { name: "macOS apps", path: "/platform/macos", description: "Free open-source macOS apps (.dmg, .pkg)" },
+  { name: "Linux apps", path: "/platform/linux", description: "Open-source Linux apps: AppImage, deb, rpm, Flatpak, Snap" },
+  { name: "Web & self-hosted apps", path: "/platform/web", description: "Self-hosted and web apps, open-source alternatives to SaaS" },
+  { name: "Categories", path: "/categories", description: "Browse open-source apps by platform" },
+  { name: "Submit your app", path: "/submit", description: "Check and request a listing for your open-source app" },
+  { name: "About GetFoss", path: "/about", description: "How GetFoss finds and lists open-source apps" },
+];
+
 export function siteSchema(): Json {
+  const GH_ORG = "https://github.com/Setups-Works";
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -17,16 +31,20 @@ export function siteSchema(): Json {
         "@type": "Organization",
         "@id": ORG_ID,
         name: SITE.name,
+        alternateName: ["GetFoss", "Get Foss", "GetFoss.space"],
         url: SITE.url,
-        logo: abs("/icon.svg"),
+        logo: { "@type": "ImageObject", url: abs("/icon.svg"), width: 512, height: 512 },
         description: SITE.tagline,
-        ...(SITE.repo ? { sameAs: [SITE.repo] } : {}),
+        founder: { "@type": "Person", name: "Nitheesh Rajendran", url: "https://github.com/nitheeshdr" },
+        parentOrganization: { "@type": "Organization", name: "Setups Works", url: GH_ORG },
+        sameAs: [GH_ORG, ...(SITE.repo ? [SITE.repo] : [])],
       },
       {
         "@type": "WebSite",
         "@id": SITE_ID,
         url: SITE.url,
         name: SITE.name,
+        alternateName: "GetFoss: the open-source app store",
         description: SITE.tagline,
         inLanguage: "en",
         publisher: { "@id": ORG_ID },
@@ -35,6 +53,18 @@ export function siteSchema(): Json {
           target: { "@type": "EntryPoint", urlTemplate: `${SITE.url}/search?q={search_term_string}` },
           "query-input": "required name=search_term_string",
         },
+      },
+      {
+        "@type": "ItemList",
+        "@id": `${SITE.url}/#navigation`,
+        name: "Main navigation",
+        itemListElement: NAV_LINKS.map((n, i) => ({
+          "@type": "SiteNavigationElement",
+          position: i + 1,
+          name: n.name,
+          description: n.description,
+          url: abs(n.path),
+        })),
       },
     ],
   };

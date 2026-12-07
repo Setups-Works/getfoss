@@ -1,0 +1,139 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  GetFoss on AWS free tier: Amplify Hosting (Next.js SSR, auto-deploy from GitHub) + DynamoDB for admin data/analytics
+  + optional custom domain and a cost-alert budget.
+
+Parameters:
+  GitHubRepository:
+    Type: String
+    Default: https://github.com/Setups-Works/getfoss
+  GitHubBranch:
+    Type: String
+    Default: main
+  GitHubAccessToken:
+    Type: String
+    NoEcho: true
+    Description: GitHub token Amplify uses to read the repo and set up the webhook (classic PAT with "repo" scope, or fine-grained with Contents + Webhooks).
+  AppGitHubToken:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Token the app uses to call the GitHub API (public data only). Optional but strongly recommended (5,000 requests/hour instead of 60).
+  DomainName:
+    Type: String
+    Default: getfoss.space
+    MinLength: 4
+    Description: Custom domain served by the site (also used for canonical URLs, sitemap and SEO).
+  AdminUsers:
+    Type: String
+    Default: nitheeraj1@gmail.com
+    Description: Comma-separated admin IDs (emails or usernames).
+  AdminPassword:
+    Type: String
+    NoEcho: true
+    MinLength: 12
+    Description: Admin password (12+ characters).
+  AdminSessionSecret:
+    Type: String
+    NoEcho: true
+    MinLength: 32
+    Description: Random 32+ character string that signs admin sessions (openssl rand -hex 32).
+  BudgetEmail:
+    Type: String
+    Default: ""
+    Description: Optional. Get an email when spend passes 1 USD in a month.
+
+Conditions:
+  HasAppToken: !Not [!Equals [!Ref AppGitHubToken, ""]]
+  HasBudgetEmail: !Not [!Equals [!Ref BudgetEmail, ""]]
+
+Resources:
+  # Always-free tier: 25 provisioned read/write capacity units and 25 GB.
+  AdminTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: !Sub "${AWS::StackName}-admin"
+      BillingMode: PROVISIONED
+      ProvisionedThroughput: { ReadCapacityUnits: 5, WriteCapacityUnits: 5 }
+      AttributeDefinitions: [{ AttributeName: pk, AttributeType: S }]
+      KeySchema: [{ AttributeName: pk, KeyType: HASH }]
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: false }
+      SSESpecification: { SSEEnabled: true }
+
+  # Role the Next.js server code runs as: may only read/write the admin table.
+  ComputeRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: amplify.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: admin-table
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [dynamodb:GetItem, dynamodb:PutItem]
+                Resource: !GetAtt AdminTable.Arn
+
+  App:
+    Type: AWS::Amplify::App
+    Properties:
+      Name: !Ref AWS::StackName
+      Repository: !Ref GitHubRepository
+      AccessToken: !Ref GitHubAccessToken
+      Platform: WEB_COMPUTE
+      ComputeRoleArn: !GetAtt ComputeRole.Arn
+      EnvironmentVariables:
+        - { Name: NEXT_PUBLIC_SITE_URL, Value: !Sub "https://${DomainName}" }
+        - { Name: ADMIN_USERS, Value: !Ref AdminUsers }
+        - { Name: ADMIN_PASSWORD, Value: !Ref AdminPassword }
+        - { Name: ADMIN_SESSION_SECRET, Value: !Ref AdminSessionSecret }
+        - { Name: DDB_TABLE, Value: !Ref AdminTable }
+        - { Name: DDB_REGION, Value: !Ref AWS::Region }
+        - { Name: GITHUB_TOKEN, Value: !If [HasAppToken, !Ref AppGitHubToken, ""] }
+      CustomRules:
+        - { Source: !Sub "https://www.${DomainName}", Target: !Sub "https://${DomainName}", Status: "301" }
+      Tags: [{ Key: project, Value: getfoss }]
+
+  Branch:
+    Type: AWS::Amplify::Branch
+    Properties:
+      AppId: !GetAtt App.AppId
+      BranchName: !Ref GitHubBranch
+      Stage: PRODUCTION
+      Framework: Next.js - SSR
+      EnableAutoBuild: true
+
+  Domain:
+    Type: AWS::Amplify::Domain
+    Properties:
+      AppId: !GetAtt App.AppId
+      DomainName: !Ref DomainName
+      SubDomainSettings:
+        - { BranchName: !GetAtt Branch.BranchName, Prefix: "" }
+        - { BranchName: !GetAtt Branch.BranchName, Prefix: www }
+
+  CostAlert:
+    Type: AWS::Budgets::Budget
+    Condition: HasBudgetEmail
+    Properties:
+      Budget:
+        BudgetName: !Sub "${AWS::StackName}-monthly-1usd"
+        BudgetType: COST
+        TimeUnit: MONTHLY
+        BudgetLimit: { Amount: 1, Unit: USD }
+      NotificationsWithSubscribers:
+        - Notification: { NotificationType: ACTUAL, ComparisonOperator: GREATER_THAN, Threshold: 80, ThresholdType: PERCENTAGE }
+          Subscribers: [{ SubscriptionType: EMAIL, Address: !Ref BudgetEmail }]
+
+Outputs:
+  AppId: { Value: !GetAtt App.AppId }
+  DefaultUrl: { Value: !Sub "https://${GitHubBranch}.${App.DefaultDomain}" }
+  AdminTable: { Value: !Ref AdminTable }
+  Console: { Value: !Sub "https://${AWS::Region}.console.aws.amazon.com/amplify/apps/${App.AppId}" }

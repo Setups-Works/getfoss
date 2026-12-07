@@ -3,7 +3,12 @@ import "./globals.css";
 import { SITE } from "@/lib/site";
 import { getSettings } from "@/lib/admin/settings";
 
-export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" } as const;
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#0b0b0f" }],
+} as const;
 
 const base: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -11,7 +16,11 @@ const base: Metadata = {
   description: "Discover and download free, open-source apps for Android, iOS, Windows, macOS, Linux and the web. Direct download links from each project's GitHub releases. No ads, no tracking.",
   applicationName: SITE.name,
   keywords: ["open source apps", "free software", "FOSS", "Android APK", "Windows apps", "macOS apps", "Linux apps", "self-hosted", "GitHub releases", "app store"],
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/feed.xml", title: "GetFoss: recently updated apps" }] } },
+  authors: [{ name: "Nitheesh Rajendran", url: "https://github.com/nitheeshdr" }, { name: "Setups Works", url: "https://github.com/Setups-Works" }],
+  creator: "Setups Works",
+  publisher: "Setups Works",
+  formatDetection: { telephone: false, email: false, address: false },
   openGraph: { type: "website", siteName: SITE.name, locale: "en_US", url: "/" },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },

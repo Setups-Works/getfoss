@@ -134,7 +134,7 @@ Set `ADMIN_USERS` and `ADMIN_PASSWORD` and open `/admin` (the panel is hidden fr
 | **Blocklist** | Block repos or whole developers everywhere |
 | **Integrations** | Google Analytics 4, Microsoft Clarity, Search Console and Bing verification, sitemap checklist |
 
-Admin data is stored in DynamoDB (`DDB_TABLE`) or a local JSON file. See [DEPLOY-AWS.md](DEPLOY-AWS.md) for hosting on AWS with the `getfoss.space` domain.
+Admin data is stored in DynamoDB (`DDB_TABLE`) or a local JSON file. See [DEPLOY-AWS.md](DEPLOY-AWS.md): one command (`./deploy/deploy.sh`) deploys to AWS free tier (Amplify + DynamoDB) with the `getfoss.space` domain.
 
 ## Project layout
 
