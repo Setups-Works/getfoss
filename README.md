@@ -5,36 +5,37 @@
   <img src=".github/assets/logo-light.svg" alt="GetFoss" height="72">
 </picture>
 
-**The open-source app store.** A Play Store–style catalog of free and open-source apps for Android, iOS, Windows, macOS, Linux and the web.
+### The open-source app store
 
-Every app is open source. Every download is a direct link to the project's own GitHub release. No accounts, no ads, no tracking.
+Discover and download free, open-source apps for **Android, iOS, Windows, macOS, Linux and the web**, all in one place.
+Every download links straight to the developer's own GitHub release. No accounts, no ads, no tracking.
 
-**[getfoss.space](https://getfoss.space)** · [Submit your app](https://getfoss.space/submit) · [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) · [Contributing](CONTRIBUTING.md)
+[**Visit getfoss.space**](https://getfoss.space) &nbsp;·&nbsp; [Submit your app](https://getfoss.space/submit) &nbsp;·&nbsp; [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
 ![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
 
-*An open-source project by [Setups Works](https://github.com/Setups-Works).*
+Created by **[Nitheesh Rajendran](https://github.com/nitheeshdr)** &nbsp;·&nbsp; an open-source project by **[Setups Works](https://github.com/Setups-Works)**
 
 </div>
 
 ## About
 
-GetFoss makes free software easy to find and safe to download. It reads public GitHub data (repos, releases, READMEs), turns it into an app-store experience, and sends you straight to the developer's own release file. We host nothing and sit between nobody: if a project has a release, you get its real download link.
+GetFoss makes free software easy to find and safe to download. It reads public GitHub data (repositories, releases, READMEs) and turns it into an app-store experience: browse by platform, see icons and screenshots, and download the developer's own release file. GetFoss hosts no files and sits between nobody: if a project publishes a release, you get its real download link.
 
-GetFoss is **itself open source** (MIT) and is built and maintained by **[Setups Works](https://github.com/Setups-Works)**. The apps it lists belong to their authors and stay under their own licenses.
+GetFoss is **itself open source** (MIT). It was created by **Nitheesh Rajendran** and is maintained by **[Setups Works](https://github.com/Setups-Works)**. The apps it lists belong to their authors and stay under their own licenses.
 
 ## List your open-source app
 
 GetFoss is open to every open-source project. There are three ways in:
 
-1. **Automatic.** Be public on GitHub with an open-source license, publish a release with installable files, and add a topic such as `android`, `ios`, `windows`, `macos`, `linux`, `self-hosted`. The daily ingest picks you up once you meet the star bar for your platform (see [Which apps are listed](#which-apps-are-listed)).
+1. **Automatic.** Be public on GitHub with an open-source license, publish a release with installable files, and add a topic such as `android`, `ios`, `windows`, `macos`, `linux` or `self-hosted`. The daily ingest picks you up once you meet the star bar for your platform (see [Which apps are listed](#which-apps-are-listed)).
 2. **Request a listing.** Not there yet? Open **[getfoss.space/submit](https://getfoss.space/submit)**, paste your repo URL and press *Request listing*. The checker shows what's missing (license, release, stars, icon) as badges, and an admin reviews it.
 3. **Open an issue.** Use the [app request template](https://github.com/Setups-Works/getfoss/issues/new?template=app_request.md).
 
-Tips for a good listing: put an `icon.png` (or `logo.svg`) in your repo, add screenshots to your README, attach plainly named release files (`app-1.2.0-x64.exe`, `app-arm64.apk`), and keep an OSI-approved `LICENSE` file. Package-only projects (npm, pip, cargo, brew, docker…) are listed too, with copyable install commands.
+Tips for a good listing: add an `icon.png` (or `logo.svg`) to your repo, put screenshots in your README, attach plainly named release files (`app-1.2.0-x64.exe`, `app-arm64.apk`), and keep an OSI-approved `LICENSE` file. Package-only projects (npm, pip, cargo, brew, docker…) are listed too, with copyable install commands.
 
 ## What it does
 
@@ -161,10 +162,11 @@ Contributions are welcome: bug reports, new platform rules, design polish, trans
 
 If GetFoss is useful to you, **star the repo** and tell the maintainers of your favourite open-source apps to get listed.
 
-## About Setups Works
+## Author and maintainers
 
-[Setups Works](https://github.com/Setups-Works) builds and maintains open-source tools. GetFoss is one of them; others live in the same organisation, including apps listed in the catalog itself.
+- **Nitheesh Rajendran** ([@nitheeshdr](https://github.com/nitheeshdr)): creator of GetFoss.
+- **[Setups Works](https://github.com/Setups-Works)**: the open-source organisation that maintains GetFoss and builds other tools, some of which are listed in the catalog itself.
 
 ## License
 
-[MIT](LICENSE) © 2026 Setups-Works. GetFoss lists third-party apps; each remains under its own license and belongs to its authors.
+[MIT](LICENSE) © 2026 Nitheesh Rajendran and Setups Works. GetFoss lists third-party apps; each remains under its own license and belongs to its authors.
