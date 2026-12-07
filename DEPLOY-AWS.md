@@ -21,7 +21,7 @@ The daily catalog refresh stays in GitHub Actions (`.github/workflows/ingest.yml
 3. **Fill in the settings:**
    ```bash
    cp deploy/deploy.env.example deploy/deploy.env   # git-ignored
-   # edit deploy/deploy.env: ADMIN_PASSWORD (12+ chars), ADMIN_SESSION_SECRET (openssl rand -hex 32), the two tokens, BUDGET_EMAIL
+   # edit deploy/deploy.env: ADMIN_USERS, ADMIN_PASSWORD (12+ chars), ADMIN_SESSION_SECRET (openssl rand -hex 32), the two tokens, BUDGET_EMAIL
    ```
 4. **Deploy:**
    ```bash
@@ -34,7 +34,7 @@ The daily catalog refresh stays in GitHub Actions (`.github/workflows/ingest.yml
 Re-run `./deploy/deploy.sh` any time to change settings (env vars, domain, admin users). Code changes deploy by themselves when you push to `main`.
 
 ### Deploy from GitHub Actions instead
-`.github/workflows/deploy-aws.yml` runs the same script via GitHub OIDC (no stored AWS keys). Create an IAM role that trusts `token.actions.githubusercontent.com` for this repo, then add the repository secrets `AWS_ROLE_ARN`, `GH_ACCESS_TOKEN`, `APP_GITHUB_TOKEN`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` and (optional) the variables `AWS_REGION`, `ADMIN_USERS`, `DOMAIN_NAME`, `BUDGET_EMAIL`.
+`.github/workflows/deploy-aws.yml` runs the same script via GitHub OIDC (no stored AWS keys). Create an IAM role that trusts `token.actions.githubusercontent.com` for this repo, then add the repository secrets `AWS_ROLE_ARN`, `GH_ACCESS_TOKEN`, `APP_GITHUB_TOKEN`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, the variable `ADMIN_USERS`, and (optional) the variables `AWS_REGION`, `DOMAIN_NAME`, `BUDGET_EMAIL`.
 
 ## After the first deploy
 

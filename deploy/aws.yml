@@ -26,7 +26,7 @@ Parameters:
     Description: Custom domain served by the site (also used for canonical URLs, sitemap and SEO).
   AdminUsers:
     Type: String
-    Default: nitheeraj1@gmail.com
+    MinLength: 1
     Description: Comma-separated admin IDs (emails or usernames).
   AdminPassword:
     Type: String

@@ -16,7 +16,7 @@ const secret = () =>
 const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
 
 /** Who may sign in (comma-separated ADMIN_USERS: an email or a GitHub-style username each). All share ADMIN_PASSWORD. */
-export const ADMINS = (process.env.ADMIN_USERS ?? "nitheeraj1@gmail.com").split(",").map((x) => x.trim()).filter(Boolean);
+export const ADMINS = (process.env.ADMIN_USERS ?? "").split(",").map((x) => x.trim()).filter(Boolean);
 export const isAdminUser = (id: string) => ADMINS.some((a) => a.toLowerCase() === id.trim().toLowerCase());
 
 export function createToken(user: string): string {

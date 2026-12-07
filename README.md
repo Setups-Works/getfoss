@@ -104,7 +104,8 @@ Copy `.env.example` to `.env.local`.
 | `GITHUB_TOKEN` | Personal access token (public data). Raises the API limit from 60 to 5,000 requests/hour. |
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | Optional GitHub App credentials, used instead of the token when all three are set. |
 | `NEXT_PUBLIC_SITE_URL` | Public origin (e.g. `https://getfoss.space`) used for the sitemap, canonical URLs, Open Graph and schema. |
-| `ADMIN_USERS`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | Enable and secure `/admin`: `ADMIN_USERS` lists who can sign in (email or username, comma-separated; default `nitheeraj1@gmail.com`). Generate the secret with `openssl rand -hex 32`. |
+| `ADMIN_USERS`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | Enable and secure `/admin`: `ADMIN_USERS` lists who can sign in (email or username, comma-separated; required, there is no default). Generate the secret with `openssl rand -hex 32`. |
+| `ADSENSE_PUBLISHER_ID`, `ADSENSE_SIDEBAR_SLOT` | Optional Google AdSense publisher id and sidebar ad unit id (also settable in Admin → Integrations). |
 | `DDB_TABLE`, `DDB_REGION` | DynamoDB table for admin data in production. Empty = local file `.data/admin.json`. |
 | `ADMIN_GH_REPO`, `ADMIN_GH_TOKEN` | Optional: lets the admin **Run ingest** button start the GitHub Action. |
 
