@@ -479,6 +479,11 @@ details.more summary::-webkit-details-marker{display:none}
 .rep-seg{display:flex;gap:2px;padding:4px;border-radius:999px;background:var(--surface)}
 .rep-seg a{padding:6px 16px;border-radius:999px;font-size:14px;font-weight:500;color:var(--text-2)}
 .rep-seg a[aria-current]{background:var(--bg);color:var(--text);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.rep-total{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+.rep-total div{display:flex;flex-direction:column;gap:4px}
+.rep-total span{font-size:14px;font-weight:600;color:var(--text-2)}
+.rep-total b{font-size:48px;line-height:56px;font-weight:700}
+.rep-total small{font-size:13px;color:var(--text-2)}
 .rep-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
 .rep-metrics a{display:flex;flex-direction:column;gap:4px;padding:16px 18px;border:2px solid transparent}
 .rep-metrics a:hover{background:var(--surface-2)}

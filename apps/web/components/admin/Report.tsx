@@ -59,7 +59,7 @@ function ceiling(max: number) {
   return [1, 2, 4, 6, 8, 10].map((k) => k * unit).find((v) => v >= max)!;
 }
 
-export function DailyChart({ metrics, on, dates: range }: { metrics: Metric[]; on: string; dates: string[] }) {
+export function DailyChart({ metrics, on, dates: range, empty = "Nothing was counted in this period." }: { metrics: Metric[]; on: string; dates: string[]; empty?: string }) {
   // the chart starts at the first day anything was counted, not at the start of the range
   const first = range.findIndex((_, i) => metrics.some((m) => m.values[i] > 0));
   const from = first < 0 ? range.length - 1 : first;
@@ -69,11 +69,19 @@ export function DailyChart({ metrics, on, dates: range }: { metrics: Metric[]; o
   const peak = Math.max(0, ...metric.values);
   const top = ceiling(peak);
   const n = metric.values.length;
+  // a grid with no bars reads as a broken chart
+  if (!peak)
+    return (
+      <section className="card pad">
+        <h2 className="h2">{metric.label} per day</h2>
+        <p className="rep-none">{empty}</p>
+      </section>
+    );
   return (
     <section className="card pad">
       <div className="rep-title">
         <h2 className="h2">{metric.label} per day</h2>
-        <span>{peak ? `Peak ${peak.toLocaleString()} · average ${(metric.total / n).toLocaleString(undefined, { maximumFractionDigits: 1 })}` : "Nothing in this period"}</span>
+        <span>Peak {peak.toLocaleString()} · average {(metric.total / n).toLocaleString(undefined, { maximumFractionDigits: 1 })}</span>
       </div>
       <div className="rep-plot">
         <div className="rep-y" aria-hidden="true"><span>{top.toLocaleString()}</span><span>{(top / 2).toLocaleString()}</span><span>0</span></div>

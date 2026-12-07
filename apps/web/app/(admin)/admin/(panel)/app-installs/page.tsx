@@ -34,10 +34,22 @@ export default async function AppInstalls({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <ReportHead title="App installs" sub={`All time: ${total.toLocaleString()} installs · ${apk === undefined ? "—" : apk.toLocaleString()} APK downloads from GitHub`} base={BASE} days={days} metric={metric.id} />
+      <ReportHead title="App installs" sub="The GetFoss Android app" base={BASE} days={days} metric={metric.id} />
       {!s.track && <p className="adm-warn">Built-in analytics is switched off (Integrations), so the app’s counts are ignored.</p>}
+      <section className="card pad rep-total" aria-label="All time">
+        <div>
+          <span>Total app downloads</span>
+          <b>{apk === undefined ? "—" : apk.toLocaleString()}</b>
+          <small>{apk === undefined ? "GitHub did not answer. Reload to try again." : "All releases, counted by GitHub. Includes updates."}</small>
+        </div>
+        <div>
+          <span>Total installs</span>
+          <b>{total.toLocaleString()}</b>
+          <small>Counted by the app since v1.0.2.</small>
+        </div>
+      </section>
       <Metrics metrics={metrics} on={metric.id} base={BASE} days={days} />
-      <DailyChart metrics={metrics} on={metric.id} dates={data.map((x) => x.day)} />
+      <DailyChart metrics={metrics} on={metric.id} dates={data.map((x) => x.day)} empty="No counts yet. They appear once phones run a version of GetFoss that sends them, with the counts left on." />
 
       <div className="adm-cols">
         <TabCard title="Downloads" tabs={[
