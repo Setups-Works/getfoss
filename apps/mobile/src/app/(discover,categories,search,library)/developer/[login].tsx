@@ -1,0 +1,51 @@
+import type { DeveloperResponse } from "@getfoss/shared/api";
+import { compact } from "@getfoss/shared/format";
+import { Image } from "expo-image";
+import { Stack, useLocalSearchParams } from "expo-router";
+import { Text, View } from "react-native";
+import { Scroll } from "@/components/Scroll";
+import { ActionButton } from "@/components/ActionButton";
+import { Card } from "@/components/Card";
+import { Loading } from "@/components/Loading";
+import { Message } from "@/components/Message";
+import { WrapGrid } from "@/components/WrapGrid";
+import { useApi } from "@/lib/api";
+import { openLink } from "@/lib/links";
+import { useTheme } from "@/lib/theme";
+
+export default function Developer() {
+  const { login } = useLocalSearchParams<{ login: string }>();
+  const { c } = useTheme();
+  const { data, error, retry } = useApi<DeveloperResponse>(`/api/v1/developers/${encodeURIComponent(login)}`);
+  const d = data?.developer;
+  const heading = { color: c.text, fontSize: 20, fontWeight: "700" as const };
+  return (
+    <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, gap: 16, paddingBottom: 40 }}>
+      <Stack.Screen options={{ title: "" }} />
+      {!data && (error ? <Message text={error} onRetry={retry} /> : <Loading />)}
+      {data && d && (
+        <>
+          <Card>
+            <View style={{ gap: 10 }}>
+              <Image source={d.avatar} style={{ width: 88, height: 88, borderRadius: 44 }} />
+              <Text style={{ color: c.text, fontSize: 28, fontWeight: "700" }}>{d.name || d.login}</Text>
+              <Text style={{ color: c.text2, fontSize: 14 }}>@{d.login} · {d.type === "Organization" ? "Organization" : "Developer"}</Text>
+              {d.bio ? <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{d.bio}</Text> : null}
+              <Text style={{ color: c.text2, fontSize: 14 }}>{compact(d.publicRepos)} repos · {compact(d.followers)} followers</Text>
+            </View>
+          </Card>
+          <ActionButton primary label="GitHub profile" onPress={() => openLink(d.url)} />
+          {d.blog ? <ActionButton label="Website" onPress={() => openLink(/^https?:/i.test(d.blog) ? d.blog : `https://${d.blog}`)} /> : null}
+          {data.apps.length > 0 && (
+            <>
+              <Text style={heading}>Apps on GetFoss</Text>
+              <WrapGrid apps={data.apps} />
+            </>
+          )}
+          <Text style={heading}>{data.apps.length ? "More repositories" : "Repositories"}</Text>
+          {data.repos.length ? <WrapGrid apps={data.repos} /> : <Message text="No public open-source repositories found." />}
+        </>
+      )}
+    </Scroll>
+  );
+}

@@ -1,20 +1,24 @@
-# Amplify Hosting build spec (Next.js SSR). Environment variables set on the Amplify app are not
-# visible to the SSR runtime by default, so the build copies the ones the app needs into .env.production.
+# Amplify Hosting build spec for the monorepo (Next.js SSR app in apps/web). The Amplify app must have
+# AMPLIFY_MONOREPO_APP_ROOT=apps/web. Environment variables set on the Amplify app are not visible to the
+# SSR runtime by default, so the build copies the ones the app needs into .env.production.
 version: 1
-frontend:
-  phases:
-    preBuild:
-      commands:
-        - npm ci
-    build:
-      commands:
-        - env | grep -E '^(NEXT_PUBLIC_|GITHUB_|ADMIN_|DDB_|GOOGLE_SITE_|BING_SITE_|ADSENSE_)' >> .env.production || true
-        - npm run build
-  artifacts:
-    baseDirectory: .next
-    files:
-      - '**/*'
-  cache:
-    paths:
-      - node_modules/**/*
-      - .next/cache/**/*
+applications:
+  - appRoot: apps/web
+    frontend:
+      buildPath: /
+      phases:
+        preBuild:
+          commands:
+            - npm ci
+        build:
+          commands:
+            - env | grep -E '^(NEXT_PUBLIC_|GITHUB_|ADMIN_|DDB_|GOOGLE_SITE_|BING_SITE_|ADSENSE_)' >> apps/web/.env.production || true
+            - npm run build
+      artifacts:
+        baseDirectory: apps/web/.next
+        files:
+          - '**/*'
+      cache:
+        paths:
+          - node_modules/**/*
+          - apps/web/.next/cache/**/*

@@ -1,0 +1,30 @@
+{
+  "name": "@getfoss/web",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "ingest": "tsx --env-file-if-exists=.env.local scripts/ingest.ts",
+    "icons": "tsx --env-file-if-exists=.env.local scripts/fill-icons.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@getfoss/shared": "*",
+    "@aws-sdk/client-dynamodb": "^3.1185.0",
+    "@aws-sdk/lib-dynamodb": "^3.1185.0",
+    "next": "^16.5.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

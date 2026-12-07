@@ -1,0 +1,202 @@
+import type { DetailResponse } from "@getfoss/shared/api";
+import { autoCategories, CATEGORIES } from "@getfoss/shared/categories";
+import { ago, bytes, compact, isRecent } from "@getfoss/shared/format";
+import { PLATFORMS } from "@getfoss/shared/platforms";
+import { radius } from "@getfoss/shared/theme";
+import { Image } from "expo-image";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Scroll } from "@/components/Scroll";
+import { ActionButton } from "@/components/ActionButton";
+import { AppIcon } from "@/components/AppIcon";
+import { AppTile } from "@/components/AppTile";
+import { Card, Item } from "@/components/Card";
+import { CopyItem, DownloadRow } from "@/components/CopyItem";
+import { DownloadButton } from "@/components/DownloadButton";
+import { HeaderButton } from "@/components/HeaderButton";
+import { LicenseShield } from "@/components/LicenseShield";
+import { Loading } from "@/components/Loading";
+import { Markdown } from "@/components/Markdown";
+import { Message } from "@/components/Message";
+import { Row, Section } from "@/components/Section";
+import { VersionHistory } from "@/components/VersionHistory";
+import { useApi } from "@/lib/api";
+import { download as start } from "@/lib/installs";
+import { openLink as open } from "@/lib/links";
+import { useTheme } from "@/lib/theme";
+
+/** A 56dp circle holding a service's logo. */
+function RoundLogo({ label, source, tint, onPress }: { label: string; source: number; tint?: string; onPress: () => void }) {
+  const { c } = useTheme();
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} android_ripple={{ color: c.surface3 }} style={[styles.round, { backgroundColor: c.surface2 }]}>
+      <Image source={source} style={styles.roundLogo} tintColor={tint} />
+    </Pressable>
+  );
+}
+
+export default function AppDetail() {
+  const { owner, repo, download: asked } = useLocalSearchParams<{ owner: string; repo: string; download?: string }>();
+  const { c } = useTheme();
+  const { data, error, retry } = useApi<DetailResponse>(`/api/v1/apps/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+  const [allNotes, setAllNotes] = useState(false);
+  const [allFiles, setAllFiles] = useState(false);
+
+  // "Download" tapped on the website (getfoss://app/owner/name?download=1). Any web page can make such a
+  // link, so it only ever asks, and the file is the one this app's own server lists for the repo.
+  useEffect(() => {
+    if (asked !== "1" || !data) return;
+    router.setParams({ download: undefined });
+    const apk = Platform.OS === "android" ? data.downloads.find((d) => d.platform === "android") : undefined;
+    if (!apk) return;
+    const { app } = data;
+    Alert.alert(`Download ${app.name}?`, `From github.com/${app.owner}/${app.name} · ${bytes(apk.size)}`, [
+      { text: "Cancel", style: "cancel" },
+      { text: "Download", onPress: () => start(app, apk.url) },
+    ]);
+  }, [asked, data]);
+
+  if (!data)
+    return <Scroll contentInsetAdjustmentBehavior="automatic">{error ? <Message text={error} onRetry={retry} /> : <Loading />}</Scroll>;
+
+  const { app, downloads, screenshots, installs, similar, release, files = [], playId } = data;
+  const fullName = `${app.owner}/${app.name}`;
+  // APKs are downloaded and installed inside the app; other files open in the browser
+  const download = (url: string) => start(app, url);
+  const categories = autoCategories({ fullName, topics: app.topics, description: app.description });
+  // only a file this phone can open becomes the main button
+  const mine = Platform.OS === "android" ? downloads.find((d) => d.platform === "android") : undefined;
+  const platforms = downloads.map((d) => PLATFORMS[d.platform].label);
+  const long = (release?.notes.length ?? 0) > 600;
+  const more = { color: c.accent, fontSize: 15, fontWeight: "600" as const, marginTop: 12 };
+
+  return (
+    <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
+      <Stack.Screen
+        options={{
+          title: "",
+          headerRight: () => (
+            <HeaderButton label="Share" ios="square.and.arrow.up" android="share" onPress={() => void Share.share({ message: `${app.name}: https://getfoss.space/app/${fullName}` })} />
+          ),
+        }}
+      />
+      <Card>
+        <View style={{ gap: 12 }}>
+          <AppIcon app={app} size={96} />
+          {isRecent(app.pushedAt) && <Text style={[styles.badge, { backgroundColor: c.success }]}>UPDATED</Text>}
+          <View style={styles.titleRow}>
+            <Text style={[styles.title, { color: c.text }]}>{app.name}</Text>
+            <LicenseShield license={app.license} size={24} />
+          </View>
+          {(release?.tag ?? app.version) ? <Text style={[styles.version, { color: c.text2 }]}>Version {(release?.tag ?? app.version)!.replace(/^v/i, "")}</Text> : null}
+          <Text style={{ color: c.text2, fontSize: 14 }}>★ {compact(app.stars)}   ⑂ {compact(app.forks)}   Updated {ago(app.pushedAt).toLowerCase()}</Text>
+          <Text style={[styles.body, { color: c.text }]}>{app.description || "No description provided."}</Text>
+          {app.topics.length > 0 && (
+            <View style={styles.tags}>
+              {app.topics.slice(0, 10).map((t) => (
+                <Pressable key={t} onPress={() => router.push({ pathname: "/browse", params: { q: t } })}>
+                  <Text style={[styles.tag, { color: c.text, backgroundColor: c.surface2 }]}>{t}</Text>
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </View>
+      </Card>
+
+      <View style={{ gap: 10 }}>
+        {/* GitHub and Google Play are logos in circles beside the main button (Google Play: Android only) */}
+        <View style={styles.downloadRow}>
+          <View style={{ flex: 1 }}>
+            {mine
+              ? <DownloadButton repo={fullName} url={mine.url} size={mine.size} tag={release?.tag} playId={playId} onDownload={download} />
+              : <ActionButton primary label="View on GitHub" onPress={() => open(app.url)} />}
+          </View>
+          {mine && <RoundLogo label="View on GitHub" source={require("../../../../../assets/github.svg")} tint={c.text} onPress={() => open(app.url)} />}
+          {playId && Platform.OS === "android" ? <RoundLogo label="Get it on Google Play" source={require("../../../../../assets/google-play.svg")} onPress={() => download(`https://play.google.com/store/apps/details?id=${playId}`)} /> : null}
+        </View>
+        {app.homepage ? <ActionButton label="Website" onPress={() => open(app.homepage!)} /> : null}
+      </View>
+
+      {screenshots.length > 0 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
+          {screenshots.map((s) => (
+            <Pressable key={s} accessibilityLabel="Open screenshot" onPress={() => open(s)}>
+              <Image source={s} style={[styles.shot, { backgroundColor: c.surface }]} contentFit="contain" />
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
+
+      {release?.notes ? (
+        <Card title={`What’s new in ${release.tag}`}>
+          <View style={long && !allNotes ? styles.clip : undefined}>
+            <Markdown text={release.notes} />
+          </View>
+          {long && <Text style={more} onPress={() => setAllNotes(!allNotes)}>{allNotes ? "Show less" : "Read more"}</Text>}
+        </Card>
+      ) : null}
+
+      <Section title="Details">
+        <Row label="Version" value={release?.tag ?? app.version ?? "—"} />
+        {release && <Row label="Released" value={ago(release.date)} />}
+        <Row label="Developer" value={app.owner} onPress={() => router.push({ pathname: "/developer/[login]", params: { login: app.owner } })} />
+        {categories.map((id) => (
+          <Row key={id} label="Category" value={CATEGORIES[id].label} onPress={() => router.push({ pathname: "/browse", params: { category: id } })} />
+        ))}
+        <Row label="License" value={app.license || "Not specified"} />
+        <Row label="Platforms" value={platforms.length ? platforms.join(", ") : installs.length ? "Command line" : "Source code"} />
+        {app.language ? <Row label="Language" value={app.language} /> : null}
+        {playId ? <Row label="Package" value={playId} /> : null}
+      </Section>
+
+      {(downloads.length > 0 || files.length > 0) && (
+        <Card title="Downloads">
+          {downloads.map((d) => <Item key={d.platform} title={PLATFORMS[d.platform].label} sub={d.name} right={bytes(d.size)} onPress={() => download(d.url)} />)}
+          {allFiles && files.map((f) => <Item key={f.name} title={f.name} right={bytes(f.size)} onPress={() => download(f.url)} />)}
+          {files.length > 0 && <Text style={more} onPress={() => setAllFiles(!allFiles)}>{allFiles ? "Hide other files" : `${files.length} more files`}</Text>}
+        </Card>
+      )}
+
+      <VersionHistory repo={fullName} onDownload={download} />
+
+      <Card small title="Get the source">
+        <CopyItem label="git" cmd={`git clone ${app.url}.git`} />
+        <CopyItem label="ssh" cmd={`git clone git@github.com:${fullName}.git`} />
+        <DownloadRow title="Download ZIP" sub="Latest source, no git needed" onPress={() => download(`${app.url}/archive/HEAD.zip`)} />
+      </Card>
+
+      {installs.length > 0 && (
+        <Card small title="Install from the command line">
+          {installs.map((i) => <CopyItem key={i.cmd} cmd={i.cmd} label={i.manager} />)}
+        </Card>
+      )}
+
+      {similar.length > 0 && (
+        <View style={{ gap: 12 }}>
+          <Text style={[styles.heading, { color: c.text }]}>Similar apps</Text>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
+            {similar.map((a) => <AppTile key={`${a.owner}/${a.name}`} app={a} width={156} />)}
+          </ScrollView>
+        </View>
+      )}
+    </Scroll>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { padding: 16, gap: 16, paddingBottom: 40 },
+  version: { fontSize: 15, marginTop: -6 },
+  downloadRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  round: { width: 56, height: 56, borderRadius: 28, overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  roundLogo: { width: 26, height: 26 },
+  badge: { alignSelf: "flex-start", color: "#fff", fontSize: 12, fontWeight: "700", paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, overflow: "hidden" },
+  titleRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  title: { flexShrink: 1, fontSize: 30, fontWeight: Platform.OS === "android" ? "800" : "700" },
+  body: { fontSize: 16, lineHeight: 24 },
+  tags: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  tag: { fontSize: 13, paddingHorizontal: 12, paddingVertical: 5, borderRadius: 14, overflow: "hidden" },
+  heading: { fontSize: 20, fontWeight: "700" },
+  shot: { width: 240, height: 300, borderRadius: radius.card },
+  clip: { maxHeight: 220, overflow: "hidden" },
+});

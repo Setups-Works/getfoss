@@ -1,32 +1,9 @@
 {
   "name": "getfoss",
-  "version": "0.1.0",
   "private": true,
-  "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "ingest": "tsx --env-file-if-exists=.env.local scripts/ingest.ts",
-    "icons": "tsx --env-file-if-exists=.env.local scripts/fill-icons.ts"
-  },
-  "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.1185.0",
-    "@aws-sdk/lib-dynamodb": "^3.1185.0",
-    "next": "^16.5.0",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
-  },
-  "devDependencies": {
-    "@types/node": "^26.6.11",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
-  },
-  "license": "MIT",
   "description": "GetFoss \u2014 the open-source app store: free, open-source apps for Android, iOS, Windows, macOS, Linux and the web.",
+  "license": "MIT",
+  "author": "Setups Works",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Setups-Works/getfoss.git"
@@ -35,12 +12,28 @@
   "bugs": {
     "url": "https://github.com/Setups-Works/getfoss/issues"
   },
-  "author": "Setups Works",
   "keywords": [
     "open-source",
     "foss",
     "app-store",
     "github-releases",
     "nextjs"
-  ]
+  ],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @getfoss/web",
+    "build": "npm run build -w @getfoss/web",
+    "start": "npm run start -w @getfoss/web",
+    "ingest": "npm run ingest -w @getfoss/web",
+    "icons": "npm run icons -w @getfoss/web",
+    "mobile": "npm run start -w @getfoss/mobile",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "overrides": {
+    "react": "19.3.0",
+    "react-dom": "19.3.0"
+  }
 }

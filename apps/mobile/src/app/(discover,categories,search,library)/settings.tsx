@@ -1,0 +1,138 @@
+import type { ReleaseItem } from "@getfoss/shared/api";
+import { PLATFORM_ORDER, PLATFORMS } from "@getfoss/shared/platforms";
+import { colors, radius } from "@getfoss/shared/theme";
+import Constants from "expo-constants";
+import { Image } from "expo-image";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { FilterBar } from "@/components/FilterBar";
+import { Scroll } from "@/components/Scroll";
+import { Control, Row, type RowIcon, Section } from "@/components/Section";
+import { API_URL, get } from "@/lib/api";
+import { openLink } from "@/lib/links";
+import { ACCENTS, type AccentName, type LinkPref, setSetting, type ThemePref, useSettings } from "@/lib/settings";
+import { useTheme } from "@/lib/theme";
+
+const SITE = "https://getfoss.space";
+const REPO_NAME = "Setups-Works/getfoss";
+const REPO = `https://github.com/${REPO_NAME}`;
+const VERSION = Constants.expoConfig?.version ?? "dev";
+const THEMES: { value: ThemePref; label: string }[] = [
+  { value: "system", label: "System" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
+const LINKS: { value: LinkPref; label: string }[] = [
+  { value: "app", label: "Inside the app" },
+  { value: "browser", label: "Phone’s browser" },
+];
+const PLATFORM_OPTIONS = PLATFORM_ORDER.map((id) => ({ value: id, label: PLATFORMS[id].label }));
+
+const icon = (ios: RowIcon["ios"], android: RowIcon["android"], color: string): RowIcon => ({ ios, android, color });
+const BLUE = "#0C85FF", GREEN = "#2FA84F", PURPLE = "#8A4FD8", ORANGE = "#E8871E", RED = "#E0484D", GRAY = "#7A818C";
+
+export default function SettingsScreen() {
+  const { c, dark } = useTheme();
+  const { theme, first, accent, links } = useSettings();
+  const [cleared, setCleared] = useState(false);
+  const [update, setUpdate] = useState<{ text: string; url?: string }>();
+
+  const clearCache = async () => {
+    await Promise.all([Image.clearMemoryCache(), Image.clearDiskCache()]);
+    setCleared(true);
+  };
+
+  // compares with the newest GitHub release that carries an Android app file
+  const checkUpdate = async () => {
+    if (update?.url) return openLink(update.url);
+    setUpdate({ text: "Checking…" });
+    try {
+      const releases = await get<ReleaseItem[]>(`/api/releases?repo=${REPO_NAME}`);
+      const latest = releases.find((r) => !r.prerelease && r.downloads.some((d) => d.platform === "android"));
+      if (!latest) setUpdate({ text: "No app release yet" });
+      else if (latest.tag.replace(/^v/, "") === VERSION) setUpdate({ text: "Up to date" });
+      else setUpdate({ text: `${latest.tag} available`, url: `${REPO}/releases/tag/${latest.tag}` });
+    } catch {
+      setUpdate({ text: "Could not check" });
+    }
+  };
+
+  return (
+    <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
+      <View style={[styles.about, { backgroundColor: c.surface }]}>
+        <Image source={require("../../../assets/images/icon.png")} style={styles.logo} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={[styles.name, { color: c.text }]}>GetFoss</Text>
+          <Text style={{ color: c.text2, fontSize: 14 }}>Free and open-source apps · {VERSION}</Text>
+        </View>
+      </View>
+
+      <Section title="Appearance">
+        <Control label="Theme" icon={icon("circle.lefthalf.filled", "contrast", PURPLE)}>
+          <FilterBar options={THEMES} value={theme} onChange={(v) => setSetting("theme", v)} />
+        </Control>
+        <Control label="Accent colour" icon={icon("paintpalette", "palette", ORANGE)}>
+          <View style={styles.swatches}>
+            {(Object.keys(ACCENTS) as AccentName[]).map((name) => {
+              const color = (ACCENTS[name] ?? { light: colors.light.accent, dark: colors.dark.accent })[dark ? "dark" : "light"];
+              return (
+                <Pressable
+                  key={name}
+                  accessibilityRole="radio"
+                  accessibilityLabel={name}
+                  accessibilityState={{ checked: name === accent }}
+                  onPress={() => setSetting("accent", name)}
+                  style={[styles.ring, { borderColor: name === accent ? color : "transparent" }]}
+                >
+                  <View style={[styles.swatch, { backgroundColor: color }]} />
+                </Pressable>
+              );
+            })}
+          </View>
+        </Control>
+      </Section>
+
+      <Section title="Browsing">
+        <Control label="Show first on Discover" icon={icon("square.stack", "layers", BLUE)}>
+          <FilterBar options={PLATFORM_OPTIONS} value={first} onChange={(v) => setSetting("first", v)} />
+        </Control>
+        <Control label="Open links" icon={icon("safari", "open_in_browser", GREEN)}>
+          <FilterBar options={LINKS} value={links} onChange={(v) => setSetting("links", v)} />
+        </Control>
+      </Section>
+
+      <Section title="App">
+        <Row label="Check for updates" value={update?.text} icon={icon("arrow.down.circle", "system_update", GREEN)} onPress={checkUpdate} />
+        <Row label="Clear image cache" value={cleared ? "Cleared" : undefined} icon={icon("trash", "delete", RED)} onPress={clearCache} />
+      </Section>
+
+      <Section title="GetFoss">
+        <Row label="Submit an app" icon={icon("plus.circle", "add_circle", BLUE)} onPress={() => router.push("/submit")} />
+        <Row label="Website" icon={icon("globe", "public", PURPLE)} onPress={() => openLink(SITE)} />
+        <Row label="Source code" icon={icon("chevron.left.forwardslash.chevron.right", "code", GRAY)} onPress={() => openLink(REPO)} />
+        <Row label="Report a problem" icon={icon("exclamationmark.bubble", "bug_report", ORANGE)} onPress={() => openLink(`${REPO}/issues`)} />
+        <Row label="Share GetFoss" icon={icon("square.and.arrow.up", "share", GREEN)} onPress={() => void Share.share({ message: `GetFoss: free and open-source apps ${SITE}` })} />
+      </Section>
+
+      <Section title="About" note="GetFoss links to each project's own release files and hosts none itself. No ads or tracking in this app.">
+        <Row label="About GetFoss" icon={icon("info.circle", "info", BLUE)} onPress={() => router.push("/about")} />
+        <Row label="Contact" icon={icon("envelope", "mail", GREEN)} onPress={() => openLink(`${SITE}/contact`)} />
+        <Row label="Privacy policy" icon={icon("hand.raised", "shield", PURPLE)} onPress={() => openLink(`${SITE}/privacy`)} />
+        <Row label="Terms" icon={icon("doc.text", "description", GRAY)} onPress={() => openLink(`${SITE}/terms`)} />
+        <Row label="Licence" value="MIT" icon={icon("checkmark.shield", "verified_user", GREEN)} onPress={() => openLink(`${REPO}/blob/main/LICENSE`)} />
+        <Row label="Data from" value={API_URL.replace(/^https?:\/\//, "")} icon={icon("server.rack", "dns", GRAY)} />
+      </Section>
+    </Scroll>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { padding: 16, paddingBottom: 48, gap: 24 },
+  about: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: radius.card + 8, borderCurve: "continuous" },
+  logo: { width: 60, height: 60, borderRadius: 14 },
+  name: { fontSize: 22, fontWeight: "700" },
+  swatches: { flexDirection: "row", gap: 10, paddingHorizontal: 14, paddingVertical: 8 },
+  ring: { padding: 3, borderWidth: 2, borderRadius: 22 },
+  swatch: { width: 32, height: 32, borderRadius: 16 },
+});

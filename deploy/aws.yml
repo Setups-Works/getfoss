@@ -90,6 +90,7 @@ Resources:
       Platform: WEB_COMPUTE
       ComputeRoleArn: !GetAtt ComputeRole.Arn
       EnvironmentVariables:
+        - { Name: AMPLIFY_MONOREPO_APP_ROOT, Value: apps/web }
         - { Name: NEXT_PUBLIC_SITE_URL, Value: !Sub "https://${DomainName}" }
         - { Name: ADMIN_USERS, Value: !Ref AdminUsers }
         - { Name: ADMIN_PASSWORD, Value: !Ref AdminPassword }

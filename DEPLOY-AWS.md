@@ -36,6 +36,10 @@ Re-run `./deploy/deploy.sh` any time to change settings (env vars, domain, admin
 ### Deploy from GitHub Actions instead
 `.github/workflows/deploy-aws.yml` runs the same script via GitHub OIDC (no stored AWS keys). Create an IAM role that trusts `token.actions.githubusercontent.com` for this repo, then add the repository secrets `AWS_ROLE_ARN`, `GH_ACCESS_TOKEN`, `APP_GITHUB_TOKEN`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, the variable `ADMIN_USERS`, and (optional) the variables `AWS_REGION`, `DOMAIN_NAME`, `BUDGET_EMAIL`.
 
+### Existing Amplify app: switching to the monorepo layout
+
+The site now lives in `apps/web`. Before the commit that moves it reaches `main`, add the environment variable `AMPLIFY_MONOREPO_APP_ROOT` = `apps/web` to the app (Amplify console → Hosting → Environment variables, or re-run `./deploy/deploy.sh`, which sets it). Set it right before merging: builds of the old layout are not expected to work with it set. `./deploy/deploy.sh` also starts a build of whatever is on `main` at that moment.
+
 ## After the first deploy
 
 - **Search Console:** open Admin → Integrations, paste the Google verification tag, save, verify, then submit `https://getfoss.space/sitemap.xml`. Add Bing Webmaster the same way.

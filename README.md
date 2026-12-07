@@ -80,11 +80,12 @@ Requirements: Node.js 20+ and npm.
 git clone https://github.com/Setups-Works/getfoss.git
 cd getfoss
 npm install
-cp .env.example .env.local   # then add a GITHUB_TOKEN (see below)
+cp apps/web/.env.example apps/web/.env.local   # then add a GITHUB_TOKEN (see below)
 npm run dev                  # http://localhost:3000
+npm run mobile               # the mobile app (Expo Go or a simulator)
 ```
 
-The repo ships with a ready `data/catalog.json`, so the site works immediately. A `GITHUB_TOKEN` is only needed for live lookups (search beyond the catalog, new repos, developer pages) and for running the ingest. Create one at <https://github.com/settings/tokens>: a **fine-grained token with no extra permissions** (public data only) is enough.
+The repo ships with a ready `apps/web/data/catalog.json`, so the site works immediately. A `GITHUB_TOKEN` is only needed for live lookups (search beyond the catalog, new repos, developer pages) and for running the ingest. Create one at <https://github.com/settings/tokens>: a **fine-grained token with no extra permissions** (public data only) is enough.
 
 ### Scripts
 
@@ -92,12 +93,12 @@ The repo ships with a ready `data/catalog.json`, so the site works immediately. 
 |---|---|
 | `npm run dev` | Development server |
 | `npm run build` / `npm start` | Production build and server |
-| `npm run ingest` | Rebuild `data/catalog.json` from GitHub (about 2 minutes) |
+| `npm run ingest` | Rebuild `apps/web/data/catalog.json` from GitHub (about 2 minutes) |
 | `npm run icons` | Re-resolve icons for apps missing one (`-- --all` for every app) |
 
 ## Configuration
 
-Copy `.env.example` to `.env.local`.
+Copy `apps/web/.env.example` to `apps/web/.env.local`.
 
 | Variable | Purpose |
 |---|---|
@@ -109,7 +110,7 @@ Copy `.env.example` to `.env.local`.
 | `DDB_TABLE`, `DDB_REGION` | DynamoDB table for admin data in production. Empty = local file `.data/admin.json`. |
 | `ADMIN_GH_REPO`, `ADMIN_GH_TOKEN` | Optional: lets the admin **Run ingest** button start the GitHub Action. |
 
-Site-wide text lives in [`lib/site.ts`](lib/site.ts).
+Site-wide text lives in [`apps/web/lib/site.ts`](apps/web/lib/site.ts).
 
 ## Which apps are listed
 
@@ -141,22 +142,19 @@ Admin data is stored in DynamoDB (`DDB_TABLE`) or a local JSON file. See [DEPLOY
 ## Project layout
 
 ```
-app/
-  (site)/          public pages: home, platform, app, developer, search, submit, about…
-  (admin)/admin/   admin panel
-  api/             check, suggest, releases, submit, more, stars, track
-  sitemap.ts, robots.ts, llms.txt/, llms-full.txt/
-components/        UI components (+ admin/)
-lib/
-  github.ts        REST client with disk cache + ETags
-  graphql.ts       batched GitHub GraphQL queries
-  repo.ts          GraphQL → REST → ecosyste.ms loaders
-  catalog.ts       reads data/catalog.json, applies admin overrides
-  seo.ts, og.tsx   metadata, JSON-LD, Open Graph images
-  admin/           auth, storage (file / DynamoDB), actions
-scripts/ingest.ts  daily catalog builder
-data/catalog.json  generated catalog (committed by the GitHub Action)
+apps/web/          the website and its API (Next.js)
+  app/             public pages, admin panel, api/ (api/v1 serves the mobile app)
+  components/, lib/
+  scripts/ingest.ts  daily catalog builder
+  data/catalog.json  generated catalog (committed by the GitHub Action)
+apps/mobile/       the iOS and Android app (Expo)
+packages/shared/   types, platforms, categories and design tokens used by both
+deploy/            AWS template and deploy script
 ```
+
+## Mobile app
+
+`npm run mobile` starts Expo; open the project in Expo Go or press `i` for the iOS simulator. The app reads the live catalog from getfoss.space. To use your local website instead, set `EXPO_PUBLIC_API_URL` (for a phone, your computer's network address, e.g. `http://192.168.1.10:3000`).
 
 ## Contributing
 

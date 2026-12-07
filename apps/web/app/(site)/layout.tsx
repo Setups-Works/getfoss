@@ -1,0 +1,30 @@
+import Link from "next/link";
+import { Sidebar } from "@/components/Sidebar";
+import { Header } from "@/components/Header";
+import { ToTop } from "@/components/ToTop";
+import { MobileNav } from "@/components/MobileNav";
+import { JsonLd } from "@/components/JsonLd";
+import { siteSchema } from "@/lib/seo";
+import { SITE } from "@/lib/site";
+import { Analytics } from "@/components/Analytics";
+import { StarPrompt } from "@/components/StarPrompt";
+
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <>
+      <JsonLd data={siteSchema()} />
+      <Sidebar />
+      <main className="wrap">
+        <Header repo={SITE.repo || undefined} />
+        {children}
+        <footer className="site-foot">
+          <Link href="/categories">Categories</Link><Link href="/get-app?download=1">Get the app</Link><Link href="/submit">Submit an app</Link><Link href="/about">About</Link><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link>
+        </footer>
+      </main>
+      <MobileNav />
+      <ToTop />
+      <Analytics />
+      {SITE.repo && <StarPrompt repo={SITE.repo} />}
+    </>
+  );
+}
