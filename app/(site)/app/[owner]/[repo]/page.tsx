@@ -17,6 +17,7 @@ import { BackButton } from "@/components/BackButton";
 import { Markdown } from "@/components/Markdown";
 import { Expandable } from "@/components/Expandable";
 import { ShareButton } from "@/components/ShareButton";
+import { headers } from "next/headers";
 import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
 import { ago, bytes, compact, isRecent } from "@/lib/format";
 
@@ -52,8 +53,20 @@ export async function generateMetadata({ params }: { params: Promise<{ owner: st
   };
 }
 
-export default async function AppPage({ params }: { params: Promise<{ owner: string; repo: string }> }) {
+/** Which platform to put first: ?p= from the page you came from, else the visitor's own OS. */
+function wantedPlatform(p: string | undefined, ua: string): PlatformId | undefined {
+  if (p && (PLATFORM_ORDER as string[]).includes(p)) return p as PlatformId;
+  if (/iphone|ipad|ipod/i.test(ua)) return "ios";
+  if (/android/i.test(ua)) return "android";
+  if (/windows/i.test(ua)) return "windows";
+  if (/mac os x|macintosh/i.test(ua)) return "macos";
+  if (/linux|x11|cros/i.test(ua)) return "linux";
+  return undefined;
+}
+
+export default async function AppPage({ params, searchParams }: { params: Promise<{ owner: string; repo: string }>; searchParams: Promise<{ p?: string }> }) {
   const { owner, repo } = await params;
+  const want = wantedPlatform((await searchParams).p, (await headers()).get("user-agent") ?? "");
   await ensureRuntime();
   if (isBlocked(`${owner}/${repo}`)) notFound();
   let app, release;
@@ -81,6 +94,9 @@ export default async function AppPage({ params }: { params: Promise<{ owner: str
       const a = pickAsset(release.assets, p);
       if (a) perPlatform.push({ p, a });
     }
+    // the platform you came from (or your OS) goes first and becomes the big Download button
+    const i = perPlatform.findIndex((x) => x.p === want);
+    if (i > 0) perPlatform.unshift(...perPlatform.splice(i, 1));
   }
   const platform = perPlatform[0]?.p ?? appPlatform(app);
   const used = new Set(perPlatform.map((x) => x.a.name));

@@ -20,7 +20,7 @@ export function AppTile({ app, platform }: { app: App; platform?: PlatformId }) 
   const bs = badges(app);
   return (
     <div className="card app-tile">
-      <Link className="stretch" href={`/app/${app.owner}/${app.name}`} aria-label={`${app.name} details`} />
+      <Link className="stretch" href={`/app/${app.owner}/${app.name}${platform ? `?p=${platform}` : ""}`} aria-label={`${app.name} details`} />
       {isRecent(app.pushedAt) && (
         <span className="upd" title="Recently updated"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg></span>
       )}
