@@ -69,7 +69,7 @@ jobs:
           "$tools/apksigner" sign --ks "$RUNNER_TEMP/release.keystore" --ks-key-alias "$KEY_ALIAS" --ks-pass env:KS_PASS --key-pass env:KEY_PASS out/*.apk
           rm -f "$RUNNER_TEMP/release.keystore" out/*.idsig
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with: { name: getfoss-apk, path: out/*.apk, if-no-files-found: error }
 
   release:
