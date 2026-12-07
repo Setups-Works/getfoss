@@ -3,6 +3,7 @@ import { UtmBuilder } from "@/components/admin/UtmBuilder";
 import { getSettings } from "@/lib/admin/settings";
 import { loadDays, sumRec } from "@/lib/admin/stats";
 import { SITE } from "@/lib/site";
+import { PLATFORMS, isPlatform } from "@/lib/platforms";
 
 export const metadata = { title: "Analytics" };
 export const dynamic = "force-dynamic";
@@ -37,6 +38,9 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
   const views = list.reduce((n, d) => n + d.v, 0);
   const visitors = list.reduce((n, d) => n + d.u.length, 0); // daily uniques, summed
   const outs = sumRec(list, "out").reduce((n, [, v]) => n + v, 0);
+  const downloads = list.reduce((n, d) => n + (d.d ?? 0), 0);
+  const dmax = Math.max(1, ...list.map((d) => d.d ?? 0));
+  const byPlatform = sumRec(list, "dlp").map(([k, v]) => [isPlatform(k) ? PLATFORMS[k].label : "Other", v] as [string, number]);
   const max = Math.max(1, ...list.map((d) => d.v));
   const refs = sumRec(list, "refs");
   const search = refs.filter(([k]) => /google|bing|duckduckgo|yahoo|baidu|yandex|ecosia|brave/i.test(k)).reduce((n, [, v]) => n + v, 0);
@@ -52,6 +56,8 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
       <section className="adm-stats">
         <div className="card adm-stat"><b>{views.toLocaleString()}</b><span>Page views</span></div>
         <div className="card adm-stat"><b>{visitors.toLocaleString()}</b><span>Visitors (daily unique)</span></div>
+        <div className="card adm-stat"><b>{downloads.toLocaleString()}</b><span>Downloads</span></div>
+        <div className="card adm-stat"><b>{views ? `${((downloads / views) * 100).toFixed(1)}%` : "—"}</b><span>Downloads per view</span></div>
         <div className="card adm-stat"><b>{outs.toLocaleString()}</b><span>Outbound clicks</span></div>
         <div className="card adm-stat"><b>{search.toLocaleString()}</b><span>From search engines</span></div>
       </section>
@@ -65,6 +71,23 @@ export default async function Analytics({ searchParams }: { searchParams: Promis
         </div>
         <div className="adm-axis"><span>{data[0].day}</span><span>{data[data.length - 1].day}</span></div>
       </section>
+
+      <section className="card pad">
+        <h2 className="h2">Downloads per day</h2>
+        <div className="adm-chart dl" role="img" aria-label="Downloads per day">
+          {data.map(({ day, d }) => (
+            <div key={day} title={`${day}: ${d.d ?? 0} downloads`}><i style={{ height: `${Math.max(2, ((d.d ?? 0) / dmax) * 100)}%` }} /></div>
+          ))}
+        </div>
+        <div className="adm-axis"><span>{data[0].day}</span><span>{data[data.length - 1].day}</span></div>
+      </section>
+
+      <div className="adm-cols">
+        <Top title="Most downloaded apps" rows={sumRec(list, "dl")} link={(k) => (k.includes("/") ? `/app/${k}` : `https://${k}`)} />
+        <Top title="Downloads by platform" rows={byPlatform} />
+        <Top title="Downloaded files" rows={sumRec(list, "dlf")} />
+        <Top title="Downloads by country" rows={sumRec(list, "dlg")} />
+      </div>
 
       <div className="adm-cols">
         <Top title="Top pages" rows={sumRec(list, "pages")} link={(k) => k} />

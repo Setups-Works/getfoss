@@ -3,11 +3,10 @@ import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 import { compact } from "@/lib/format";
+import { isDownloadLink } from "@/lib/downloads";
 
 const KEY = "gf-star-prompt";
 const COOLDOWN = 7 * 24 * 3600 * 1000; // after "Maybe later", wait a week
-/** Release files and installers: what counts as "downloading an app". */
-const DOWNLOAD = /\/releases\/download\/|\.(apk|ipa|exe|msi|msix|dmg|pkg|appimage|deb|rpm|flatpak|snap|zip|tar\.(gz|xz))(\?|$)/i;
 
 function suppressed(): boolean {
   try {
@@ -33,7 +32,7 @@ export function StarPrompt({ repo }: { repo: string }) {
     let t: ReturnType<typeof setTimeout> | undefined;
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || !(a.hasAttribute("data-download") || DOWNLOAD.test(a.href)) || suppressed()) return;
+      if (!a || !isDownloadLink(a) || suppressed()) return;
       setApp(document.querySelector("h1")?.textContent?.trim() ?? "");
       clearTimeout(t);
       t = setTimeout(() => setOpen(true), 900); // let the download start first

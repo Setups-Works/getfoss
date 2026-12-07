@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { isDownloadLink } from "@/lib/downloads";
 
 const dnt = () => typeof navigator !== "undefined" && (navigator.doNotTrack === "1" || (window as unknown as { doNotTrack?: string }).doNotTrack === "1");
 const send = (body: object) => {
   try { navigator.sendBeacon("/api/track", JSON.stringify(body)); } catch { /* ignore */ }
 };
 
-/** Page views + outbound-link clicks for the admin Analytics page. No cookies, honours Do Not Track. */
+/** Page views, app downloads + outbound-link clicks for the admin Analytics page. No cookies, honours Do Not Track. */
 export function Tracker() {
   const path = usePathname();
   const sp = useSearchParams();
@@ -26,7 +27,9 @@ export function Tracker() {
     if (dnt()) return;
     const onClick = (e: MouseEvent) => {
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
-      if (!a || !/^https?:$/.test(a.protocol) || a.host === location.host) return;
+      if (!a || !/^https?:$/.test(a.protocol)) return;
+      if (isDownloadLink(a)) return send({ t: "dl", p: location.pathname, to: a.href });
+      if (a.host === location.host) return;
       send({ t: "out", p: location.pathname, to: a.href });
     };
     document.addEventListener("click", onClick, true);

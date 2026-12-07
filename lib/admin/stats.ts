@@ -6,8 +6,12 @@ import { store } from "./store";
  * (a visitor is a daily-rotating hash). Writes are buffered and flushed every few seconds.
  */
 type Rec = Record<string, number>;
-export interface Day { v: number; u: string[]; pages: Rec; apps: Rec; refs: Rec; utm: Rec; dev: Rec; geo: Rec; out: Rec; q: Rec }
-const empty = (): Day => ({ v: 0, u: [], pages: {}, apps: {}, refs: {}, utm: {}, dev: {}, geo: {}, out: {}, q: {} });
+export interface Day {
+  v: number; u: string[]; pages: Rec; apps: Rec; refs: Rec; utm: Rec; dev: Rec; geo: Rec; out: Rec; q: Rec;
+  /** downloads: total, per app (owner/repo), per platform, per file ("owner/repo · file"), per country */
+  d: number; dl: Rec; dlp: Rec; dlf: Rec; dlg: Rec;
+}
+const empty = (): Day => ({ v: 0, u: [], pages: {}, apps: {}, refs: {}, utm: {}, dev: {}, geo: {}, out: {}, q: {}, d: 0, dl: {}, dlp: {}, dlf: {}, dlg: {} });
 
 const MAX_KEYS = 400, MAX_VISITORS = 5000;
 const bump = (r: Rec, k: string, n = 1) => { if (k) r[k] = (r[k] ?? 0) + n; };
@@ -16,15 +20,16 @@ function prune(r: Rec) {
   if (keys.length <= MAX_KEYS) return;
   keys.sort((a, b) => r[b] - r[a]).slice(MAX_KEYS).forEach((k) => delete r[k]);
 }
-const FIELDS = ["pages", "apps", "refs", "utm", "dev", "geo", "out", "q"] as const;
+const FIELDS = ["pages", "apps", "refs", "utm", "dev", "geo", "out", "q", "dl", "dlp", "dlf", "dlg"] as const;
 
 function merge(a: Day, b: Day): Day {
   const o = empty();
   o.v = a.v + b.v;
+  o.d = (a.d ?? 0) + (b.d ?? 0);
   o.u = [...new Set([...a.u, ...b.u])].slice(0, MAX_VISITORS);
   for (const f of FIELDS) {
-    for (const k of Object.keys(a[f])) bump(o[f], k, a[f][k]);
-    for (const k of Object.keys(b[f])) bump(o[f], k, b[f][k]);
+    for (const k of Object.keys(a[f] ?? {})) bump(o[f], k, a[f][k]);
+    for (const k of Object.keys(b[f] ?? {})) bump(o[f], k, b[f][k]);
     prune(o[f]);
   }
   return o;
@@ -53,8 +58,9 @@ export function flush(): Promise<void> {
 }
 
 export interface Hit {
-  type: "pv" | "out";
+  type: "pv" | "out" | "dl";
   path: string; ref?: string; utm?: string; to?: string; q?: string;
+  repo?: string; file?: string; platform?: string;
   ip: string; ua: string; country?: string;
 }
 
@@ -78,6 +84,12 @@ export function record(h: Hit) {
     bump(d.dev, `${device(h.ua)} · ${browser(h.ua)}`);
     bump(d.geo, h.country || "Unknown");
     if (h.q) bump(d.q, h.q.toLowerCase());
+  } else if (h.type === "dl" && h.repo) {
+    d.d++;
+    bump(d.dl, h.repo);
+    bump(d.dlp, h.platform || "other");
+    if (h.file) bump(d.dlf, `${h.repo} · ${h.file}`);
+    bump(d.dlg, h.country || "Unknown");
   } else if (h.to) {
     bump(d.out, `${h.path} → ${h.to}`);
   }
@@ -93,6 +105,6 @@ export async function loadDays(days: number): Promise<{ day: string; d: Day }[]>
 
 export function sumRec(list: Day[], f: (typeof FIELDS)[number]): [string, number][] {
   const o: Rec = {};
-  for (const d of list) for (const k of Object.keys(d[f])) bump(o, k, d[f][k]);
+  for (const d of list) for (const k of Object.keys(d[f] ?? {})) bump(o, k, d[f][k]);
   return Object.entries(o).sort((a, b) => b[1] - a[1]);
 }

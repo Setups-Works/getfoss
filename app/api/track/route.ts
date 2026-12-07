@@ -2,6 +2,7 @@ import { allow, tooMany } from "@/lib/ratelimit";
 import { NextResponse } from "next/server";
 import { record } from "@/lib/admin/stats";
 import { getSettings } from "@/lib/admin/settings";
+import { parseDownload } from "@/lib/downloads";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,11 @@ export async function POST(req: Request) {
     if (!path.startsWith("/") || path.startsWith("/admin") || path.startsWith("/api")) return quiet;
     const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || "local";
     const country = (h.get("cloudfront-viewer-country") || h.get("cf-ipcountry") || h.get("x-vercel-ip-country") || "").slice(0, 2).toUpperCase();
+    if (b.t === "dl") {
+      const d = parseDownload(clip(b.to, 500), path);
+      if (d) record({ type: "dl", path, ip, ua, country, repo: d.repo, file: d.file, platform: d.platform });
+      return quiet;
+    }
     if (b.t === "out") {
       let to = "";
       try { const u = new URL(clip(b.to, 500)); if (/^https?:$/.test(u.protocol)) to = u.host + u.pathname.split("/").slice(0, 4).join("/"); } catch { /* ignore */ }
