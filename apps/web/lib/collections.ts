@@ -30,11 +30,11 @@ async function icon(a: App, until: number): Promise<string | undefined> {
   if (known) return known;
   const key = `icon:${a.fullName}`.toLowerCase();
   const hit = cacheGet(key);
-  if (hit && Date.now() - hit.at < 86_400_000) return hit.body || undefined;
+  if (hit && Date.now() - hit.at < 86_400_000) return hit.body;
   if (Date.now() > until) return undefined;
   const url = await getIcon(a.owner, a.name).catch(() => undefined);
-  // "no icon" is retried after an hour, in case GitHub just failed to answer
-  cacheSet(key, { at: Date.now() - (url ? 0 : 82_800_000), body: url ?? "" });
+  // only finds are saved: "nothing" can also mean the request failed
+  if (url) cacheSet(key, { at: Date.now(), body: url });
   return url;
 }
 

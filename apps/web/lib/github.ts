@@ -329,9 +329,9 @@ export async function fetchReadme(owner: string, repo: string): Promise<string> 
         cacheSet(key, { at: Date.now(), body });
         return body;
       }
-      if (res.status === 429) break;
+      if (res.status === 429) return hit?.body ?? "";
     } catch {
-      break;
+      return hit?.body ?? ""; // a failed request says nothing about the repo: do not remember it
     }
   }
   if (hit) return hit.body;
