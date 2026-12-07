@@ -3,7 +3,9 @@ import type { App } from "@/lib/github";
 import { bytes, compact, isRecent } from "@/lib/format";
 import { appPlatform } from "@/lib/icon";
 import { PLATFORMS, type PlatformId } from "@/lib/platforms";
+import { autoCategories, CATEGORIES } from "@/lib/categories";
 import { AppIcon } from "./AppIcon";
+import { Icon } from "./Icon";
 
 function badges(app: App): { text: string; cls: string }[] {
   const out: { text: string; cls: string }[] = [];
@@ -19,6 +21,8 @@ function badges(app: App): { text: string; cls: string }[] {
 export function AppTile({ app, platform }: { app: App; platform?: PlatformId }) {
   const d = app.download;
   const bs = badges(app);
+  // listed apps carry their categories (admin choice included); live GitHub results are guessed here
+  const cat = (app.categories ?? autoCategories(app))[0];
   return (
     <div className="card app-tile">
       <Link className="stretch" href={`/app/${app.owner}/${app.name}${platform ? `?p=${platform}` : ""}`} aria-label={`${app.name} details`} />
@@ -30,6 +34,7 @@ export function AppTile({ app, platform }: { app: App; platform?: PlatformId }) 
       <span className="t">{app.name}</span>
       <span className="v">{app.version ?? `★ ${compact(app.stars)}`}</span>
       <span className="c">{app.version ? `★ ${compact(app.stars)} · ` : ""}{app.language ?? app.license}</span>
+      {cat !== "other" && <span className="cat-bdg"><Icon n={CATEGORIES[cat].icon} />{CATEGORIES[cat].label}</span>}
       {bs.length > 0 && <span className="bdg">{bs.map((b) => <i key={b.text} className={b.cls}>{b.text}</i>)}</span>}
     </div>
   );
