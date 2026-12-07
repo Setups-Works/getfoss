@@ -555,3 +555,6 @@ details.more summary::-webkit-details-marker{display:none}
 .adm-spon-form .btn-dl{margin-top:0;grid-column:1/-1}
 .adm-badges i.live{background:color-mix(in srgb,var(--success) 18%,transparent);color:var(--success)}
 .adm-chart.dl i{background:var(--success)}
+.site-foot{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:48px;padding-top:20px;border-top:1px solid var(--surface-3);font-size:14px}
+.site-foot a:hover{color:var(--text)}
+.guide{margin-top:40px}

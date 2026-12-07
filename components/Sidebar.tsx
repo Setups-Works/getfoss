@@ -55,7 +55,7 @@ export function Sidebar() {
       </nav>
       <p className="note">Every app is open source. Downloads come straight from the project’s GitHub releases.</p>
       <div className="foot">
-        <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a> , <Link href="/about">About</Link> , <Link href="/privacy">Privacy</Link> , <Link href="/contact">Contact</Link> , <Link href="/submit">Submit an app</Link>
+        <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a> , <Link href="/about">About</Link> , <Link href="/privacy">Privacy</Link> , <Link href="/terms">Terms</Link> , <Link href="/contact">Contact</Link> , <Link href="/submit">Submit an app</Link>
       </div>
     </aside>
   );

@@ -53,6 +53,7 @@ export function MobileNav() {
               <Link href="/about">About GetFoss</Link>
               <Link href="/submit">Submit an app</Link>
               <Link href="/privacy">Privacy</Link>
+              <Link href="/terms">Terms</Link>
               <Link href="/contact">Contact</Link>
               <a href="https://github.com" target="_blank" rel="noreferrer">GitHub <Icon n="external" size={18} /></a>
               <button type="button" onClick={toggleTheme}>

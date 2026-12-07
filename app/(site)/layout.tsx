@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Sidebar } from "@/components/Sidebar";
 import { Header } from "@/components/Header";
 import { ToTop } from "@/components/ToTop";
@@ -16,6 +17,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <main className="wrap">
         <Header repo={SITE.repo || undefined} />
         {children}
+        <footer className="site-foot">
+          <Link href="/about">About</Link><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms</Link><Link href="/contact">Contact</Link>
+        </footer>
       </main>
       <MobileNav />
       <ToTop />

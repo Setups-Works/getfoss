@@ -1,31 +1,55 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { JsonLd } from "@/components/JsonLd";
 import { abs, breadcrumbSchema } from "@/lib/seo";
 import { SITE } from "@/lib/site";
+import { getSettings } from "@/lib/admin/settings";
 
-export const metadata: Metadata = { alternates: { canonical: "/privacy" }, description: "GetFoss has no accounts, ads or analytics. Here is exactly what is and is not collected.", title: "Privacy" };
+export const revalidate = 60; // follows what the admin has switched on
+export const metadata: Metadata = { alternates: { canonical: "/privacy" }, description: "What GetFoss collects, which third parties are involved, and how cookies and advertising work.", title: "Privacy policy" };
 
-export default function Privacy() {
+const ext = (href: string, label: string) => <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>;
+
+export default async function Privacy() {
+  const s = await getSettings();
   return (
     <article className="prose">
-      <JsonLd data={[{ "@context": "https://schema.org", "@type": "WebPage", name: "Privacy", url: abs("/privacy") }, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Privacy", path: "/privacy" }])]} />
-      <h1>Privacy</h1>
-      <p className="lead">GetFoss has no accounts, no ads and no analytics. Last updated {SITE.updated}.</p>
+      <JsonLd data={[{ "@context": "https://schema.org", "@type": "WebPage", name: "Privacy policy", url: abs("/privacy") }, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Privacy", path: "/privacy" }])]} />
+      <h1>Privacy policy</h1>
+      <p className="lead">GetFoss needs no account. Last updated {SITE.updated}.</p>
 
       <h2>What we collect</h2>
-      <p>Nothing about you is stored. Searches are processed by the server to return results and aren’t saved. Your light/dark choice is kept in your own browser (local storage) and never leaves it.</p>
+      <p>Your light/dark choice and whether you dismissed our “star us” prompt are kept in your own browser (local storage). Like any web server, our hosting provider processes your IP address and browser details to deliver pages and prevent abuse.</p>
+      {s.track && <p>We keep anonymous daily statistics: pages viewed, downloads, outbound links, search terms, referring sites, country and device type. They use no cookies, we don’t store IP addresses, and visitors who send Do Not Track are skipped.</p>}
+      {(s.ga4 || s.clarity) && (
+        <p>We also use {[s.ga4 && "Google Analytics", s.clarity && "Microsoft Clarity (heatmaps and session recordings)"].filter(Boolean).join(" and ")} to understand how the site is used. These services may set cookies, and are not loaded if you send Do Not Track.</p>
+      )}
 
-      <h2>Third parties</h2>
+      {s.adsense && (
+        <>
+          <h2>Advertising</h2>
+          <p>GetFoss shows ads through Google AdSense.</p>
+          <ul>
+            <li>Third-party vendors, including Google, use cookies to serve ads based on your previous visits to this and other websites.</li>
+            <li>Google’s use of advertising cookies enables it and its partners to serve ads to you based on your visits here and elsewhere on the internet.</li>
+            <li>You can opt out of personalised advertising in {ext("https://adssettings.google.com", "Google Ads Settings")}, or opt out of some other vendors’ cookies at {ext("https://www.aboutads.info/choices/", "aboutads.info")}.</li>
+            <li>See {ext("https://policies.google.com/technologies/partner-sites", "how Google uses information from sites that use its services")}.</li>
+          </ul>
+          <p>Where the law requires consent (for example in the EEA, UK and Switzerland), you are asked before personalised ads are shown.</p>
+        </>
+      )}
+
+      <h2>Cookies</h2>
+      <p>{s.adsense || s.ga4 || s.clarity ? "The services above may set cookies. You can block or delete them in your browser settings; the site keeps working." : "GetFoss sets no cookies for visitors."}</p>
+
+      <h2>Other third parties</h2>
       <ul>
-        <li><b>GitHub.</b> App icons load from GitHub’s image servers, and Download buttons link straight to files on GitHub. When you use them, GitHub sees your request under its own privacy policy.</li>
+        <li><b>GitHub.</b> App icons and screenshots load from GitHub and project servers, and Download buttons link straight to files on GitHub. Those services see your request under their own privacy policies.</li>
         <li><b>Linked websites.</b> “Open” and website buttons take you to the project’s own site, which has its own policy.</li>
       </ul>
 
-      <h2>Cookies</h2>
-      <p>GetFoss sets no cookies.</p>
-
       <h2>Questions</h2>
-      <p>{SITE.email ? <>Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</> : "See the Contact page."}</p>
+      <p>{SITE.email ? <>Write to <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.</> : <>See the <Link href="/contact">Contact page</Link>.</>}</p>
     </article>
   );
 }

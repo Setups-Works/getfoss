@@ -1,3 +1,5 @@
+import { AdSense } from "@/components/AdSense";
+import { adsAllowed } from "@/lib/ads";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -115,6 +117,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
           breadcrumbSchema([{ name: "Home", path: "/" }, { name: schemaPlats[0] ? PLATFORMS[schemaPlats[0]].label : "Apps", path: schemaPlats[0] ? `/platform/${schemaPlats[0]}` : "/" }, { name: app.name, path: `/app/${app.owner}/${app.name}` }]),
         ]}
       />
+      {app.license && adsAllowed(app) && <AdSense />}
       <nav className="crumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link><span>/</span><Link href={`/developer/${app.owner}`}>{app.owner}</Link><span>/</span><span className="cur">{app.name}</span>
       </nav>

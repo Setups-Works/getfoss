@@ -24,6 +24,8 @@ export async function generateMetadata({ params }: { params: Promise<{ login: st
     title: `${dev.name || dev.login} (@${dev.login}): open-source apps`,
     description,
     alternates: { canonical: `/developer/${dev.login}` },
+    // profiles with no listed app are thin: reachable, but kept out of the index
+    ...(catalogByOwner(dev.login).length ? {} : { robots: { index: false, follow: true } }),
     openGraph: { type: "profile", url: `/developer/${dev.login}`, title: `${dev.name || dev.login}: open-source apps`, description, images: dev.avatar ? [dev.avatar] : undefined },
   };
 }

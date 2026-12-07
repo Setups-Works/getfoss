@@ -1,3 +1,4 @@
+import { AdSense } from "@/components/AdSense";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -33,6 +34,7 @@ export default async function Home() {
   return (
     <>
       <JsonLd data={itemListSchema("Featured open-source apps", lists.flat(), "/")} />
+      <AdSense />
       <Hero slides={slides} />
       {sponsored.length > 0 && (
         <section className="sec" id="sponsored">

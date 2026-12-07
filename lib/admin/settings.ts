@@ -6,6 +6,7 @@ export interface Settings {
   clarity: string;      // Microsoft Clarity project id
   googleVerify: string; // Search Console HTML-tag verification token
   bingVerify: string;   // Bing Webmaster verification token
+  adsense: string;      // Google AdSense publisher id, e.g. ca-pub-1234567890123456
   track: boolean;       // built-in privacy-friendly analytics (the Analytics page)
 }
 
@@ -14,10 +15,12 @@ const DEFAULTS = (): Settings => ({
   clarity: process.env.NEXT_PUBLIC_CLARITY_ID ?? "",
   googleVerify: process.env.GOOGLE_SITE_VERIFICATION ?? "",
   bingVerify: process.env.BING_SITE_VERIFICATION ?? "",
+  adsense: process.env.ADSENSE_PUBLISHER_ID ?? "",
   track: true,
 });
 
 export const VALID = {
+  adsense: /^ca-pub-\d{16}$/,
   ga4: /^G-[A-Z0-9]{4,14}$/,
   clarity: /^[a-z0-9]{6,16}$/,
   googleVerify: /^[\w-]{10,100}$/,

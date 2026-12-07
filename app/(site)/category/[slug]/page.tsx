@@ -1,3 +1,4 @@
+import { AdSense } from "@/components/AdSense";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -40,6 +41,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   return (
     <>
       <JsonLd data={[itemListSchema(`Open-source ${c.label} apps`, apps, `/category/${slug}`), breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Categories", path: "/categories" }, { name: c.label, path: `/category/${slug}` }])]} />
+      <AdSense />
       <nav className="crumbs"><a href="/">Home</a><span>/</span><a href="/categories">Categories</a><span>/</span><span className="cur">{c.label}</span></nav>
       <section className="sec" style={{ marginTop: 24 }}>
         <div className="sec-h"><h2>{c.label}</h2><span style={{ fontSize: 14 }}>{apps.length} apps</span></div>

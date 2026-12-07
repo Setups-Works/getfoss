@@ -7,7 +7,7 @@ export const SITE = {
   /** e.g. "https://github.com/your-org/getfoss": enables the "open an issue" links */
   repo: "https://github.com/Setups-Works/getfoss",
   /** public contact address */
-  email: "",
+  email: "nitheeraj1@gmail.com",
   updated: "7 December 2026",
   /** Products built by Setups Works / its maintainers: always in the sitemap, even before they meet the catalog's star bar. */
   products: ["Setups-Works/Naazhi", "nitheeshdr/AI-Expense-Tracker-App"],

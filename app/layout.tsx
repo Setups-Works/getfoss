@@ -13,7 +13,7 @@ export const viewport = {
 const base: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "GetFoss — free open-source apps for Android, iOS, Windows, macOS, Linux & web", template: "%s — GetFoss" },
-  description: "Discover and download free, open-source apps for Android, iOS, Windows, macOS, Linux and the web. Direct download links from each project's GitHub releases. No ads, no tracking.",
+  description: "Discover and download free, open-source apps for Android, iOS, Windows, macOS, Linux and the web. Direct download links from each project's GitHub releases.",
   applicationName: SITE.name,
   keywords: ["open source apps", "free software", "FOSS", "Android APK", "Windows apps", "macOS apps", "Linux apps", "self-hosted", "GitHub releases", "app store"],
   alternates: { canonical: "/", types: { "application/rss+xml": [{ url: "/feed.xml", title: "GetFoss: recently updated apps" }] } },
@@ -27,13 +27,16 @@ const base: Metadata = {
   category: "technology",
 };
 
-/** Adds the Search Console / Bing verification tags the admin saved. */
+/** Adds the Search Console / Bing / AdSense verification tags the admin saved. */
 export async function generateMetadata(): Promise<Metadata> {
   const s = await getSettings();
   return {
     ...base,
     ...(s.googleVerify ? { verification: { google: s.googleVerify } } : {}),
-    ...(s.bingVerify ? { other: { "msvalidate.01": s.bingVerify } } : {}),
+    other: {
+      ...(s.bingVerify ? { "msvalidate.01": s.bingVerify } : {}),
+      ...(s.adsense ? { "google-adsense-account": s.adsense } : {}),
+    },
   };
 }
 

@@ -26,6 +26,7 @@ export default async function Integrations() {
             <dt>Built-in analytics</dt><dd>{st(s.track)}</dd>
             <dt>Google Analytics</dt><dd>{st(!!s.ga4)}</dd>
             <dt>Microsoft Clarity</dt><dd>{st(!!s.clarity)}</dd>
+            <dt>Google AdSense</dt><dd>{st(!!s.adsense)}</dd>
             <dt>Search Console</dt><dd>{st(!!s.googleVerify)}</dd>
             <dt>Bing Webmaster</dt><dd>{st(!!s.bingVerify)}</dd>
           </dl>
@@ -35,6 +36,13 @@ export default async function Integrations() {
             <li>Click Verify in Search Console.</li>
             <li>Under <b>Sitemaps</b> submit <code>{SITE.url}/sitemap.xml</code>.</li>
             <li>Use <b>URL inspection</b> → Request indexing for new pages.</li>
+          </ol>
+          <h2 className="h2" style={{ marginTop: 20 }}>AdSense checklist</h2>
+          <ol className="adm-steps">
+            <li>Paste your publisher id on the left and Save, then check {ext(`${SITE.url}/ads.txt`, "ads.txt")}.</li>
+            <li>In AdSense add the site and request review.</li>
+            <li>Under <b>Privacy &amp; messaging</b> publish the European (GDPR) and US state messages.</li>
+            <li>Turn on <b>Auto ads</b>, and exclude the areas around download buttons so ads can’t be mistaken for them.</li>
           </ol>
           <p className="adm-hint">Quick links: {ext("https://search.google.com/search-console", "Search Console")} · {ext("https://www.bing.com/webmasters", "Bing Webmaster")} · {ext("https://analytics.google.com", "Google Analytics")} · {ext("https://clarity.microsoft.com", "Clarity")}</p>
           <p className="adm-hint">Also published: {ext(`${SITE.url}/sitemap.xml`, "sitemap.xml")} · {ext(`${SITE.url}/robots.txt`, "robots.txt")} · {ext(`${SITE.url}/llms.txt`, "llms.txt")}</p>

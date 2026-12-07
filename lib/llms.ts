@@ -14,7 +14,7 @@ export function llmsTxt(): string {
   const out = [
     `# ${SITE.name}`,
     "",
-    `> ${SITE.tagline}. ${apps.length.toLocaleString("en")} apps with direct download links taken from each project's own GitHub releases. Every app is open source; no accounts, ads or tracking.`,
+    `> ${SITE.tagline}. ${apps.length.toLocaleString("en")} apps with direct download links taken from each project's own GitHub releases. Every app is open source; no account needed.`,
     "",
     "GetFoss lists apps found on GitHub. Each app page has the latest version, license, release notes, per-platform direct downloads and, for command-line tools, copyable install commands.",
     "",

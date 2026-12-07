@@ -17,6 +17,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: u("/submit"), changeFrequency: "monthly", priority: 0.5 },
     { url: u("/about"), changeFrequency: "monthly", priority: 0.4 },
     { url: u("/contact"), changeFrequency: "yearly", priority: 0.3 },
+    { url: u("/terms"), changeFrequency: "yearly", priority: 0.2 },
     { url: u("/privacy"), changeFrequency: "yearly", priority: 0.2 },
     ...SITE.products
       .filter((r) => !isBlocked(r))

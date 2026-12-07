@@ -8,7 +8,7 @@
 ### The open-source app store
 
 Discover and download free, open-source apps for **Android, iOS, Windows, macOS, Linux and the web**, all in one place.
-Every download links straight to the developer's own GitHub release. No accounts, no ads, no tracking.
+Every download links straight to the developer's own GitHub release. No accounts needed.
 
 [**Visit getfoss.space**](https://getfoss.space) &nbsp;·&nbsp; [Submit your app](https://getfoss.space/submit) &nbsp;·&nbsp; [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md)
 
