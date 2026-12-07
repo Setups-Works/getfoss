@@ -1,4 +1,4 @@
-/** Shapes returned by the web app's /api/v1 routes and read by the mobile app (read-only, public catalog data). */
+/** Shapes returned by the web app's /api/v1 routes and read by the mobile app. */
 import type { CategoryId } from "./categories";
 import type { PlatformId } from "./platforms";
 import type { App } from "./github";
@@ -25,4 +25,36 @@ export interface DetailResponse {
   screenshots: string[];
   installs: { manager: string; cmd: string }[];
   similar: AppSummary[];
+  /** the latest release (absent when GitHub could not be reached) */
+  release?: { tag: string; date: string; notes: string };
+  /** the release's other files, beyond one per platform */
+  files?: ReleaseFile[];
+  /** Google Play package, when the app is published there */
+  playId?: string;
 }
+
+export interface ReleaseFile { name: string; size: number; url: string }
+
+/** One entry of /api/releases?repo=owner/name */
+export interface ReleaseItem {
+  tag: string;
+  name: string;
+  date: string;
+  prerelease: boolean;
+  notes: string;
+  downloads: (ReleaseFile & { platform: PlatformId; label: string })[];
+  other: ReleaseFile[];
+}
+
+export interface DevLite { login: string; avatar: string }
+
+export interface DeveloperResponse {
+  developer: DevLite & { name: string; type: string; bio: string; url: string; followers: number; publicRepos: number; blog: string };
+  /** apps listed on GetFoss */
+  apps: AppSummary[];
+  /** their other public repositories */
+  repos: AppSummary[];
+}
+
+/** Live GitHub results: repositories and developers (listed apps come from /api/v1/apps?q=). */
+export interface SearchResponse { repos: AppSummary[]; developers: DevLite[] }

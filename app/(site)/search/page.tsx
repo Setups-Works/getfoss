@@ -4,9 +4,9 @@ import Link from "next/link";
 import { Grid } from "@/components/AppTile";
 import { DevGrid, type DevLite } from "@/components/DevTile";
 import { SearchFilters, type SearchType } from "@/components/SearchFilters";
-import { enrichApp, getIcon, pmap, safe, searchRepos, searchDevelopers, type App } from "@/lib/github";
-import { reposBatch } from "@/lib/graphql";
-import { isBlocked, catalogOwners, catalogReady, catalogSearch } from "@/lib/catalog";
+import type { App } from "@/lib/github";
+import { liveDevs, liveRepos } from "@/lib/liveSearch";
+import { catalogReady, catalogSearch } from "@/lib/catalog";
 import { isPlatform, type PlatformId } from "@/lib/platforms";
 
 export const dynamic = "force-dynamic";
@@ -17,27 +17,6 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 }
 
 type Sp = { q?: string; type?: string; platform?: string };
-
-async function liveRepos(q: string, n: number, skip: Set<string>): Promise<App[]> {
-  const found = (await safe(searchRepos(q, n + skip.size), [])).filter((a) => !skip.has(a.fullName) && !isBlocked(a.fullName)).slice(0, n);
-  // give each result its real icon + platform, like catalog entries
-  // one GraphQL request for every repo's release + files; icons from raw README (no API calls)
-  const batch = await reposBatch(found.map((a) => a.fullName));
-  return pmap(found, 8, async (a) => {
-    const hit = batch.get(a.fullName.toLowerCase());
-    if (!hit && batch.size === 0) return enrichApp(a).catch(() => a); // GraphQL unavailable: REST fallback
-    return { ...(hit?.app ?? a), icon: await getIcon(a.owner, a.name).catch(() => undefined) };
-  });
-}
-
-async function liveDevs(q: string, n: number): Promise<DevLite[]> {
-  const local = catalogOwners(q, n);
-  const live = await safe(searchDevelopers(q, n), []);
-  const seen = new Set<string>();
-  return [...local.map((d) => ({ login: d.login, avatar: d.avatar })), ...live]
-    .filter((d) => !isBlocked(`${d.login}/x`) && (seen.has(d.login.toLowerCase()) ? false : seen.add(d.login.toLowerCase())))
-    .slice(0, n);
-}
 
 export default async function Search({ searchParams }: { searchParams: Promise<Sp> }) {
   await ensureRuntime();
