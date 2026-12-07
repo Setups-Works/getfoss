@@ -383,6 +383,7 @@ details.more summary::-webkit-details-marker{display:none}
 .bdg i{font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .bdg .warn{background:color-mix(in srgb,#E5A00D 20%,transparent);color:#B7791F}
 .bdg .mute{background:var(--surface-2);color:var(--text-2)}
+.bdg .spon{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .cmd{display:flex;align-items:center;gap:10px;background:var(--surface-2);border-radius:10px;padding:8px 8px 8px 12px;margin-top:8px;min-width:0}
 .cmd .mgr{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);flex:none;min-width:48px}
 .cmd code{flex:1;min-width:0;font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);overflow-x:auto;white-space:nowrap;scrollbar-width:none}
@@ -524,3 +525,12 @@ details.more summary::-webkit-details-marker{display:none}
 .adm-copy input{flex:1}
 .adm-copy .btn-2{width:auto;margin-top:0;padding:0 22px;min-height:48px}
 @media (max-width:700px){.adm-3{grid-template-columns:1fr}}
+
+/* admin: sponsors */
+.adm-spon-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;align-items:end}
+.adm-spon-form>div{display:flex;flex-direction:column;gap:6px}
+.adm-spon-form input{height:48px;border-radius:12px;border:0;background:var(--surface-2);padding:0 14px;font:400 15px var(--font);color:var(--text);outline:none;width:100%;min-width:0}
+.adm-spon-form input:focus-visible{outline:2px solid var(--accent)}
+.adm-spon-form label{font-size:13px;font-weight:600;color:var(--text-2)}
+.adm-spon-form .btn-dl{margin-top:0;grid-column:1/-1}
+.adm-badges i.live{background:color-mix(in srgb,var(--success) 18%,transparent);color:var(--success)}

@@ -32,6 +32,15 @@ export function isFeatured(fullName: string): boolean {
   return runtime().o.featured.some((f) => lc(f) === lc(fullName));
 }
 
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** Sponsorships running today. */
+export function activeSponsors() {
+  const t = today();
+  return runtime().o.sponsors.filter((s) => s.start <= t && t <= s.end);
+}
+export const isSponsored = (fullName: string) => activeSponsors().some((s) => lc(s.repo) === lc(fullName));
+
 /** What visitors see: hidden and blocked apps removed, admin description overrides applied. */
 function visible(): App[] {
   const { o } = runtime();
@@ -53,15 +62,27 @@ export function catalogFeatured(n = 8): App[] {
   return runtime().o.featured.map((f) => v.find((a) => lc(a.fullName) === lc(f))).filter((a): a is App => !!a).slice(0, n);
 }
 
+/** Apps with an active paid placement (labelled Sponsored). */
+export function catalogSponsored(n = 4): App[] {
+  const v = visible();
+  return activeSponsors()
+    .map((s) => v.find((a) => lc(a.fullName) === lc(s.repo)))
+    .filter((a): a is App => !!a)
+    .slice(0, n)
+    .map((a) => ({ ...a, sponsored: true }));
+}
+
 /** Top apps for a platform, each carrying that platform's direct download. */
 export function catalogPlatform(id: PlatformId, n: number): App[] {
   const feat = runtime().o.featured.map(lc);
+  const spon = activeSponsors().map((s) => lc(s.repo));
   const list = visible().filter((a) => a.downloads?.[id]);
-  // admin's featured apps first, then by stars (the catalog is already sorted by stars)
-  const ordered = [...list.filter((a) => feat.includes(lc(a.fullName))), ...list.filter((a) => !feat.includes(lc(a.fullName)))];
+  // paid placements first (labelled), then the admin's featured apps, then by stars (the catalog is already sorted by stars)
+  const rank = (a: App) => (spon.includes(lc(a.fullName)) ? 0 : feat.includes(lc(a.fullName)) ? 1 : 2);
+  const ordered = [...list].sort((a, b) => rank(a) - rank(b));
   return ordered
     .slice(0, n)
-    .map((a) => ({ ...a, download: a.downloads![id] }));
+    .map((a) => ({ ...a, download: a.downloads![id], ...(rank(a) === 0 ? { sponsored: true } : {}) }));
 }
 
 export function catalogSearch(q: string, n = 48, platform?: PlatformId): App[] {

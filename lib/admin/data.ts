@@ -9,6 +9,18 @@ export interface Overrides {
   blockedOwners: string[]; // login
   descriptions: Record<string, string>; // fullName -> replacement description
   notes: Record<string, string>; // fullName -> private admin note
+  sponsors: Sponsor[]; // paid placements
+}
+
+/** A paid "sponsored listing": the app is shown first, with a Sponsored label, between start and end (inclusive, YYYY-MM-DD). */
+export interface Sponsor {
+  id: string;
+  repo: string; // fullName
+  sponsor: string; // who is paying
+  start: string;
+  end: string;
+  amount?: string; // free text, e.g. "$49 / month" (admin only)
+  note?: string; // admin only
 }
 
 export interface Submission {
@@ -23,7 +35,7 @@ export interface Submission {
 
 export interface AuditEntry { at: string; action: string; target?: string; by?: string }
 
-export const EMPTY: Overrides = { hidden: [], featured: [], blockedRepos: [], blockedOwners: [], descriptions: {}, notes: {} };
+export const EMPTY: Overrides = { hidden: [], featured: [], blockedRepos: [], blockedOwners: [], descriptions: {}, notes: {}, sponsors: [] };
 
 export const getOverrides = async (): Promise<Overrides> => ({ ...EMPTY, ...((await store.get<Overrides>("overrides")) ?? {}) });
 export const saveOverrides = (o: Overrides) => store.set("overrides", o);

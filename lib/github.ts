@@ -5,6 +5,8 @@ import { PLATFORMS, type PlatformId, platformsFromAssets } from "./platforms";
 const API = "https://api.github.com";
 
 export interface App {
+  /** Set by the catalog when an active paid placement applies (shows the Sponsored label). */
+  sponsored?: boolean;
   owner: string;
   name: string;
   fullName: string;

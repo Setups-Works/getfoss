@@ -12,6 +12,7 @@ function badges(app: App): { text: string; cls: string }[] {
   const min = ids.length ? Math.min(...ids.map((i) => PLATFORMS[i].minStars)) : 0;
   if (ids.length && app.stars < min) out.push({ text: `${app.stars}★ · low stars`, cls: "warn" });
   if (!ids.length && !app.version) out.push({ text: "No release", cls: "mute" });
+  if (app.sponsored) out.unshift({ text: "Sponsored", cls: "spon" });
   return out;
 }
 

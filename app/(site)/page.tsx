@@ -6,7 +6,7 @@ import { itemListSchema } from "@/lib/seo";
 import { Hero, type Slide } from "@/components/Hero";
 import { Grid } from "@/components/AppTile";
 import { getPlatformApps, safe, type App } from "@/lib/github";
-import { catalogFeatured, catalogPlatform, catalogReady } from "@/lib/catalog";
+import { catalogFeatured, catalogPlatform, catalogReady, catalogSponsored } from "@/lib/catalog";
 import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
 
 export const revalidate = 3600;
@@ -29,10 +29,17 @@ export default async function Home() {
   await ensureRuntime();
   const lists = await Promise.all(PLATFORM_ORDER.map(load));
   const picks = catalogFeatured(8);
+  const sponsored = catalogSponsored(4);
   return (
     <>
       <JsonLd data={itemListSchema("Featured open-source apps", lists.flat(), "/")} />
       <Hero slides={slides} />
+      {sponsored.length > 0 && (
+        <section className="sec" id="sponsored">
+          <div className="sec-h"><h2>Sponsored</h2><span style={{ fontSize: 13 }}>Paid placements, clearly labelled</span></div>
+          <Grid apps={sponsored} />
+        </section>
+      )}
       {picks.length > 0 && (
         <section className="sec" id="picks">
           <div className="sec-h"><h2>Editor’s picks</h2></div>

@@ -5,6 +5,8 @@ import { revalidatePath } from "next/cache";
 import { adminEnabled, clearFails, COOKIE, createToken, loginBlocked, isAdminUser, passwordOk, recordFail, requireAdmin } from "@/lib/admin/auth";
 import { audit, getExtras, getOverrides, getSubmissions, saveExtras, saveOverrides, saveSubmissions } from "@/lib/admin/data";
 import { addExtra, dispatchIngest, REPO_RE } from "@/lib/admin/ops";
+import { catalogEverything, isBlocked } from "@/lib/catalog";
+import { ensureRuntime } from "@/lib/admin/runtime";
 import { invalidateRuntime } from "@/lib/admin/runtime";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -165,4 +167,40 @@ export async function saveIntegrations(_prev: { ok?: string; error?: string } | 
   await audit("integrations");
   changed();
   return { ok: "Saved. Public pages pick this up within a minute." };
+}
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+export async function addSponsor(_prev: { ok?: string; error?: string } | undefined, f: FormData): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin();
+  const repo = str(f, "repo").replace(/^https?:\/\/github\.com\//, "").replace(/\.git$/, "").replace(/\/$/, "");
+  const sponsor = str(f, "sponsor").slice(0, 80);
+  const start = str(f, "start"), end = str(f, "end");
+  if (!REPO_RE.test(repo)) return { error: "Enter the app as owner/name." };
+  if (!sponsor) return { error: "Who is paying? Enter the sponsor name." };
+  if (!DATE_RE.test(start) || !DATE_RE.test(end) || end < start) return { error: "Pick a start date and an end date on or after it." };
+  await ensureRuntime();
+  if (isBlocked(repo)) return { error: "That app or developer is blocked. Unblock it first." };
+  // the app must exist on the site: add it by hand if the daily catalog doesn't have it
+  if (!catalogEverything().some((a) => a.fullName.toLowerCase() === repo.toLowerCase())) {
+    try { await addExtra(repo); } catch { return { error: "Repository not found (or it is private)." }; }
+  }
+  const o = await getOverrides();
+  o.sponsors = [...o.sponsors, { id: crypto.randomUUID(), repo, sponsor, start, end, amount: str(f, "amount").slice(0, 60) || undefined, note: str(f, "note").slice(0, 300) || undefined }];
+  await saveOverrides(o);
+  await audit("sponsor-add", `${repo} · ${sponsor} · ${start} → ${end}`);
+  changed();
+  return { ok: `${repo} is sponsored ${start} → ${end}.` };
+}
+
+export async function removeSponsor(f: FormData) {
+  await requireAdmin();
+  const id = str(f, "id");
+  const o = await getOverrides();
+  const s = o.sponsors.find((x) => x.id === id);
+  if (!s) return;
+  o.sponsors = o.sponsors.filter((x) => x.id !== id);
+  await saveOverrides(o);
+  await audit("sponsor-remove", s.repo);
+  changed();
 }

@@ -131,6 +131,7 @@ Set `ADMIN_USERS` and `ADMIN_PASSWORD` and open `/admin` (the panel is hidden fr
 | **Apps** | Feature, hide, edit description, private notes |
 | **Submissions** | Approve or reject visitor listing requests |
 | **Add app** | Add any GitHub repo by hand |
+| **Sponsors** | Sell **sponsored listings**: pick an app, sponsor, dates and price; while live it is shown first on its platform pages and in a labelled "Sponsored" row on the home page |
 | **Blocklist** | Block repos or whole developers everywhere |
 | **Integrations** | Google Analytics 4, Microsoft Clarity, Search Console and Bing verification, sitemap checklist |
 
