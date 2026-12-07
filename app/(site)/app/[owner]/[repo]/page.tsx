@@ -18,6 +18,7 @@ import { Markdown } from "@/components/Markdown";
 import { Expandable } from "@/components/Expandable";
 import { ShareButton } from "@/components/ShareButton";
 import { headers } from "next/headers";
+import { SITE } from "@/lib/site";
 import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
 import { ago, bytes, compact, isRecent } from "@/lib/format";
 
@@ -47,7 +48,7 @@ export async function generateMetadata({ params }: { params: Promise<{ owner: st
     alternates: { canonical: path },
     authors: [{ name: app.owner, url: `/developer/${app.owner}` }],
     // repos with no license/release stay reachable but aren't pushed into the index
-    robots: app.license ? { index: true, follow: true } : { index: false, follow: true },
+    robots: app.license || SITE.products.some((r) => r.toLowerCase() === app.fullName.toLowerCase()) ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: { type: "website", url: path, title: `${app.name}${where}`, description },
     twitter: { card: "summary_large_image", title: `${app.name}${where}`, description },
   };

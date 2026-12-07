@@ -9,4 +9,6 @@ export const SITE = {
   /** public contact address */
   email: "",
   updated: "7 December 2026",
+  /** Products built by Setups Works / its maintainers: always in the sitemap, even before they meet the catalog's star bar. */
+  products: ["Setups-Works/Naazhi", "nitheeshdr/AI-Expense-Tracker-App"],
 };

@@ -1,7 +1,7 @@
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
-import { catalogAll, catalogDate, catalogOwnerList } from "@/lib/catalog";
+import { catalogAll, catalogDate, catalogOwnerList, isBlocked } from "@/lib/catalog";
 import { PLATFORM_ORDER } from "@/lib/platforms";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -16,12 +16,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: u("/about"), changeFrequency: "monthly", priority: 0.4 },
     { url: u("/contact"), changeFrequency: "yearly", priority: 0.3 },
     { url: u("/privacy"), changeFrequency: "yearly", priority: 0.2 },
-    ...catalogAll().map((a) => ({
+    ...SITE.products
+      .filter((r) => !isBlocked(r))
+      .map((r) => ({ url: u(`/app/${r}`), lastModified: built, changeFrequency: "weekly" as const, priority: 0.9 })),
+    ...catalogAll()
+      .filter((a) => !SITE.products.some((r) => r.toLowerCase() === a.fullName.toLowerCase()))
+      .map((a) => ({
       url: u(`/app/${a.owner}/${a.name}`),
       lastModified: new Date(a.pushedAt || built),
       changeFrequency: "weekly" as const,
       priority: a.stars > 10000 ? 0.8 : 0.6,
     })),
-    ...catalogOwnerList().map((d) => ({ url: u(`/developer/${d.login}`), lastModified: built, changeFrequency: "weekly" as const, priority: 0.4 })),
+    ...[...new Set([...SITE.products.map((r) => r.split("/")[0]), ...catalogOwnerList().map((d) => d.login)])].map((login) => ({ url: u(`/developer/${login}`), lastModified: built, changeFrequency: "weekly" as const, priority: SITE.products.some((r) => r.startsWith(login + "/")) ? 0.7 : 0.4 })),
   ];
 }
