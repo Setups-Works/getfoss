@@ -8,7 +8,7 @@
 
 Every app is open source. Every download is a direct link to the project's own GitHub release. No accounts, no ads, no tracking.
 
-**[getfoss.space](https://getfoss.space)** · [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) · [List your app](https://github.com/Setups-Works/getfoss/issues/new?template=app_request.md) · [Contributing](CONTRIBUTING.md)
+**[getfoss.space](https://getfoss.space)** · [Submit your app](https://getfoss.space/submit) · [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) · [List your app](https://github.com/Setups-Works/getfoss/issues/new?template=app_request.md) · [Contributing](CONTRIBUTING.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
@@ -30,7 +30,7 @@ GetFoss is **itself open source** (MIT) and is built and maintained by **[Setups
 GetFoss is open to every open-source project. There are three ways in:
 
 1. **Automatic.** Be public on GitHub with an open-source license, publish a release with installable files, and add a topic such as `android`, `ios`, `windows`, `macos`, `linux`, `self-hosted`. The daily ingest picks you up once you meet the star bar for your platform (see [Which apps are listed](#which-apps-are-listed)).
-2. **Request a listing.** Not there yet? Open the site's **Submit** page, paste your repo URL and press *Request listing*. The checker shows what's missing (license, release, stars, icon) as badges, and an admin reviews it.
+2. **Request a listing.** Not there yet? Open **[getfoss.space/submit](https://getfoss.space/submit)**, paste your repo URL and press *Request listing*. The checker shows what's missing (license, release, stars, icon) as badges, and an admin reviews it.
 3. **Open an issue.** Use the [app request template](https://github.com/Setups-Works/getfoss/issues/new?template=app_request.md).
 
 Tips for a good listing: put an `icon.png` (or `logo.svg`) in your repo, add screenshots to your README, attach plainly named release files (`app-1.2.0-x64.exe`, `app-arm64.apk`), and keep an OSI-approved `LICENSE` file. Package-only projects (npm, pip, cargo, brew, docker…) are listed too, with copyable install commands.
