@@ -7,6 +7,7 @@ import { SearchFilters, type SearchType } from "@/components/SearchFilters";
 import type { App } from "@/lib/github";
 import { liveDevs, liveRepos } from "@/lib/liveSearch";
 import { catalogReady, catalogSearch } from "@/lib/catalog";
+import { searchCollection, type CollectionId } from "@/lib/collections";
 import { isPlatform, type PlatformId } from "@/lib/platforms";
 
 export const dynamic = "force-dynamic";
@@ -18,11 +19,13 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 
 type Sp = { q?: string; type?: string; platform?: string };
 
+const IN_COLLECTION: Partial<Record<SearchType, CollectionId>> = { cli: "command-line", skills: "agent-skills" };
+
 export default async function Search({ searchParams }: { searchParams: Promise<Sp> }) {
   await ensureRuntime();
   const sp = await searchParams;
   const q = (sp.q ?? "").trim();
-  const type: SearchType = (["apps", "repos", "devs"] as const).includes(sp.type as "apps") ? (sp.type as SearchType) : "all";
+  const type: SearchType = (["apps", "repos", "devs", "cli", "skills"] as const).includes(sp.type as "apps") ? (sp.type as SearchType) : "all";
   const platform: PlatformId | undefined = sp.platform && isPlatform(sp.platform) ? sp.platform : undefined;
 
   if (!q) {
@@ -38,6 +41,9 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
   const catHits = wantApps ? (catalogReady ? catalogSearch(q, type === "apps" ? 60 : 12, platform) : []) : [];
   const catIds = new Set(catHits.map((a) => a.fullName));
 
+  const collection = IN_COLLECTION[type];
+  const inCollection = collection ? await searchCollection(collection, q) : [];
+
   const [liveAll, devs] = await Promise.all([
     wantApps || type === "repos" ? liveRepos(q, type === "all" ? 12 : 24, catIds) : Promise.resolve([] as App[]),
     type === "devs" || type === "all" ? liveDevs(q, type === "devs" ? 24 : 6) : Promise.resolve([] as DevLite[]),
@@ -48,7 +54,7 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
   const appHits = wantApps ? [...catHits, ...liveApps].slice(0, type === "apps" ? 60 : 12) : [];
   const repos = type === "repos" || type === "all" ? liveAll : [];
 
-  const total = appHits.length + repos.length + devs.length;
+  const total = appHits.length + repos.length + devs.length + inCollection.length;
   const noneText = (what: string) => <>No {what} found for “{q}”. Check the spelling, or try another filter.</>;
 
   return (
@@ -58,6 +64,12 @@ export default async function Search({ searchParams }: { searchParams: Promise<S
         <span style={{ fontSize: 14 }}>{total} result{total === 1 ? "" : "s"}</span>
       </div>
       <SearchFilters q={q} type={type} platform={platform} />
+
+      {collection && (
+        <div className="res-sec">
+          <Grid apps={inCollection} bare empty={noneText(type === "cli" ? "command-line tools" : "AI skills")} />
+        </div>
+      )}
 
       {(type === "all" || type === "apps") && (
         <div className="res-sec">

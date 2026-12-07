@@ -565,9 +565,9 @@ export async function getScreenshots(owner: string, repo: string, exclude?: stri
 }
 
 /** A page of GitHub search results for a set of topics, merged and sorted by stars (used by category pages). */
-export async function discoverTopicsPage(topics: string[], minStars: number, page: number, perPage = 30): Promise<{ apps: App[]; end: boolean }> {
+export async function discoverTopicsPage(topics: string[], minStars: number, page: number, perPage = 30, words = ""): Promise<{ apps: App[]; end: boolean }> {
   const lists = await Promise.all(
-    topics.map((t) => search(`topic:${t} stars:>${minStars} archived:false fork:false`, perPage, page)),
+    topics.map((t) => search(`${words} topic:${t} stars:>${minStars} archived:false fork:false`.trim(), perPage, page)),
   );
   const seen = new Set<string>();
   const apps = lists.flat().filter((a) => (seen.has(a.fullName) ? false : seen.add(a.fullName))).sort((a, b) => b.stars - a.stars);

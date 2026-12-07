@@ -1,13 +1,15 @@
 import Link from "next/link";
 import { PLATFORMS, PLATFORM_ORDER } from "@/lib/platforms";
 
-export type SearchType = "all" | "apps" | "repos" | "devs";
+export type SearchType = "all" | "apps" | "repos" | "devs" | "cli" | "skills";
 
 const TYPES: { id: SearchType; label: string }[] = [
   { id: "all", label: "All" },
   { id: "apps", label: "Apps" },
   { id: "repos", label: "Repositories" },
   { id: "devs", label: "Developers" },
+  { id: "cli", label: "Command line" },
+  { id: "skills", label: "AI skills" },
 ];
 
 function href(q: string, type: SearchType, platform?: string) {

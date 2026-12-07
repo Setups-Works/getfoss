@@ -4,7 +4,7 @@ import Link from "next/link";
 export function Rank({ rows, n = 8, link }: { rows: [string, number][]; n?: number; link?: (k: string) => string }) {
   if (!rows.length) return <p className="rep-none">Nothing yet.</p>;
   const sum = rows.reduce((s, [, v]) => s + v, 0) || 1;
-  const max = rows[0][1] || 1;
+  const max = Math.max(1, ...rows.map(([, v]) => v)); // rows are not always biggest first (releases are newest first)
   return (
     <ul className="rep-rank">
       {rows.slice(0, n).map(([k, v]) => (
