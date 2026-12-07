@@ -7,8 +7,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { LicenseShield } from "@/components/LicenseShield";
 import { Icon } from "@/components/Icon";
-import { GhError, getIcon, getInstallCommands, getScreenshots, pickAsset, type Asset } from "@/lib/github";
+import { GhError, getIcon, getInstallCommands, getPlayPackage, getScreenshots, pickAsset, type Asset } from "@/lib/github";
 import { loadRepo } from "@/lib/repo";
+import { playUrl } from "@/lib/playstore";
 import { catalogGet, catalogSimilar, categoriesOf, isBlocked } from "@/lib/catalog";
 import { CATEGORIES } from "@/lib/categories";
 import { Busy } from "@/components/Busy";
@@ -84,11 +85,12 @@ export default async function AppPage({ params, searchParams }: { params: Promis
     else if (e instanceof GhError && !e.missing) return <Busy what={`${owner}/${repo}`} />;
     else notFound();
   }
-  const [similar, liveIcon, installs, shots] = await Promise.all([
+  const [similar, liveIcon, installs, shots, playId] = await Promise.all([
     Promise.resolve(catalogSimilar(app, 4)),
     catalogGet(app.fullName)?.icon ? Promise.resolve(undefined) : getIcon(owner, repo),
     catalogGet(app.fullName)?.installs ? Promise.resolve(catalogGet(app.fullName)!.installs!) : getInstallCommands(owner, repo),
     catalogGet(app.fullName)?.screenshots ? Promise.resolve(catalogGet(app.fullName)!.screenshots!) : getScreenshots(owner, repo),
+    getPlayPackage(owner, repo, !!release && !!pickAsset(release.assets, "android")),
   ]);
   const icon = catalogGet(app.fullName)?.icon ?? liveIcon;
   const cats = categoriesOf(app);
@@ -109,6 +111,9 @@ export default async function AppPage({ params, searchParams }: { params: Promis
   const used = new Set(perPlatform.map((x) => x.a.name));
   const others = release?.assets.filter((a) => !used.has(a.name)) ?? [];
   const primary = perPlatform[0];
+
+  const platformNames = perPlatform.map((x) => PLATFORMS[x.p].label);
+  if (playId && !platformNames.includes(PLATFORMS.android.label)) platformNames.push(PLATFORMS.android.label);
 
   const schemaPlats = perPlatform.length ? perPlatform.map((x) => x.p) : platformList(app);
   return (
@@ -175,7 +180,8 @@ export default async function AppPage({ params, searchParams }: { params: Promis
               <dd>{cats.map((c, i) => <span key={c}>{i > 0 && ", "}<Link className="link" href={`/category/${c}`}>{CATEGORIES[c].label}</Link></span>)}</dd>
               <dt>Developer</dt><dd><Link className="link" href={`/developer/${app.owner}`}>{app.owner}</Link></dd>
               <dt>License</dt><dd>{app.license ? `Free · Open source (${app.license})` : "No license specified"}</dd>
-              <dt>Platforms</dt><dd>{perPlatform.length ? perPlatform.map((x) => PLATFORMS[x.p].label).join(", ") : installs.length ? "Command line" : "Source code"}</dd>
+              <dt>Platforms</dt><dd>{platformNames.length ? platformNames.join(", ") : installs.length ? "Command line" : "Source code"}</dd>
+              {playId && (<><dt>Package</dt><dd>{playId}</dd></>)}
               {app.language && (<><dt>Language</dt><dd>{app.language}</dd></>)}
               {release && (<><dt>Released</dt><dd>{ago(release.publishedAt)}</dd></>)}
             </dl>
@@ -197,6 +203,11 @@ export default async function AppPage({ params, searchParams }: { params: Promis
                   <a className="btn-2" href={app.homepage} target="_blank" rel="noreferrer">Open website</a>
                 )}
               </>
+            )}
+            {playId && (
+              <a className="btn-2" href={playUrl(playId)} target="_blank" rel="noreferrer">
+                <Icon n="android" size={18} />Get it on Google Play
+              </a>
             )}
             {release && <ReleasesModal repo={app.fullName} repoUrl={app.url} />}
             <div className="safe"><Icon n="shield" size={22} /><span>{app.license ? `Open source · license ${app.license}` : "Public repository · no license file"}</span></div>

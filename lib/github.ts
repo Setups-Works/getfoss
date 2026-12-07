@@ -1,3 +1,4 @@
+import { CONFIG_FILES, configPackage, playPackage, playUrl } from "./playstore";
 import type { CategoryId } from "./categories";
 import { githubToken } from "./auth";
 import { cacheGet, cacheSet } from "./diskcache";
@@ -525,6 +526,38 @@ export async function getInstallCommands(owner: string, repo: string): Promise<I
   } catch {
     return [];
   }
+}
+
+/** HTTP status of a Play listing, or 0 if Play can't be reached. */
+const playStatus = (id: string) =>
+  fetch(playUrl(id), { method: "HEAD", next: { revalidate: 86_400 }, signal: AbortSignal.timeout(3000) }).then((r) => r.status, () => 0);
+
+/** The package name declared in the repo's own build files (via raw.githubusercontent.com: no API calls). */
+async function declaredPackage(owner: string, repo: string): Promise<string | undefined> {
+  const key = `raw:package:${owner}/${repo}`.toLowerCase();
+  const hit = cacheGet(key);
+  if (hit && Date.now() - hit.at < 86_400_000) return hit.body || undefined;
+  const ids = await Promise.all(CONFIG_FILES.map((file) =>
+    fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${file}`, { cache: "no-store" })
+      .then(async (r) => (r.ok ? configPackage(await r.text(), owner, repo) : undefined), () => undefined),
+  ));
+  const id = ids.find(Boolean);
+  cacheSet(key, { at: Date.now(), body: id ?? "" });
+  return id;
+}
+
+/**
+ * The package name of the app's Google Play listing: from the README's link, else (for apps that release an APK)
+ * from the build files.
+ */
+export async function getPlayPackage(owner: string, repo: string, hasApk: boolean): Promise<string | undefined> {
+  const linked = playPackage(await fetchReadme(owner, repo), owner, repo);
+  // READMEs keep links to listings Google has removed; hide those. If Play can't be reached, trust the README.
+  if (linked && (await playStatus(linked)) !== 404) return linked;
+  if (!hasApk) return undefined;
+  const declared = await declaredPackage(owner, repo);
+  // a package name alone doesn't mean the app is published, so the listing has to answer
+  return declared && (await playStatus(declared)) === 200 ? declared : undefined;
 }
 
 const NOT_SHOT = /(shields\.io|badge|travis-ci|circleci|codecov|coveralls|\/(actions|workflows)\/|badgen|star-history|contrib\.rocks|visitor|hits\.|wakatime|sonarcloud|snyk|gitter|discord|opencollective|buymeacoffee|ko-fi|liberapay|crowdin|weblate|readthedocs|codacy|fossa|bestpractices|pypi|npmjs|crates\.io|docs\.rs|sponsor|avatar|emoji|logo|icon|banner|favicon|contributors|stargazers|google-play|play-badge|app-?store-badge|download-on|get-it-on|f-droid|apple-badge|qr)/i;
