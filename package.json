@@ -24,5 +24,15 @@
     "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
+  },
+  "license": "MIT",
+  "description": "Play Store-style catalog of free and open-source apps built on the GitHub API",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Setups-Works/getfoss.git"
+  },
+  "homepage": "https://github.com/Setups-Works/getfoss#readme",
+  "bugs": {
+    "url": "https://github.com/Setups-Works/getfoss/issues"
   }
 }

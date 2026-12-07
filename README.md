@@ -1,0 +1,129 @@
+<div align="center">
+
+# GetFoss
+
+**A Play Store–style catalog of free and open-source apps for Android, iOS, Windows, macOS, Linux and the web.**
+
+Every app is open source. Every download is a direct link to the project's own GitHub release. No accounts, no ads, no tracking.
+
+[Report a bug](https://github.com/Setups-Works/getfoss/issues) · [Request a feature](https://github.com/Setups-Works/getfoss/issues) · [Contributing](CONTRIBUTING.md)
+
+![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
+
+</div>
+
+## What it does
+
+- **Browse** open-source apps by platform (Android, iOS, Windows, macOS, Linux, Web) from a catalog of several hundred apps, refreshed daily.
+- **Download directly.** App pages list one direct download per platform, picked from the latest GitHub release (checksums, sources and debug builds are skipped). A popup shows all releases, with release notes rendered as Markdown.
+- **Install from the command line.** Repos that publish npm, pip, cargo, brew, docker, winget, apt… packages show copyable install commands taken from their README.
+- **Search everything.** Filter by Apps, Repositories and Developers, plus platform. Results include repos beyond the catalog, with badges (*No license*, *low stars*, *No release*) instead of hard barriers.
+- **See the app.** Real app icons (found in the repo, never the owner's profile photo) and screenshots pulled from the README.
+- **Developer pages** list a developer's repos, each with its latest release.
+- **Strong SEO:** per-page metadata, canonical URLs, Open Graph images, schema.org JSON-LD (`SoftwareApplication`, `BreadcrumbList`, `ProfilePage`, …), `sitemap.xml`, `robots.txt`, `llms.txt` and `llms-full.txt`.
+- **Responsive**, light and dark theme, built on a single hand-written design system (no UI framework).
+- **Admin panel** (`/admin`): feature, hide or block apps, add a repo by hand, review visitor submissions, watch the GitHub API allowance.
+
+## How it works
+
+```
+GitHub Action (daily)            Next.js app
+────────────────────             ─────────────────────────────────────────
+scripts/ingest.ts   ──writes──▶  data/catalog.json  ──read by──▶  pages
+ • search by topic                (apps, downloads,                 (fast, no
+ • GraphQL: 40 repos/request       icons, install cmds,              API calls)
+ • icon, README, screenshots       screenshots)
+                                 live lookups (search, new repos) ──▶ GitHub
+                                   GraphQL → REST → ecosyste.ms fallback
+```
+
+Keeping GitHub's rate limit out of the way is a design goal:
+
+1. The **daily ingest** precomputes the catalog, so most pages make no API calls.
+2. **GraphQL** returns a repo, its latest release and files in one request (a developer's whole repo list is also one request).
+3. **README, icons and install commands** come from `raw.githubusercontent.com`, which doesn't count against the API limit.
+4. A **disk cache with ETags** reuses unchanged responses (a `304` is free) and serves the last good copy if GitHub is rate-limiting.
+5. If GitHub is unreachable, the free [ecosyste.ms](https://ecosyste.ms) API supplies repo metadata as a last resort.
+6. Optional **GitHub App** credentials raise the limit further.
+
+## Quick start
+
+Requirements: Node.js 20+ and npm.
+
+```bash
+git clone https://github.com/Setups-Works/getfoss.git
+cd getfoss
+npm install
+cp .env.example .env.local   # then add a GITHUB_TOKEN (see below)
+npm run dev                  # http://localhost:3000
+```
+
+The repo ships with a ready `data/catalog.json`, so the site works immediately. A `GITHUB_TOKEN` is only needed for live lookups (search beyond the catalog, new repos, developer pages) and for running the ingest. Create one at <https://github.com/settings/tokens>: a **fine-grained token with no extra permissions** (public data only) is enough.
+
+### Scripts
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run ingest` | Rebuild `data/catalog.json` from GitHub (about 2 minutes) |
+| `npm run icons` | Re-resolve icons for apps missing one (`-- --all` for every app) |
+
+## Configuration
+
+Copy `.env.example` to `.env.local`.
+
+| Variable | Purpose |
+|---|---|
+| `GITHUB_TOKEN` | Personal access token (public data). Raises the API limit from 60 to 5,000 requests/hour. |
+| `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | Optional GitHub App credentials, used instead of the token when all three are set. |
+| `NEXT_PUBLIC_SITE_URL` | Public origin (e.g. `https://getfoss.app`) used for the sitemap, canonical URLs, Open Graph and schema. |
+| `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | Enable and secure `/admin`. Generate the secret with `openssl rand -hex 32`. |
+| `DDB_TABLE`, `DDB_REGION` | DynamoDB table for admin data in production. Empty = local file `.data/admin.json`. |
+| `ADMIN_GH_REPO`, `ADMIN_GH_TOKEN` | Optional: lets the admin **Run ingest** button start the GitHub Action. |
+
+Site-wide text lives in [`lib/site.ts`](lib/site.ts).
+
+## Which apps are listed
+
+An app is listed automatically when it has:
+
+1. an **open-source license** GitHub recognises,
+2. a **published GitHub release** with installable files (`.apk`, `.ipa`, `.exe`/`.msi`, `.dmg`/`.pkg`, `.AppImage`/`.deb`/`.rpm`/`.flatpak`/`.snap`), and
+3. enough **stars** for its platform (300 for mobile, 500 for desktop, 1,500 for self-hosted web apps).
+
+Anything else can still be found by search or opened directly at `/app/owner/repo`, and can be added by an admin through the **Request listing** button on the Submit page.
+
+## Admin panel
+
+Set `ADMIN_PASSWORD` and open `/admin`. Features: dashboard (catalog stats, GitHub limits, activity log), per-app **feature / hide / edit description / private note**, **blocklist** for repos and developers, **add an app by hand**, and a **submissions queue** to approve or reject visitor requests. Admin data is stored in DynamoDB (`DDB_TABLE`) or a local JSON file. See [DEPLOY-AWS.md](DEPLOY-AWS.md) for hosting on AWS.
+
+## Project layout
+
+```
+app/
+  (site)/          public pages: home, platform, app, developer, search, submit, about…
+  (admin)/admin/   admin panel
+  api/             check, suggest, releases, submit
+  sitemap.ts, robots.ts, llms.txt/, llms-full.txt/
+components/        UI components (+ admin/)
+lib/
+  github.ts        REST client with disk cache + ETags
+  graphql.ts       batched GitHub GraphQL queries
+  repo.ts          GraphQL → REST → ecosyste.ms loaders
+  catalog.ts       reads data/catalog.json, applies admin overrides
+  seo.ts, og.tsx   metadata, JSON-LD, Open Graph images
+  admin/           auth, storage (file / DynamoDB), actions
+scripts/ingest.ts  daily catalog builder
+data/catalog.json  generated catalog (committed by the GitHub Action)
+```
+
+## Contributing
+
+Contributions are welcome: bug reports, new platform rules, design polish, translations. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. To report a security problem, see [SECURITY.md](SECURITY.md).
+
+## License
+
+[MIT](LICENSE) © 2026 Setups-Works. GetFoss lists third-party apps; each remains under its own license and belongs to its authors.
