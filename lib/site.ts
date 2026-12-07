@@ -2,7 +2,7 @@
 export const SITE = {
   name: "GetFoss",
   /** Public origin, no trailing slash. Set NEXT_PUBLIC_SITE_URL in production (used by sitemap, canonicals, schema). */
-  url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
+  url: (process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.NODE_ENV === "production" ? "https://getfoss.space" : "http://localhost:3000")).replace(/\/$/, ""),
   tagline: "Free and open-source apps for Android, iOS, Windows, macOS, Linux and the web",
   /** e.g. "https://github.com/your-org/getfoss": enables the "open an issue" links */
   repo: "https://github.com/Setups-Works/getfoss",

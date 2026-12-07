@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { SITE } from "@/lib/site";
+import { getSettings } from "@/lib/admin/settings";
 
 export const viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" } as const;
 
-export const metadata: Metadata = {
+const base: Metadata = {
   metadataBase: new URL(SITE.url),
   title: { default: "GetFoss — free open-source apps for Android, iOS, Windows, macOS, Linux & web", template: "%s — GetFoss" },
   description: "Discover and download free, open-source apps for Android, iOS, Windows, macOS, Linux and the web. Direct download links from each project's GitHub releases. No ads, no tracking.",
@@ -16,6 +17,16 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   category: "technology",
 };
+
+/** Adds the Search Console / Bing verification tags the admin saved. */
+export async function generateMetadata(): Promise<Metadata> {
+  const s = await getSettings();
+  return {
+    ...base,
+    ...(s.googleVerify ? { verification: { google: s.googleVerify } } : {}),
+    ...(s.bingVerify ? { other: { "msvalidate.01": s.bingVerify } } : {}),
+  };
+}
 
 const themeScript = `try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}`;
 

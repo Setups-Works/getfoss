@@ -2,7 +2,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { adminEnabled, clearFails, COOKIE, createToken, loginBlocked, passwordOk, recordFail, requireAdmin } from "@/lib/admin/auth";
+import { adminEnabled, clearFails, COOKIE, createToken, loginBlocked, isAdminUser, passwordOk, recordFail, requireAdmin } from "@/lib/admin/auth";
 import { audit, getExtras, getOverrides, getSubmissions, saveExtras, saveOverrides, saveSubmissions } from "@/lib/admin/data";
 import { addExtra, dispatchIngest, REPO_RE } from "@/lib/admin/ops";
 import { invalidateRuntime } from "@/lib/admin/runtime";
@@ -21,13 +21,15 @@ export async function login(_prev: { error?: string } | undefined, f: FormData):
   const h = await headers();
   const ip = (h.get("x-forwarded-for") ?? "local").split(",")[0].trim();
   if (loginBlocked(ip)) return { error: "Too many attempts. Try again in 15 minutes." };
-  if (!passwordOk(str(f, "password"))) {
+  const user = str(f, "user");
+  // same message for unknown id and wrong password: don't reveal who is an admin
+  if (!isAdminUser(user) || !passwordOk(str(f, "password"))) {
     recordFail(ip);
-    return { error: "Wrong password." };
+    return { error: "Wrong admin ID or password." };
   }
   clearFails(ip);
-  (await cookies()).set(COOKIE, createToken(), { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 12 * 3600 });
-  await audit("login");
+  (await cookies()).set(COOKIE, createToken(user), { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 12 * 3600 });
+  await audit("login", undefined, user);
   redirect("/admin");
 }
 
@@ -144,4 +146,23 @@ export async function runIngest(_prev: { ok?: boolean; message?: string } | unde
   const r = await dispatchIngest();
   await audit(r.ok ? "ingest-started" : "ingest-failed");
   return r;
+}
+
+export async function saveIntegrations(_prev: { ok?: string; error?: string } | undefined, f: FormData): Promise<{ ok?: string; error?: string }> {
+  await requireAdmin();
+  const { VALID, saveSettings } = await import("@/lib/admin/settings");
+  const ga4 = str(f, "ga4").toUpperCase(), clarity = str(f, "clarity").toLowerCase(), bingVerify = str(f, "bingVerify");
+  // accept a pasted <meta ... content="TOKEN"> as well as the bare token
+  const googleVerify = (str(f, "googleVerify").match(/content="([^"]+)"/)?.[1] ?? str(f, "googleVerify")).trim();
+  const bad = [
+    ga4 && !VALID.ga4.test(ga4) && "Google Analytics id looks like G-XXXXXXXXXX.",
+    clarity && !VALID.clarity.test(clarity) && "Clarity project id is 6-16 lowercase letters/digits.",
+    googleVerify && !VALID.googleVerify.test(googleVerify) && "Search Console token: paste the content value of the meta tag.",
+    bingVerify && !VALID.bingVerify.test(bingVerify) && "Bing token is 32 hex characters.",
+  ].find(Boolean);
+  if (bad) return { error: String(bad) };
+  await saveSettings({ ga4, clarity, googleVerify, bingVerify, track: f.get("track") === "on" });
+  await audit("integrations");
+  changed();
+  return { ok: "Saved. Public pages pick this up within a minute." };
 }

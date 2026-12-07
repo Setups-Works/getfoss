@@ -1,3 +1,4 @@
+import { currentAdmin } from "./auth";
 import { store } from "./store";
 import type { App } from "../github";
 
@@ -20,7 +21,7 @@ export interface Submission {
   decidedAt?: string;
 }
 
-export interface AuditEntry { at: string; action: string; target?: string }
+export interface AuditEntry { at: string; action: string; target?: string; by?: string }
 
 export const EMPTY: Overrides = { hidden: [], featured: [], blockedRepos: [], blockedOwners: [], descriptions: {}, notes: {} };
 
@@ -31,8 +32,8 @@ export const saveExtras = (a: App[]) => store.set("extras", a);
 export const getSubmissions = async (): Promise<Submission[]> => (await store.get<Submission[]>("submissions")) ?? [];
 export const saveSubmissions = (s: Submission[]) => store.set("submissions", s.slice(-500));
 export const getAudit = async (): Promise<AuditEntry[]> => (await store.get<AuditEntry[]>("audit")) ?? [];
-export async function audit(action: string, target?: string) {
+export async function audit(action: string, target?: string, by?: string) {
   const list = await getAudit();
-  list.unshift({ at: new Date().toISOString(), action, target });
+  list.unshift({ at: new Date().toISOString(), action, target, by: by ?? (await currentAdmin()) ?? undefined });
   await store.set("audit", list.slice(0, 100));
 }

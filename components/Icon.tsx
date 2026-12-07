@@ -35,7 +35,7 @@ export function Icon({ n, size, filled }: { n: keyof typeof P | string; size?: n
   if (BRAND[n]) {
     // official platform logos are solid shapes, not outlines
     return (
-      <svg className="i brand" viewBox="0 0 24 24" style={{ ...(size ? { width: size, height: size } : {}), fill: "currentColor", stroke: "none" }} aria-hidden="true">
+      <svg className="i glyph" viewBox="0 0 24 24" style={{ ...(size ? { width: size, height: size } : {}), fill: "currentColor", stroke: "none" }} aria-hidden="true">
         <path d={BRAND[n]} />
       </svg>
     );
@@ -43,7 +43,7 @@ export function Icon({ n, size, filled }: { n: keyof typeof P | string; size?: n
   if (OCTI[n]) {
     // GitHub's own Octicons for UI glyphs (stars, forks, repos, followers, download, GitHub mark…)
     return (
-      <svg className="i brand" viewBox="0 0 16 16" style={{ ...(size ? { width: size, height: size } : {}), fill: "currentColor", stroke: "none" }} aria-hidden="true">
+      <svg className="i glyph" viewBox="0 0 16 16" style={{ ...(size ? { width: size, height: size } : {}), fill: "currentColor", stroke: "none" }} aria-hidden="true">
         <path d={OCTI[n]} fillRule="evenodd" />
       </svg>
     );

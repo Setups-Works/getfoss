@@ -65,7 +65,7 @@ export default async function Dashboard() {
         <h2 className="h2">Recent activity</h2>
         {log.length ? (
           <ul className="adm-log">
-            {log.slice(0, 15).map((e, i) => <li key={i}><b>{e.action}</b>{e.target && <span>{e.target}</span>}<time>{ago(e.at)}</time></li>)}
+            {log.slice(0, 15).map((e, i) => <li key={i}><b>{e.action}</b>{e.target && <span>{e.target}</span>}{e.by && <span>by {e.by}</span>}<time>{ago(e.at)}</time></li>)}
           </ul>
         ) : <p className="empty">Nothing yet.</p>}
       </section>

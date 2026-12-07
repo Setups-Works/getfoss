@@ -22,6 +22,12 @@ export default function About() {
         <li>Web apps are self-hosted projects, linked to their site or source.</li>
       </ul>
 
+      <h2>Open source, by Setups Works</h2>
+      <p>GetFoss is itself open source (MIT) and is built and maintained by <a href="https://github.com/Setups-Works" target="_blank" rel="noopener noreferrer">Setups Works</a>. The code is on <a href="https://github.com/Setups-Works/getfoss" target="_blank" rel="noopener noreferrer">GitHub</a>: star it, file issues or send a pull request.</p>
+
+      <h2>List your open-source app</h2>
+      <p>Any open-source project can be listed. Publish a release with installable files, keep an open-source <code>LICENSE</code>, and add a topic such as <code>android</code>, <code>windows</code> or <code>self-hosted</code>. Not showing up yet? Use <Link href="/submit">Submit</Link> to check what’s missing and request a listing.</p>
+
       <h2>A note on safety</h2>
       <p>Listing doesn’t mean audited. GetFoss doesn’t review or scan the code or the binaries. Check the project page and its source before installing anything.</p>
 

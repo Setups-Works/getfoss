@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, itemListSchema } from "@/lib/seo";
 import { Grid } from "@/components/AppTile";
+import { MoreGrid } from "@/components/MoreGrid";
 import { getPlatformApps, safe } from "@/lib/github";
 import { catalogPlatform, catalogReady } from "@/lib/catalog";
 import { PLATFORMS, PLATFORM_ORDER, isPlatform } from "@/lib/platforms";
@@ -37,14 +38,14 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   if (!isPlatform(slug)) notFound();
   await ensureRuntime();
-  const apps = catalogReady ? catalogPlatform(slug, 120) : await safe(getPlatformApps(slug, 40), []);
+  const apps = catalogReady ? catalogPlatform(slug, 2000) : await safe(getPlatformApps(slug, 40), []);
   return (
     <>
       <JsonLd data={[itemListSchema(`Open-source ${PLATFORMS[slug].label} apps`, apps, `/platform/${slug}`), breadcrumbSchema([{ name: "Home", path: "/" }, { name: PLATFORMS[slug].label, path: `/platform/${slug}` }])]} />
       <nav className="crumbs"><a href="/">Home</a><span>/</span><span className="cur">{PLATFORMS[slug].label}</span></nav>
       <section className="sec" style={{ marginTop: 24 }}>
         <div className="sec-h"><h2>{PLATFORMS[slug].label}</h2><span style={{ fontSize: 14 }}>{apps.length} apps</span></div>
-        <Grid apps={apps} platform={slug} />
+        {apps.length ? <MoreGrid apps={apps} platform={slug} /> : <Grid apps={apps} platform={slug} />}
       </section>
     </>
   );

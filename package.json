@@ -26,13 +26,21 @@
     "typescript": "^5.9.3"
   },
   "license": "MIT",
-  "description": "Play Store-style catalog of free and open-source apps built on the GitHub API",
+  "description": "GetFoss \u2014 the open-source app store: free, open-source apps for Android, iOS, Windows, macOS, Linux and the web.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Setups-Works/getfoss.git"
   },
-  "homepage": "https://github.com/Setups-Works/getfoss#readme",
+  "homepage": "https://getfoss.space",
   "bugs": {
     "url": "https://github.com/Setups-Works/getfoss/issues"
-  }
+  },
+  "author": "Setups Works",
+  "keywords": [
+    "open-source",
+    "foss",
+    "app-store",
+    "github-releases",
+    "nextjs"
+  ]
 }

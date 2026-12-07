@@ -12,23 +12,34 @@ const secret = () =>
 
 const sign = (payload: string) => createHmac("sha256", secret()).update(payload).digest("base64url");
 
-export function createToken(): string {
-  const payload = Buffer.from(JSON.stringify({ exp: Date.now() + TTL_MS })).toString("base64url");
+/** Who may sign in (comma-separated ADMIN_USERS: an email or a GitHub-style username each). All share ADMIN_PASSWORD. */
+export const ADMINS = (process.env.ADMIN_USERS ?? "nitheeraj1@gmail.com").split(",").map((x) => x.trim()).filter(Boolean);
+export const isAdminUser = (id: string) => ADMINS.some((a) => a.toLowerCase() === id.trim().toLowerCase());
+
+export function createToken(user: string): string {
+  const payload = Buffer.from(JSON.stringify({ exp: Date.now() + TTL_MS, u: user })).toString("base64url");
   return `${payload}.${sign(payload)}`;
 }
 
-export function verifyToken(token?: string | null): boolean {
-  if (!token || !adminEnabled()) return false;
+/** The signed-in admin's id, or null when the token is missing, forged, expired or no longer on the list. */
+export function tokenUser(token?: string | null): string | null {
+  if (!token || !adminEnabled()) return null;
   const [payload, sig] = token.split(".");
-  if (!payload || !sig) return false;
+  if (!payload || !sig) return null;
   const good = Buffer.from(sign(payload));
   const got = Buffer.from(sig);
-  if (good.length !== got.length || !timingSafeEqual(good, got)) return false;
+  if (good.length !== got.length || !timingSafeEqual(good, got)) return null;
   try {
-    return JSON.parse(Buffer.from(payload, "base64url").toString()).exp > Date.now();
+    const t = JSON.parse(Buffer.from(payload, "base64url").toString());
+    return t.exp > Date.now() && typeof t.u === "string" && isAdminUser(t.u) ? t.u : null;
   } catch {
-    return false;
+    return null;
   }
+}
+export const verifyToken = (token?: string | null) => tokenUser(token) !== null;
+
+export async function currentAdmin(): Promise<string | null> {
+  return tokenUser((await cookies()).get(COOKIE)?.value);
 }
 
 export function passwordOk(input: string): boolean {

@@ -4,10 +4,12 @@ import { usePathname } from "next/navigation";
 
 const ITEMS = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/analytics", label: "Analytics" },
   { href: "/admin/apps", label: "Apps" },
   { href: "/admin/submissions", label: "Submissions" },
   { href: "/admin/add", label: "Add app" },
   { href: "/admin/blocklist", label: "Blocklist" },
+  { href: "/admin/integrations", label: "Integrations" },
 ];
 
 export function AdminNav() {

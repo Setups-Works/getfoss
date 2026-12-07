@@ -554,3 +554,14 @@ export async function getScreenshots(owner: string, repo: string, exclude?: stri
   const list = strong.length >= 2 ? strong : picked;
   return list.slice(0, max).map((p) => p.url);
 }
+
+/** One more page of GitHub search results for a platform (used by "Load more" once the catalog runs out). */
+export async function discoverPage(id: PlatformId, page: number): Promise<{ apps: App[]; end: boolean }> {
+  const p = PLATFORMS[id];
+  const lists = await Promise.all(
+    p.topics.map((t) => search(`topic:${t} stars:>${p.minStars} archived:false fork:false`, 100, page + 2).catch(() => [] as App[])),
+  );
+  const seen = new Set<string>();
+  const apps = lists.flat().filter((a) => (seen.has(a.fullName) ? false : seen.add(a.fullName))).sort((a, b) => b.stars - a.stars);
+  return { apps, end: apps.length === 0 || page >= 8 }; // GitHub search stops at 1000 results per topic
+}

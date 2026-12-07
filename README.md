@@ -2,17 +2,36 @@
 
 # GetFoss
 
-**A Play Store–style catalog of free and open-source apps for Android, iOS, Windows, macOS, Linux and the web.**
+**The open-source app store.** A Play Store–style catalog of free and open-source apps for Android, iOS, Windows, macOS, Linux and the web.
 
 Every app is open source. Every download is a direct link to the project's own GitHub release. No accounts, no ads, no tracking.
 
-[Report a bug](https://github.com/Setups-Works/getfoss/issues) · [Request a feature](https://github.com/Setups-Works/getfoss/issues) · [Contributing](CONTRIBUTING.md)
+**[getfoss.space](https://getfoss.space)** · [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) · [List your app](https://github.com/Setups-Works/getfoss/issues/new?template=app_request.md) · [Contributing](CONTRIBUTING.md)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6)
+![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)
+
+*An open-source project by [Setups Works](https://github.com/Setups-Works).*
 
 </div>
+
+## About
+
+GetFoss makes free software easy to find and safe to download. It reads public GitHub data (repos, releases, READMEs), turns it into an app-store experience, and sends you straight to the developer's own release file. We host nothing and sit between nobody: if a project has a release, you get its real download link.
+
+GetFoss is **itself open source** (MIT) and is built and maintained by **[Setups Works](https://github.com/Setups-Works)**. The apps it lists belong to their authors and stay under their own licenses.
+
+## List your open-source app
+
+GetFoss is open to every open-source project. There are three ways in:
+
+1. **Automatic.** Be public on GitHub with an open-source license, publish a release with installable files, and add a topic such as `android`, `ios`, `windows`, `macos`, `linux`, `self-hosted`. The daily ingest picks you up once you meet the star bar for your platform (see [Which apps are listed](#which-apps-are-listed)).
+2. **Request a listing.** Not there yet? Open the site's **Submit** page, paste your repo URL and press *Request listing*. The checker shows what's missing (license, release, stars, icon) as badges, and an admin reviews it.
+3. **Open an issue.** Use the [app request template](https://github.com/Setups-Works/getfoss/issues/new?template=app_request.md).
+
+Tips for a good listing: put an `icon.png` (or `logo.svg`) in your repo, add screenshots to your README, attach plainly named release files (`app-1.2.0-x64.exe`, `app-arm64.apk`), and keep an OSI-approved `LICENSE` file. Package-only projects (npm, pip, cargo, brew, docker…) are listed too, with copyable install commands.
 
 ## What it does
 
@@ -23,8 +42,9 @@ Every app is open source. Every download is a direct link to the project's own G
 - **See the app.** Real app icons (found in the repo, never the owner's profile photo) and screenshots pulled from the README.
 - **Developer pages** list a developer's repos, each with its latest release.
 - **Strong SEO:** per-page metadata, canonical URLs, Open Graph images, schema.org JSON-LD (`SoftwareApplication`, `BreadcrumbList`, `ProfilePage`, …), `sitemap.xml`, `robots.txt`, `llms.txt` and `llms-full.txt`.
+- **"Load more" that finds new apps:** after the catalog, it keeps pulling fresh results straight from GitHub.
 - **Responsive**, light and dark theme, built on a single hand-written design system (no UI framework).
-- **Admin panel** (`/admin`): feature, hide or block apps, add a repo by hand, review visitor submissions, watch the GitHub API allowance.
+- **Admin panel** (`/admin`, mobile-friendly): feature, hide or block apps, add a repo by hand, review submissions, watch the GitHub API allowance, plus built-in **analytics** (page views, referrers, UTM campaigns, outbound clicks) and **integrations** for Google Search Console, Google Analytics, Microsoft Clarity and Bing Webmaster.
 
 ## How it works
 
@@ -79,8 +99,8 @@ Copy `.env.example` to `.env.local`.
 |---|---|
 | `GITHUB_TOKEN` | Personal access token (public data). Raises the API limit from 60 to 5,000 requests/hour. |
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | Optional GitHub App credentials, used instead of the token when all three are set. |
-| `NEXT_PUBLIC_SITE_URL` | Public origin (e.g. `https://getfoss.app`) used for the sitemap, canonical URLs, Open Graph and schema. |
-| `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | Enable and secure `/admin`. Generate the secret with `openssl rand -hex 32`. |
+| `NEXT_PUBLIC_SITE_URL` | Public origin (e.g. `https://getfoss.space`) used for the sitemap, canonical URLs, Open Graph and schema. |
+| `ADMIN_USERS`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | Enable and secure `/admin`: `ADMIN_USERS` lists who can sign in (email or username, comma-separated; default `nitheeraj1@gmail.com`). Generate the secret with `openssl rand -hex 32`. |
 | `DDB_TABLE`, `DDB_REGION` | DynamoDB table for admin data in production. Empty = local file `.data/admin.json`. |
 | `ADMIN_GH_REPO`, `ADMIN_GH_TOKEN` | Optional: lets the admin **Run ingest** button start the GitHub Action. |
 
@@ -98,7 +118,19 @@ Anything else can still be found by search or opened directly at `/app/owner/rep
 
 ## Admin panel
 
-Set `ADMIN_PASSWORD` and open `/admin`. Features: dashboard (catalog stats, GitHub limits, activity log), per-app **feature / hide / edit description / private note**, **blocklist** for repos and developers, **add an app by hand**, and a **submissions queue** to approve or reject visitor requests. Admin data is stored in DynamoDB (`DDB_TABLE`) or a local JSON file. See [DEPLOY-AWS.md](DEPLOY-AWS.md) for hosting on AWS.
+Set `ADMIN_USERS` and `ADMIN_PASSWORD` and open `/admin` (the panel is hidden from search engines and works on phones).
+
+| Section | What you can do |
+|---|---|
+| **Dashboard** | Catalog stats, GitHub API allowance, last ingest, run ingest, activity log |
+| **Analytics** | Views, visitors, top pages and apps, referrers, UTM campaigns, outbound clicks, searches, countries, devices; campaign link builder. Cookie-less, no IPs stored, honours Do Not Track |
+| **Apps** | Feature, hide, edit description, private notes |
+| **Submissions** | Approve or reject visitor listing requests |
+| **Add app** | Add any GitHub repo by hand |
+| **Blocklist** | Block repos or whole developers everywhere |
+| **Integrations** | Google Analytics 4, Microsoft Clarity, Search Console and Bing verification, sitemap checklist |
+
+Admin data is stored in DynamoDB (`DDB_TABLE`) or a local JSON file. See [DEPLOY-AWS.md](DEPLOY-AWS.md) for hosting on AWS with the `getfoss.space` domain.
 
 ## Project layout
 
@@ -106,7 +138,7 @@ Set `ADMIN_PASSWORD` and open `/admin`. Features: dashboard (catalog stats, GitH
 app/
   (site)/          public pages: home, platform, app, developer, search, submit, about…
   (admin)/admin/   admin panel
-  api/             check, suggest, releases, submit
+  api/             check, suggest, releases, submit, more, stars, track
   sitemap.ts, robots.ts, llms.txt/, llms-full.txt/
 components/        UI components (+ admin/)
 lib/
@@ -123,6 +155,12 @@ data/catalog.json  generated catalog (committed by the GitHub Action)
 ## Contributing
 
 Contributions are welcome: bug reports, new platform rules, design polish, translations. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. To report a security problem, see [SECURITY.md](SECURITY.md).
+
+If GetFoss is useful to you, **star the repo** and tell the maintainers of your favourite open-source apps to get listed.
+
+## About Setups Works
+
+[Setups Works](https://github.com/Setups-Works) builds and maintains open-source tools. GetFoss is one of them; others live in the same organisation, including apps listed in the catalog itself.
 
 ## License
 

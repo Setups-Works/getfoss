@@ -9,7 +9,9 @@ import { AppIcon } from "./AppIcon";
 
 interface Hit { owner: string; name: string; icon: string | null; platform: string | null; stars: number; desc: string; version: string | null }
 
-export function Header({ repo, stars }: { repo?: string; stars?: number | null }) {
+export function Header({ repo }: { repo?: string }) {
+  const [stars, setStars] = useState<number | null>(null);
+  useEffect(() => { fetch("/api/stars").then((r) => r.json()).then((j) => typeof j.stars === "number" && setStars(j.stars)).catch(() => {}); }, []);
   const router = useRouter();
   const path = usePathname();
   const [dark, setDark] = useState(false);
