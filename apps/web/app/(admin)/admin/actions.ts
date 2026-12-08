@@ -8,6 +8,7 @@ import { addExtra, dispatchIngest, REPO_RE } from "@/lib/admin/ops";
 import { catalogEverything, isBlocked } from "@/lib/catalog";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import { isCategory, MAX_CATEGORIES } from "@/lib/categories";
+import { getFlagged } from "@/lib/scans";
 import { invalidateRuntime } from "@/lib/admin/runtime";
 
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
@@ -105,6 +106,23 @@ export async function removeBlock(f: FormData) {
   else o.blockedOwners = o.blockedOwners.filter((x) => x !== value);
   await saveOverrides(o);
   await audit(`unblock-${kind}`, value);
+  changed();
+}
+
+/** "release": the flagged files are false positives, so offer downloads again. "hold": take that back. */
+export async function reviewFlag(f: FormData) {
+  await requireAdmin();
+  const app = str(f, "app");
+  const decision = str(f, "decision");
+  if (!REPO_RE.test(app)) return;
+  const hashes = (await getFlagged())[app.toLowerCase()]?.files.map((x) => x.sha256) ?? [];
+  if (!hashes.length) return;
+  const o = await getOverrides();
+  if (decision === "release") o.allowedFiles = [...new Set([...o.allowedFiles, ...hashes])];
+  else if (decision === "hold") o.allowedFiles = o.allowedFiles.filter((h) => !hashes.includes(h));
+  else return;
+  await saveOverrides(o);
+  await audit(decision === "release" ? "scan-false-positive" : "scan-hold", app);
   changed();
 }
 

@@ -2,8 +2,8 @@ import { githubToken } from "../auth";
 import { getIcon, getInstallCommands, getScreenshots, type App } from "../github";
 import { reposBatch } from "../graphql";
 import { loadRepo } from "../repo";
-import { SITE } from "../site";
 import { audit, getExtras, saveExtras } from "./data";
+import { dispatchWorkflow, workflowToken } from "./dispatch";
 
 export const REPO_RE = /^[\w.-]+\/[\w.-]+$/;
 
@@ -49,20 +49,10 @@ export async function githubLimits(): Promise<Limit[] | null> {
   }
 }
 
-/** Starts the daily-ingest GitHub Action on demand (serverless hosts can't run it themselves). */
+/** Starts the daily-ingest GitHub Action on demand. */
 export async function dispatchIngest(): Promise<{ ok: boolean; message: string }> {
-  const repo = process.env.ADMIN_GH_REPO || SITE.repo.replace(/^https?:\/\/github\.com\//, "");
-  const token = process.env.ADMIN_GH_TOKEN;
-  if (!repo || !token) return { ok: false, message: "Set ADMIN_GH_REPO (owner/name) and ADMIN_GH_TOKEN (fine-grained token with Actions: read & write) to enable this button." };
-  try {
-    const res = await fetch(`https://api.github.com/repos/${repo}/actions/workflows/ingest.yml/dispatches`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" },
-      body: JSON.stringify({ ref: process.env.ADMIN_GH_BRANCH || "main" }),
-      cache: "no-store",
-    });
-    return res.status === 204 ? { ok: true, message: "Ingest started. It takes about two minutes; the catalog updates when the workflow commits." } : { ok: false, message: `GitHub answered ${res.status}. Check the token and repo name.` };
-  } catch {
-    return { ok: false, message: "Couldn't reach GitHub." };
-  }
+  if (!workflowToken()) return { ok: false, message: "Set ADMIN_GH_REPO (owner/name) and ADMIN_GH_TOKEN (fine-grained token with Actions: read & write) to enable this button." };
+  const status = await dispatchWorkflow("ingest.yml");
+  if (status === 204) return { ok: true, message: "Ingest started. It takes about two minutes; the catalog updates when the workflow commits." };
+  return { ok: false, message: status ? `GitHub answered ${status}. Check the token and repo name.` : "Couldn't reach GitHub." };
 }

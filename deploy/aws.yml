@@ -38,6 +38,11 @@ Parameters:
     NoEcho: true
     MinLength: 32
     Description: Random 32+ character string that signs admin sessions (openssl rand -hex 32).
+  ScanSecret:
+    Type: String
+    NoEcho: true
+    Default: ""
+    Description: Optional. 32+ random characters the malware scan workflow signs in with (Actions secret SCAN_SECRET).
   BudgetEmail:
     Type: String
     Default: ""
@@ -95,6 +100,7 @@ Resources:
         - { Name: ADMIN_USERS, Value: !Ref AdminUsers }
         - { Name: ADMIN_PASSWORD, Value: !Ref AdminPassword }
         - { Name: ADMIN_SESSION_SECRET, Value: !Ref AdminSessionSecret }
+        - { Name: ADMIN_SCAN_SECRET, Value: !Ref ScanSecret }
         - { Name: DDB_TABLE, Value: !Ref AdminTable }
         - { Name: DDB_REGION, Value: !Ref AWS::Region }
         - { Name: GITHUB_TOKEN, Value: !If [HasAppToken, !Ref AppGitHubToken, ""] }

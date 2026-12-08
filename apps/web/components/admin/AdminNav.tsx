@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/submissions", label: "Submissions" },
   { href: "/admin/add", label: "Add app" },
   { href: "/admin/sponsors", label: "Sponsors" },
+  { href: "/admin/security", label: "Security" },
   { href: "/admin/blocklist", label: "Blocklist" },
   { href: "/admin/integrations", label: "Integrations" },
 ];

@@ -9,7 +9,7 @@ import { Card, Item } from "./Card";
 const MINE = Platform.OS === "android" ? "android" : "ios";
 
 /** Recent releases on the app page, each with this phone's file one tap away. */
-export function VersionHistory({ repo, onDownload }: { repo: string; onDownload: (url: string) => void }) {
+export function VersionHistory({ repo, onDownload }: { repo: string; onDownload: (url: string, sha256?: string) => void }) {
   const { c } = useTheme();
   const { data, error, retry } = useApi<ReleaseItem[]>(`/api/releases?repo=${encodeURIComponent(repo)}`);
   const note = { color: c.text2, fontSize: 14, paddingVertical: 8 };
@@ -30,7 +30,7 @@ export function VersionHistory({ repo, onDownload }: { repo: string; onDownload:
             icon="tag"
             rightIcon={file ? "download" : undefined}
             right={file ? bytes(file.size) : "Files ›"}
-            onPress={file ? () => onDownload(file.url) : all}
+            onPress={file ? () => onDownload(file.url, file.sha256) : all}
           />
         );
       })}

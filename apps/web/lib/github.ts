@@ -16,6 +16,8 @@ export interface Asset {
   url: string;
   downloads: number;
   platforms: PlatformId[];
+  /** GitHub's SHA-256 of the file, hex (absent on old uploads) */
+  sha256?: string;
 }
 
 export interface Release {
@@ -26,6 +28,9 @@ export interface Release {
   prerelease?: boolean;
   assets: Asset[];
 }
+
+/** "sha256:ab12…" → "ab12…" */
+export const sha256Of = (digest: unknown): string | undefined => (typeof digest === "string" ? digest.match(/^sha256:([0-9a-f]{64})$/i)?.[1].toLowerCase() : undefined);
 
 /** status 404 = really missing; 403/429 = rate limited (temporary). */
 export class GhError extends Error {
@@ -289,11 +294,29 @@ export async function getLatestRelease(owner: string, repo: string, revalidate =
       url: a.browser_download_url,
       downloads: a.download_count,
       platforms: platformsFromAssets([a.name]),
+      sha256: sha256Of(a.digest),
     }));
     return { tag: r.tag_name, name: r.name || r.tag_name, body: r.body ?? "", publishedAt: r.published_at, assets };
   } catch {
     return null;
   }
+}
+
+/** Security advisories the project itself has published. null = GitHub could not be asked. */
+export async function getAdvisories(owner: string, repo: string): Promise<RepoAdvisory[] | null> {
+  try {
+    return await gh<RepoAdvisory[]>(`/repos/${owner}/${repo}/security-advisories?state=published&per_page=20`, 86_400);
+  } catch (e) {
+    return e instanceof GhError && e.missing ? [] : null;
+  }
+}
+
+export interface RepoAdvisory {
+  ghsa_id: string;
+  summary: string;
+  severity: string | null;
+  html_url: string;
+  vulnerabilities: { patched_versions: string | null }[] | null;
 }
 
 /** How often GitHub has served the APKs of each release, newest release first. */
@@ -428,6 +451,7 @@ export async function getReleases(owner: string, repo: string, n = 20): Promise<
         url: a.browser_download_url,
         downloads: a.download_count,
         platforms: platformsFromAssets([a.name]),
+        sha256: sha256Of(a.digest),
       })),
     }));
 }

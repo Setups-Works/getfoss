@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "ingest": "tsx --env-file-if-exists=.env.local scripts/ingest.ts",
+    "scan": "tsx --env-file-if-exists=.env.local scripts/scan.ts",
     "icons": "tsx --env-file-if-exists=.env.local scripts/fill-icons.ts",
     "typecheck": "tsc --noEmit"
   },

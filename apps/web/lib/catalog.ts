@@ -25,6 +25,12 @@ export function isBlocked(fullName: string): boolean {
   return o.blockedRepos.some((r) => lc(r) === lc(fullName)) || o.blockedOwners.some((x) => lc(x) === owner);
 }
 
+/** The malware scan flagged a file nobody has cleared yet: the app stays listed but offers no downloads. */
+export function isHeld(fullName: string): boolean {
+  const { o, flagged } = runtime();
+  return !!flagged[lc(fullName)]?.files.some((f) => !o.allowedFiles.includes(f.sha256));
+}
+
 export function isHidden(fullName: string): boolean {
   return runtime().o.hidden.some((h) => lc(h) === lc(fullName));
 }

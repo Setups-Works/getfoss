@@ -53,6 +53,7 @@ export function ReleasesModal({ repo, repoUrl }: { repo: string; repoUrl: string
             </div>
 
             <div className="modal-b">
+              <p className="sec-releases">Only the latest release’s main downloads are scanned for malware. Older releases and other files are not.</p>
               {!rels && !err && <div className="modal-msg">Loading releases…</div>}
               {err && <div className="modal-msg">{err}</div>}
               {rels?.length === 0 && <div className="modal-msg">This project hasn’t published any releases.</div>}

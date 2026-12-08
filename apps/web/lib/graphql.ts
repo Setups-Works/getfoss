@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { githubToken } from "./auth";
 import { cacheGet, cacheSet } from "./diskcache";
-import { GhError, pickAsset, type App, type Download, type Release } from "./github";
+import { GhError, pickAsset, sha256Of, type App, type Download, type Release } from "./github";
 import { PLATFORM_ORDER, type PlatformId } from "./platforms";
 
 /**
@@ -17,7 +17,7 @@ fragment R on Repository {
   repositoryTopics(first: 12) { nodes { topic { name } } }
   latestRelease {
     tagName name description publishedAt isPrerelease
-    releaseAssets(first: 60) { nodes { name size downloadUrl downloadCount } }
+    releaseAssets(first: 60) { nodes { name size downloadUrl downloadCount digest } }
   }
 }`;
 
@@ -41,6 +41,7 @@ function toRepo(n: Node): RepoData {
           url: a.downloadUrl,
           downloads: a.downloadCount,
           platforms: [],
+          sha256: sha256Of(a.digest),
         })),
       }
     : null;

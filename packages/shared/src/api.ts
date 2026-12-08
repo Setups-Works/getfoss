@@ -1,6 +1,7 @@
 /** Shapes returned by the web app's /api/v1 routes and read by the mobile app. */
 import type { CategoryId } from "./categories";
 import type { PlatformId } from "./platforms";
+import type { Security } from "./security";
 import type { App } from "./types";
 
 export type AppSummary = Pick<App, "owner" | "name" | "description" | "stars" | "license" | "language" | "version" | "icon" | "sponsored" | "pushedAt"> & {
@@ -17,7 +18,7 @@ export interface ListResponse { apps: AppSummary[]; total: number; page: number;
 
 export interface CategoriesResponse { categories: { id: CategoryId; count: number }[] }
 
-export interface AppDownload { platform: PlatformId; name: string; size: number; url: string }
+export interface AppDownload { platform: PlatformId; name: string; size: number; url: string; sha256?: string }
 
 export interface DetailResponse {
   app: AppSummary & Pick<App, "forks" | "topics" | "url" | "homepage">;
@@ -31,9 +32,11 @@ export interface DetailResponse {
   files?: ReleaseFile[];
   /** Google Play package, when the app is published there */
   playId?: string;
+  /** malware scan and vulnerability checks; when state is "held", downloads, files and installs are empty */
+  security?: Security;
 }
 
-export interface ReleaseFile { name: string; size: number; url: string }
+export interface ReleaseFile { name: string; size: number; url: string; sha256?: string }
 
 /** One entry of /api/releases?repo=owner/name */
 export interface ReleaseItem {

@@ -11,6 +11,7 @@ export interface Overrides {
   notes: Record<string, string>; // fullName -> private admin note
   categories: Record<string, string[]>; // fullName -> admin-chosen category ids (replaces the automatic guess)
   sponsors: Sponsor[]; // paid placements
+  allowedFiles: string[]; // SHA-256 of flagged files reviewed as false positives
 }
 
 /** A paid "sponsored listing": the app is shown first, with a Sponsored label, between start and end (inclusive, YYYY-MM-DD). */
@@ -36,7 +37,7 @@ export interface Submission {
 
 export interface AuditEntry { at: string; action: string; target?: string; by?: string }
 
-export const EMPTY: Overrides = { hidden: [], featured: [], blockedRepos: [], blockedOwners: [], descriptions: {}, notes: {}, categories: {}, sponsors: [] };
+export const EMPTY: Overrides = { hidden: [], featured: [], blockedRepos: [], blockedOwners: [], descriptions: {}, notes: {}, categories: {}, sponsors: [], allowedFiles: [] };
 
 export const getOverrides = async (): Promise<Overrides> => ({ ...EMPTY, ...((await store.get<Overrides>("overrides")) ?? {}) });
 export const saveOverrides = (o: Overrides) => store.set("overrides", o);

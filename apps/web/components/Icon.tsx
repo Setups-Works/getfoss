@@ -47,6 +47,8 @@ const P: Record<string, string> = {
   game: "M6 7h12a4 4 0 0 1 4 4v2a4 4 0 0 1-7 2.600L14 15h-4l-1 .6A4 4 0 0 1 2 13v-2a4 4 0 0 1 4-4zM7 10v3M5.500 11.500h3M15 11h.01M18 12h.01",
   box: "M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8",
   shield: "M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4",
+  alert: "M10.300 3.900 1.800 18a2 2 0 0 0 1.700 3h17a2 2 0 0 0 1.700-3L13.700 3.900a2 2 0 0 0-3.400 0zM12 9v4M12 17h.01",
+  help: "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.100 9a3 3 0 0 1 5.800 1c0 2-3 3-3 3M12 17h.01",
 };
 
 export function Icon({ n, size, filled }: { n: keyof typeof P | string; size?: number; filled?: boolean }) {

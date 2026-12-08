@@ -23,7 +23,7 @@ export function llmsTxt(): string {
     `- [All categories](${abs("/categories")})`,
     "",
     "## Site information",
-    `- [About](${abs("/about")}): how apps are found and verified`,
+    `- [About](${abs("/about")}): how apps are found and checked`,
     `- [Submit an app](${abs("/submit")}): requirements for an app to be listed`,
     `- [Privacy](${abs("/privacy")})`,
     `- [Contact](${abs("/contact")})`,

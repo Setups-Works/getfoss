@@ -21,9 +21,10 @@ import { Loading } from "@/components/Loading";
 import { Markdown } from "@/components/Markdown";
 import { Message } from "@/components/Message";
 import { Row, Section } from "@/components/Section";
+import { SecurityBanner, SecurityCard } from "@/components/SecurityCard";
 import { VersionHistory } from "@/components/VersionHistory";
 import { useApi } from "@/lib/api";
-import { download as start } from "@/lib/installs";
+import { cancel, download as start, uninstall, useInstalls } from "@/lib/installs";
 import { openLink as open } from "@/lib/links";
 import { useTheme } from "@/lib/theme";
 
@@ -43,6 +44,7 @@ export default function AppDetail() {
   const { data, error, retry } = useApi<DetailResponse>(`/api/v1/apps/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
   const [allNotes, setAllNotes] = useState(false);
   const [allFiles, setAllFiles] = useState(false);
+  const onPhone = useInstalls();
 
   // "Download" tapped on the website (getfoss://app/owner/name?download=1). Any web page can make such a
   // link, so it only ever asks, and the file is the one this app's own server lists for the repo.
@@ -54,17 +56,20 @@ export default function AppDetail() {
     const { app } = data;
     Alert.alert(`Download ${app.name}?`, `From github.com/${app.owner}/${app.name} · ${bytes(apk.size)}`, [
       { text: "Cancel", style: "cancel" },
-      { text: "Download", onPress: () => start(app, apk.url) },
+      { text: "Download", onPress: () => start(app, apk.url, apk.sha256) },
     ]);
   }, [asked, data]);
 
   if (!data)
     return <Scroll contentInsetAdjustmentBehavior="automatic">{error ? <Message text={error} onRetry={retry} /> : <Loading />}</Scroll>;
 
-  const { app, downloads, screenshots, installs, similar, release, files = [], playId } = data;
+  const { app, downloads, screenshots, installs, similar, release, files = [], playId, security } = data;
   const fullName = `${app.owner}/${app.name}`;
+  // flagged by the malware scan: nothing to download, but what is on the phone can still be removed
+  const held = security?.state === "held";
+  const here = onPhone[fullName];
   // APKs are downloaded and installed inside the app; other files open in the browser
-  const download = (url: string) => start(app, url);
+  const download = (url: string, sha256?: string) => start(app, url, sha256);
   const categories = autoCategories({ fullName, topics: app.topics, description: app.description });
   // only a file this phone can open becomes the main button
   const mine = Platform.OS === "android" ? downloads.find((d) => d.platform === "android") : undefined;
@@ -110,18 +115,23 @@ export default function AppDetail() {
       </Card>
 
       <View style={{ gap: 10 }}>
+        {held && security && <SecurityBanner security={security} />}
+        {held && here?.phase === "installed" && here.packageName ? <ActionButton primary label="Uninstall" onPress={() => uninstall(here.packageName!)} /> : null}
+        {held && here && here.phase !== "installed" ? <ActionButton primary label="Delete downloaded file" onPress={() => cancel(fullName)} /> : null}
         {/* GitHub and Google Play are logos in circles beside the main button (Google Play: Android only) */}
         <View style={styles.downloadRow}>
           <View style={{ flex: 1 }}>
             {mine
-              ? <DownloadButton repo={fullName} url={mine.url} size={mine.size} tag={release?.tag} playId={playId} onDownload={download} />
-              : <ActionButton primary label="View on GitHub" onPress={() => open(app.url)} />}
+              ? <DownloadButton repo={fullName} url={mine.url} sha256={mine.sha256} size={mine.size} tag={release?.tag} playId={playId} onDownload={download} />
+              : <ActionButton primary={!held} label="View on GitHub" onPress={() => open(app.url)} />}
           </View>
           {mine && <RoundLogo label="View on GitHub" source={require("../../../../../assets/github.svg")} tint={c.text} onPress={() => open(app.url)} />}
-          {playId && Platform.OS === "android" ? <RoundLogo label="Get it on Google Play" source={require("../../../../../assets/google-play.svg")} onPress={() => download(`https://play.google.com/store/apps/details?id=${playId}`)} /> : null}
+          {!held && playId && Platform.OS === "android" ? <RoundLogo label="Get it on Google Play" source={require("../../../../../assets/google-play.svg")} onPress={() => download(`https://play.google.com/store/apps/details?id=${playId}`)} /> : null}
         </View>
         {app.homepage ? <ActionButton label="Website" onPress={() => open(app.homepage!)} /> : null}
       </View>
+
+      {security && <SecurityCard security={security} />}
 
       {screenshots.length > 0 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
@@ -157,19 +167,21 @@ export default function AppDetail() {
 
       {(downloads.length > 0 || files.length > 0) && (
         <Card title="Downloads">
-          {downloads.map((d) => <Item key={d.platform} icon={d.platform} title={PLATFORMS[d.platform].label} sub={d.name} right={bytes(d.size)} onPress={() => download(d.url)} />)}
-          {allFiles && files.map((f) => <Item key={f.name} title={f.name} right={bytes(f.size)} onPress={() => download(f.url)} />)}
+          {downloads.map((d) => <Item key={d.platform} icon={d.platform} title={PLATFORMS[d.platform].label} sub={d.name} right={bytes(d.size)} onPress={() => download(d.url, d.sha256)} />)}
+          {allFiles && files.map((f) => <Item key={f.name} title={f.name} right={bytes(f.size)} onPress={() => download(f.url, f.sha256)} />)}
           {files.length > 0 && <Text style={more} onPress={() => setAllFiles(!allFiles)}>{allFiles ? "Hide other files" : `${files.length} more files`}</Text>}
         </Card>
       )}
 
-      <VersionHistory repo={fullName} onDownload={download} />
+      {!held && <VersionHistory repo={fullName} onDownload={download} />}
 
-      <Card small title="Get the source">
-        <CopyItem label="git" cmd={`git clone ${app.url}.git`} />
-        <CopyItem label="ssh" cmd={`git clone git@github.com:${fullName}.git`} />
-        <DownloadRow title="Download ZIP" sub="Latest source, no git needed" onPress={() => download(`${app.url}/archive/HEAD.zip`)} />
-      </Card>
+      {!held && (
+        <Card small title="Get the source">
+          <CopyItem label="git" cmd={`git clone ${app.url}.git`} />
+          <CopyItem label="ssh" cmd={`git clone git@github.com:${fullName}.git`} />
+          <DownloadRow title="Download ZIP" sub="Latest source, no git needed" onPress={() => download(`${app.url}/archive/HEAD.zip`)} />
+        </Card>
+      )}
 
       {installs.length > 0 && (
         <Card small title="Install from the command line">

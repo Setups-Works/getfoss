@@ -1,0 +1,60 @@
+name: Malware scan
+
+# Scans release files with ClamAV and sends the results to the site. Needs the repository secret
+# SCAN_SECRET, equal to the site's ADMIN_SCAN_SECRET (without it the job does nothing).
+on:
+  schedule:
+    - cron: "41 * * * *" # hourly; the site also starts it when a visitor opens an unscanned app
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: malware-scan
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      SCAN_SECRET: ${{ secrets.SCAN_SECRET }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://getfoss.space' }}
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Anything to scan?
+        id: plan
+        run: npm run scan -- --plan
+      - name: Virus definitions from the last run
+        if: steps.plan.outputs.count != '0'
+        uses: actions/cache@v4
+        with:
+          path: ~/clamdb
+          key: clamdb-${{ github.run_id }}
+          restore-keys: clamdb-
+      - name: Install and start ClamAV
+        if: steps.plan.outputs.count != '0'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clamav clamav-daemon
+          sudo systemctl stop clamav-freshclam clamav-daemon || true
+          if [ -d ~/clamdb ]; then sudo cp ~/clamdb/*.c?d /var/lib/clamav/ || true; sudo chown -R clamav:clamav /var/lib/clamav; fi
+          sudo freshclam || ls /var/lib/clamav/main.c?d # the cached copy will do if the mirror refuses
+          mkdir -p ~/clamdb && cp /var/lib/clamav/*.c?d ~/clamdb/
+          # read big installers completely, and say so when a limit stops the scan instead of reporting "OK"
+          sudo sed -i -E '/^(MaxFileSize|MaxScanSize|MaxScanTime|MaxFiles|MaxRecursion|StreamMaxLength|AlertExceedsMax) /d' /etc/clamav/clamd.conf
+          printf '%s\n' 'MaxFileSize 2000M' 'MaxScanSize 2000M' 'MaxScanTime 600000' 'MaxFiles 200000' 'MaxRecursion 32' 'AlertExceedsMax yes' | sudo tee -a /etc/clamav/clamd.conf
+          sudo systemctl start clamav-daemon
+          for i in $(seq 1 60); do clamdscan --ping 1 && exit 0; sleep 3; done
+          sudo journalctl -u clamav-daemon --no-pager | tail -30; exit 1
+      - name: Scan
+        if: steps.plan.outputs.count != '0'
+        run: npm run scan

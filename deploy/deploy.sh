@@ -40,6 +40,7 @@ aws cloudformation deploy \
     "AdminUsers=$ADMIN_USERS" \
     "AdminPassword=$ADMIN_PASSWORD" \
     "AdminSessionSecret=$ADMIN_SESSION_SECRET" \
+    "ScanSecret=${ADMIN_SCAN_SECRET:-}" \
     "BudgetEmail=${BUDGET_EMAIL:-}"
 
 out() { aws cloudformation describe-stacks --stack-name "$STACK_NAME" --query "Stacks[0].Outputs[?OutputKey=='$1'].OutputValue" --output text; }

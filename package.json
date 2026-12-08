@@ -28,6 +28,7 @@
     "build": "npm run build -w @getfoss/web",
     "start": "npm run start -w @getfoss/web",
     "ingest": "npm run ingest -w @getfoss/web",
+    "scan": "npm run scan -w @getfoss/web --",
     "icons": "npm run icons -w @getfoss/web",
     "mobile": "npm run start -w @getfoss/mobile",
     "typecheck": "npm run typecheck --workspaces --if-present"

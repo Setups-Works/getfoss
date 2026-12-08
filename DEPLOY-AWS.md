@@ -51,3 +51,14 @@ The site now lives in `apps/web`. Before the commit that moves it reaches `main`
 - Set `BUDGET_EMAIL` so AWS emails you if spend ever passes 0.80 USD in a month.
 - After the 12-month Amplify free period, hosting a small SSR site is typically a few USD a month; DynamoDB stays free.
 - Delete everything with `aws cloudformation delete-stack --stack-name getfoss` (the DynamoDB table is retained on purpose; delete it separately if you want it gone).
+
+## Malware scan
+
+App pages say "Not scanned" until the scanner is switched on:
+
+1. Make a secret: `openssl rand -hex 32`.
+2. Save it as `ADMIN_SCAN_SECRET` on the Amplify app (or in `deploy/deploy.env`, then run the deploy script) and rebuild.
+3. Save the same value as the GitHub repository secret `SCAN_SECRET`.
+4. Run **Actions → Malware scan** once. It then runs hourly; the first pass over the whole catalog takes several runs.
+
+With `ADMIN_GH_TOKEN` set, opening an unscanned app also starts the scan right away. Flagged apps appear under **Admin → Security**.

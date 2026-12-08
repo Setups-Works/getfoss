@@ -20,7 +20,7 @@ export default function Versions() {
   const [open, setOpen] = useState<string>();
   const shown = open ?? data?.[0]?.tag;
   const [owner, name] = repo.split("/");
-  const get = (url: string) => download({ owner, name }, url);
+  const get = (url: string, sha256?: string) => download({ owner, name }, url, sha256);
   return (
     <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
       <Stack.Screen options={{ title: "Versions" }} />
@@ -38,8 +38,8 @@ export default function Versions() {
           {shown === r.tag && (
             <>
               {r.notes ? <Markdown text={r.notes} /> : null}
-              {r.downloads.map((d) => <Item key={d.name} title={d.label} sub={d.name} right={bytes(d.size)} onPress={() => get(d.url)} />)}
-              {r.other.map((f) => <Item key={f.name} title={f.name} right={bytes(f.size)} onPress={() => get(f.url)} />)}
+              {r.downloads.map((d) => <Item key={d.name} title={d.label} sub={d.name} right={bytes(d.size)} onPress={() => get(d.url, d.sha256)} />)}
+              {r.other.map((f) => <Item key={f.name} title={f.name} right={bytes(f.size)} onPress={() => get(f.url, f.sha256)} />)}
             </>
           )}
         </Card>

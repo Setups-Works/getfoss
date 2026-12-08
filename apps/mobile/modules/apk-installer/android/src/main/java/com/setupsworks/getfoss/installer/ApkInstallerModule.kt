@@ -12,6 +12,8 @@ import expo.modules.kotlin.exception.CodedException
 import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
+import java.io.FileInputStream
+import java.security.MessageDigest
 
 private const val APK = "application/vnd.android.package-archive"
 
@@ -50,6 +52,22 @@ class ApkInstallerModule : Module() {
     }
 
     Function("status") { id: String -> status(id.toLong()) }
+
+    // to compare with GitHub's fingerprint before installing; async because APKs are large
+    AsyncFunction("sha256") { id: String ->
+      val digest = MessageDigest.getInstance("SHA-256")
+      downloads.openDownloadedFile(id.toLong()).use { file ->
+        FileInputStream(file.fileDescriptor).use { input ->
+          val buffer = ByteArray(1 shl 16)
+          while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            digest.update(buffer, 0, n)
+          }
+        }
+      }
+      digest.digest().joinToString("") { "%02x".format(it) }
+    }
 
     // also deletes the file
     Function("remove") { id: String -> downloads.remove(id.toLong()) }

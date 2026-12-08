@@ -15,6 +15,9 @@ interface Saved {
   /** the release being downloaded or waiting to be installed */
   tag?: string;
   downloadId?: string;
+  /** GitHub's fingerprint of the file, and whether the download matched it */
+  sha256?: string;
+  verified?: boolean;
   /** read from the APK once it has arrived */
   packageName?: string;
   versionCode?: string;
@@ -23,7 +26,7 @@ interface Saved {
 }
 
 export interface Install extends Saved {
-  phase: "none" | "downloading" | "ready" | "failed" | "installed";
+  phase: "none" | "downloading" | "checking" | "ready" | "failed" | "installed";
   /** 0 to 1, while downloading */
   progress: number;
   bytes: number;
@@ -39,6 +42,7 @@ let saved: Record<string, Saved> = JSON.parse(Storage.getItemSync(KEY) ?? "{}");
 let current: Record<string, Install> = {};
 const listeners = new Set<() => void>();
 const startedNow = new Set<string>(); // install these by themselves once they arrive
+const checking = new Set<string>(); // download ids being fingerprinted
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const keep = () => Storage.setItemSync(KEY, JSON.stringify(saved));
@@ -62,10 +66,15 @@ export function refresh() {
         if (status.state === "running") phase = "downloading";
         else if (status.state === "failed") phase = "failed";
         else if (status.state === "done") {
-          phase = "ready";
           s.packageName = status.packageName;
           s.versionCode = status.versionCode;
-          finished = s.downloadId;
+          if (s.sha256 && !s.verified && Installer.sha256) {
+            phase = "checking"; // not offered for install until it matches
+            verify(repo, s.downloadId, s.sha256);
+          } else {
+            phase = "ready";
+            finished = s.downloadId;
+          }
         }
       }
     }
@@ -94,8 +103,35 @@ export function refresh() {
   if (busy) timer = setTimeout(refresh, 500);
 }
 
-/** Downloads a release file. APKs are managed here; anything else opens in the browser. */
-export function download(app: AppRef, url: string) {
+/** Deletes a download that is not the file GitHub published. */
+function verify(repo: string, id: string, expected: string) {
+  if (checking.has(id)) return;
+  checking.add(id);
+  const reject = (message: string) => {
+    Installer?.remove(id);
+    startedNow.delete(repo);
+    ToastAndroid.show(message, ToastAndroid.LONG);
+  };
+  Installer!.sha256!(id)
+    .then(
+      (got) => {
+        if (saved[repo]?.downloadId !== id) return; // cancelled meanwhile
+        if (got === expected) saved[repo].verified = true;
+        else reject("Deleted: the file does not match GitHub’s fingerprint");
+      },
+      () => reject("Deleted: the downloaded file could not be checked"),
+    )
+    .finally(() => {
+      checking.delete(id);
+      refresh();
+    });
+}
+
+/**
+ * Downloads a release file. APKs are managed here; anything else opens in the browser.
+ * With `sha256`, an APK is only installed if it matches.
+ */
+export function download(app: AppRef, url: string, sha256?: string) {
   countDownload(url);
   const match = url.match(/^https:\/\/github\.com\/[^/]+\/[^/]+\/releases\/download\/([^/]+)\/([^/?]+\.apk)$/i);
   if (!Installer || !match) return void Linking.openURL(url);
@@ -104,7 +140,7 @@ export function download(app: AppRef, url: string) {
   if (old?.downloadId) Installer.remove(old.downloadId);
   try {
     const downloadId = Installer.download(url, `${app.owner}-${decodeURIComponent(match[2])}`, app.name);
-    saved[repo] = { ...old, app: { ...old?.app, ...app }, tag: decodeURIComponent(match[1]), downloadId };
+    saved[repo] = { ...old, app: { ...old?.app, ...app }, tag: decodeURIComponent(match[1]), downloadId, sha256, verified: false };
     startedNow.add(repo);
     refresh();
   } catch {

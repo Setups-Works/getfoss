@@ -11,28 +11,33 @@ import { get } from "@/lib/api";
 import { canManage, cancel, download, install, type Install, openApp, refresh, uninstall, useInstalls } from "@/lib/installs";
 import { useTheme } from "@/lib/theme";
 
-type Update = { tag: string; url: string };
+type Update = { tag: string; url: string; sha256?: string };
 
-/** For each installed app, a newer APK than the one GetFoss installed, if the project has one. */
-function useUpdates(items: Install[]) {
-  const [updates, setUpdates] = useState<Record<string, Update>>({});
-  const installed = items.filter((i) => i.phase === "installed" && i.installedTag);
-  const key = installed.map((i) => `${i.app.owner}/${i.app.name}@${i.installedTag}`).join();
+/**
+ * For each app here, whether the malware scan has since flagged it, and for installed ones a newer APK
+ * than the one GetFoss installed, if the project has one.
+ */
+function useChecks(items: Install[]) {
+  const [checks, setChecks] = useState<{ updates: Record<string, Update>; held: Record<string, boolean> }>({ updates: {}, held: {} });
+  const key = items.map((i) => `${i.app.owner}/${i.app.name}@${i.phase === "installed" ? (i.installedTag ?? "") : ""}`).join();
   useEffect(() => {
     let gone = false;
+    const updates: Record<string, Update> = {};
+    const held: Record<string, boolean> = {};
     Promise.all(
       key.split(",").filter(Boolean).map(async (entry) => {
         const [repo, tag] = entry.split(/@(.*)/s);
         const detail = await get<DetailResponse>(`/api/v1/apps/${repo}`).catch(() => null);
+        if (detail?.security?.state === "held") held[repo] = true;
         const apk = detail?.downloads.find((d) => d.platform === "android");
-        return detail?.release && apk && detail.release.tag !== tag ? ([repo, { tag: detail.release.tag, url: apk.url }] as const) : null;
+        if (tag && detail?.release && apk && detail.release.tag !== tag) updates[repo] = { tag: detail.release.tag, url: apk.url, sha256: apk.sha256 };
       }),
-    ).then((found) => !gone && setUpdates(Object.fromEntries(found.filter((f) => f !== null))));
+    ).then(() => !gone && setChecks({ updates, held }));
     return () => {
       gone = true;
     };
   }, [key]);
-  return updates;
+  return checks;
 }
 
 function Button({ label, primary, onPress }: { label: string; primary?: boolean; onPress: () => void }) {
@@ -44,13 +49,14 @@ function Button({ label, primary, onPress }: { label: string; primary?: boolean;
   );
 }
 
-function Entry({ item, update }: { item: Install; update?: Update }) {
+function Entry({ item, update, held }: { item: Install; update?: Update; held?: boolean }) {
   const { c } = useTheme();
   const { app, packageName } = item;
   const repo = `${app.owner}/${app.name}`;
   const percent = Math.round(item.progress * 100);
-  const note =
-    item.phase === "downloading" ? (item.total > 0 ? `Downloading ${percent}% of ${bytes(item.total)}` : "Starting download…")
+  const note = held ? "Flagged by the malware scan"
+    : item.phase === "downloading" ? (item.total > 0 ? `Downloading ${percent}% of ${bytes(item.total)}` : "Starting download…")
+      : item.phase === "checking" ? "Checking the file’s fingerprint…"
       : item.phase === "ready" ? `${item.tag} downloaded`
         : item.phase === "failed" ? "Download failed"
           : update ? `${item.installedTag} → ${update.tag}`
@@ -61,7 +67,7 @@ function Entry({ item, update }: { item: Install; update?: Update }) {
         <AppIcon app={{ name: app.name, platform: app.platform ?? "android", icon: app.icon ?? `https://github.com/${app.owner}.png?size=128` }} size={52} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text numberOfLines={1} style={{ color: c.text, fontSize: 16, fontWeight: "700" }}>{app.name}</Text>
-          <Text numberOfLines={1} style={{ color: c.text2, fontSize: 13 }}>{note}</Text>
+          <Text numberOfLines={1} style={{ color: held ? c.danger : c.text2, fontSize: 13 }}>{note}</Text>
           {item.phase === "downloading" && (
             <View style={[styles.track, { backgroundColor: c.surface2 }]}>
               <View style={[styles.fill, { width: `${percent}%`, backgroundColor: c.accent }]} />
@@ -71,14 +77,14 @@ function Entry({ item, update }: { item: Install; update?: Update }) {
       </Pressable>
       <View style={styles.actions}>
         {item.phase === "downloading" && <Button label="Cancel" onPress={() => cancel(repo)} />}
-        {item.phase === "ready" && <><Button label="Delete" onPress={() => cancel(repo)} /><Button primary label="Install" onPress={() => install(repo)} /></>}
+        {item.phase === "ready" && <><Button label="Delete" onPress={() => cancel(repo)} />{!held && <Button primary label="Install" onPress={() => install(repo)} />}</>}
         {item.phase === "failed" && <Button label="Remove" onPress={() => cancel(repo)} />}
         {item.phase === "installed" && packageName && (
           <>
             <Button label="Uninstall" onPress={() => uninstall(packageName)} />
-            {update
-              ? <Button primary label="Update" onPress={() => download(app, update.url)} />
-              : <Button primary label="Open" onPress={() => openApp(packageName)} />}
+            {!held && (update
+              ? <Button primary label="Update" onPress={() => download(app, update.url, update.sha256)} />
+              : <Button primary label="Open" onPress={() => openApp(packageName)} />)}
           </>
         )}
       </View>
@@ -89,7 +95,7 @@ function Entry({ item, update }: { item: Install; update?: Update }) {
 /** The app manager: downloads, updates and the apps installed through GetFoss. */
 export default function YourApps() {
   const items = Object.entries(useInstalls());
-  const updates = useUpdates(items.map(([, item]) => item));
+  const { updates, held } = useChecks(items.map(([, item]) => item));
   useEffect(() => refresh(), []);
 
   const groups = [
@@ -105,7 +111,7 @@ export default function YourApps() {
       {groups.map(({ title, entries }) =>
         entries.length ? (
           <Card key={title} title={title}>
-            {entries.map(([repo, item]) => <Entry key={repo} item={item} update={updates[repo]} />)}
+            {entries.map(([repo, item]) => <Entry key={repo} item={item} update={updates[repo]} held={held[repo]} />)}
           </Card>
         ) : null,
       )}

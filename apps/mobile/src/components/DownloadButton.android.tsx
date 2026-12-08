@@ -68,6 +68,12 @@ export function DownloadButton(props: DownloadButtonProps) {
       </View>
     );
   }
+  if (item?.phase === "checking")
+    return (
+      <View style={styles.downloading}>
+        <Text style={{ flex: 1, color: c.text, fontSize: 14, textAlign: "center" }}>Checking the file’s fingerprint…</Text>
+      </View>
+    );
   if (item?.phase === "ready")
     return (
       <View style={styles.pair}>
@@ -81,7 +87,7 @@ export function DownloadButton(props: DownloadButtonProps) {
     return (
       <View style={styles.pair}>
         <Pill label="Uninstall" onPress={() => uninstall(packageName)} />
-        <Pill primary label={update ? "Update" : "Open"} onPress={() => (update ? props.onDownload(props.url) : openApp(packageName))} />
+        <Pill primary label={update ? "Update" : "Open"} onPress={() => (update ? props.onDownload(props.url, props.sha256) : openApp(packageName))} />
       </View>
     );
   }
@@ -92,7 +98,7 @@ export function DownloadButton(props: DownloadButtonProps) {
  * A Material 3 split button (download | arrow), drawn here because Expo Go does not ship
  * Compose's SplitButtonLayout. The menu is the stock Material one and lists every recent APK.
  */
-function Split({ repo, url, onDownload, label: action }: DownloadButtonProps & { label: string }) {
+function Split({ repo, url, sha256, onDownload, label: action }: DownloadButtonProps & { label: string }) {
   const { c, dark } = useTheme();
   const [open, setOpen] = useState(false);
   const [versions, setVersions] = useState<ReleaseItem[] | "error">();
@@ -133,7 +139,7 @@ function Split({ repo, url, onDownload, label: action }: DownloadButtonProps & {
       <Pressable
         accessibilityRole="button"
         android_ripple={ripple}
-        onPress={() => onDownload(url)}
+        onPress={() => onDownload(url, sha256)}
         style={({ pressed }) => [styles.half, styles.leading, pressed && styles.leadingPressed, { backgroundColor: c.accent }]}
       >
         <SymbolView name={{ android: "download" }} size={24} tintColor="#fff" />
@@ -147,7 +153,7 @@ function Split({ repo, url, onDownload, label: action }: DownloadButtonProps & {
               <Box modifiers={[boxSize(HEIGHT, HEIGHT)]} />
             </DropdownMenu.Trigger>
             <DropdownMenu.Items>
-              {note ? item("note", note) : apks.map((v) => item(v.tag, `${v.tag}${v.prerelease ? " (pre-release)" : ""} · ${bytes(v.apk.size)}`, () => onDownload(v.apk.url)))}
+              {note ? item("note", note) : apks.map((v) => item(v.tag, `${v.tag}${v.prerelease ? " (pre-release)" : ""} · ${bytes(v.apk.size)}`, () => onDownload(v.apk.url, v.apk.sha256)))}
               <HorizontalDivider />
               {item("all", "All versions and notes", () => router.push({ pathname: "/versions", params: { repo } }))}
             </DropdownMenu.Items>

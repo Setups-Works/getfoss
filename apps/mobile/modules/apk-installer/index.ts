@@ -16,6 +16,8 @@ interface ApkInstaller {
   allowInstalls(): void;
   download(url: string, fileName: string, title: string): string;
   status(id: string): DownloadStatus;
+  /** hex SHA-256 of a finished download (missing in builds made before it was added) */
+  sha256?(id: string): Promise<string>;
   remove(id: string): void;
   install(id: string): void;
   installed(packageName: string): PackageDetails | null;

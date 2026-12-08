@@ -43,6 +43,9 @@ export default async function Privacy() {
       <h2>Cookies</h2>
       <p>{s.adsense || s.ga4 || s.clarity ? "The services above may set cookies. You can block or delete them in your browser settings; the site keeps working." : "GetFoss sets no cookies for visitors."}</p>
 
+      <h2>Security checks</h2>
+      <p>To check an app, our servers ask GitHub for the project’s security advisories and the OpenSSF Scorecard service for its score, naming only the public repository. Opening an app that has not been scanned adds the repository’s name, and nothing about you, to a scan queue. The files are scanned on GitHub Actions. The GetFoss app checks a downloaded file’s fingerprint on your phone.</p>
+
       <h2>Other third parties</h2>
       <ul>
         <li><b>GitHub.</b> App icons and screenshots load from GitHub and project servers, and Download buttons link straight to files on GitHub. Those services see your request under their own privacy policies.</li>

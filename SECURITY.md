@@ -17,6 +17,7 @@ Include what you found, how to reproduce it, and the impact. We'll acknowledge w
 - Login brute-force lockout and per-IP rate limits on every public API (`/api/check`, `/api/suggest`, `/api/more`, `/api/releases`, `/api/submit`, `/api/track`).
 - Admin pages are `noindex`, `no-store`, and every page and server action re-checks the session.
 - Analytics are cookie-less and store no IP addresses; Do Not Track is honoured.
+- Release files of listed apps are scanned with ClamAV (`.github/workflows/scan.yml`). A flagged app has its downloads withheld until an admin reviews it. A false negative or false positive is welcome as a report.
 - CI runs the type-check, build and `npm audit`; Dependabot proposes dependency updates weekly.
 
 For real DDoS protection put CloudFront/AWS WAF (rate-based rules) in front of the app.

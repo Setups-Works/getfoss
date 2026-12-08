@@ -12,7 +12,9 @@ import { Icon } from "@/components/Icon";
 import { GhError, getIcon, getInstallCommands, getPlayPackage, getScreenshots, pickAsset, type Asset } from "@/lib/github";
 import { loadRepo } from "@/lib/repo";
 import { playUrl } from "@/lib/playstore";
-import { catalogGet, catalogSimilar, categoriesOf, isBlocked } from "@/lib/catalog";
+import { catalogGet, catalogSimilar, categoriesOf, isBlocked, isHeld } from "@/lib/catalog";
+import { securityOf, type ListedFile } from "@/lib/security";
+import { SecurityCard } from "@/components/SecurityCard";
 import { CATEGORIES } from "@/lib/categories";
 import { Busy } from "@/components/Busy";
 import { JsonLd } from "@/components/JsonLd";
@@ -114,6 +116,10 @@ export default async function AppPage({ params, searchParams }: { params: Promis
   const others = release?.assets.filter((a) => !used.has(a.name)) ?? [];
   const primary = perPlatform[0];
   const apk = perPlatform.find((x) => x.p === "android")?.a;
+  // the files behind the buttons; the catalog's list stands in while GitHub is busy
+  const listed: ListedFile[] = release ? perPlatform.map((x) => x.a) : Object.values(catalogGet(app.fullName)?.downloads ?? {}).filter((d) => d.file);
+  const security = await securityOf(app.fullName, listed, release?.tag ?? catalogGet(app.fullName)?.version);
+  const held = isHeld(app.fullName); // flagged by the malware scan: nothing to download until reviewed
 
   const platformNames = perPlatform.map((x) => PLATFORMS[x.p].label);
   if (playId && !platformNames.includes(PLATFORMS.android.label)) platformNames.push(PLATFORMS.android.label);
@@ -123,7 +129,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
     <>
       <JsonLd
         data={[
-          appSchema(app, { platforms: schemaPlats, release, icon, downloadUrl: primary?.a.url }),
+          appSchema(app, { platforms: schemaPlats, release, icon, downloadUrl: held ? undefined : primary?.a.url }),
           breadcrumbSchema([{ name: "Home", path: "/" }, { name: schemaPlats[0] ? PLATFORMS[schemaPlats[0]].label : "Apps", path: schemaPlats[0] ? `/platform/${schemaPlats[0]}` : "/" }, { name: app.name, path: `/app/${app.owner}/${app.name}` }]),
         ]}
       />
@@ -188,7 +194,12 @@ export default async function AppPage({ params, searchParams }: { params: Promis
               {app.language && (<><dt>Language</dt><dd>{app.language}</dd></>)}
               {release && (<><dt>Released</dt><dd>{ago(release.publishedAt)}</dd></>)}
             </dl>
-            {primary?.p === "android" ? (
+            {held ? (
+              <a className="sec-sum bad" href="#security">
+                <Icon n="alert" size={22} />
+                <div><b>Downloads held</b><p>The malware scan flagged a file. See the security checks.</p></div>
+              </a>
+            ) : primary?.p === "android" ? (
               <ApkLink className="btn-dl" repo={app.fullName} url={primary.a.url}>
                 <Icon n="download" size={20} />Download for {PLATFORMS.android.label} ({bytes(primary.a.size)})
               </ApkLink>
@@ -211,17 +222,19 @@ export default async function AppPage({ params, searchParams }: { params: Promis
                 )}
               </>
             )}
-            {apk && <GetFossButton repo={app.fullName} name={app.name} url={apk.url} />}
-            {playId && (
+            {!held && apk && <GetFossButton repo={app.fullName} name={app.name} url={apk.url} />}
+            {!held && playId && (
               <a className="btn-2" href={playUrl(playId)} target="_blank" rel="noreferrer">
                 <Icon n="android" size={18} />Get it on Google Play
               </a>
             )}
-            {release && <ReleasesModal repo={app.fullName} repoUrl={app.url} />}
+            {!held && release && <ReleasesModal repo={app.fullName} repoUrl={app.url} />}
             <div className="safe"><Icon n="shield" size={22} /><span>{app.license ? `Open source · license ${app.license}` : "Public repository · no license file"}</span></div>
           </section>
 
-          {!primary && (
+          <SecurityCard security={security} />
+
+          {!held && !primary && (
             <section className="card pad o3">
               <h2 className="h2" style={{ fontSize: 16, marginBottom: 4 }}>Get the source</h2>
               <CopyCommand manager="git" cmd={`git clone ${app.url}.git`} />
@@ -234,14 +247,14 @@ export default async function AppPage({ params, searchParams }: { params: Promis
             </section>
           )}
 
-          {installs.length > 0 && (
+          {!held && installs.length > 0 && (
             <section className="card pad o3">
               <h2 className="h2" style={{ fontSize: 16, marginBottom: 4 }}>Install from the command line</h2>
               {installs.map((c) => <CopyCommand key={c.cmd} manager={c.manager} cmd={c.cmd} />)}
             </section>
           )}
 
-          {perPlatform.length > 0 && (
+          {!held && perPlatform.length > 0 && (
             <section className="card pad o3">
               <h2 className="h2" style={{ fontSize: 16, marginBottom: 4 }}>Direct downloads</h2>
               {perPlatform.map(({ p, a }) => {
