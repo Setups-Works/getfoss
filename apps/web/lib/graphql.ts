@@ -73,6 +73,9 @@ function toRepo(n: Node): RepoData {
   return { app, release };
 }
 
+/** GitHub refused part of the query as too large and left empty fields in the answer. Ask for less. */
+class TooBig extends GhError {}
+
 async function gql<T>(query: string, variables: Record<string, unknown> = {}, ttl = 3600): Promise<T> {
   const key = "gql:" + createHash("sha1").update(query + JSON.stringify(variables)).digest("hex");
   const hit = cacheGet(key);
@@ -88,6 +91,8 @@ async function gql<T>(query: string, variables: Record<string, unknown> = {}, tt
     });
     if (!res.ok) throw new GhError(res.status, "graphql");
     const j = (await res.json()) as { data?: T; errors?: { type?: string; message: string }[] };
+    // such an answer looks like missing releases and files, so never use or cache it
+    if (j.errors?.some((e) => e.type === "RESOURCE_LIMITS_EXCEEDED")) throw new TooBig(502, "graphql (query too large)");
     // NOT_FOUND on single aliases is normal (renamed/deleted repos); only fail when there is no data at all
     if (!j.data) throw new GhError(j.errors?.some((e) => /rate/i.test(e.type ?? e.message)) ? 403 : 502, "graphql");
     cacheSet(key, { at: Date.now(), body: JSON.stringify(j.data) });
@@ -100,31 +105,52 @@ async function gql<T>(query: string, variables: Record<string, unknown> = {}, tt
 
 const SAFE = /^[\w.-]+$/;
 
-/** Up to ~40 repos per request. Unknown/renamed repos are simply absent from the result. */
+const BATCH = 25; // 40 repos with their release files is over GitHub's resource limit
+
+async function fetchInto(chunk: string[], out: Map<string, RepoData>): Promise<void> {
+  const body = chunk.map((f, k) => { const [o, n] = f.split("/"); return `r${k}: repository(owner: "${o}", name: "${n}") { ...R }`; }).join("\n");
+  try {
+    const data = await gql<Record<string, Node | null>>(`query { ${body} }\n${REPO}`);
+    chunk.forEach((f, k) => {
+      const n = data[`r${k}`];
+      if (!n) return;
+      try {
+        out.set(f.toLowerCase(), toRepo(n));
+      } catch (e) {
+        console.error("graphql sent incomplete data for", f, e instanceof Error ? e.message : e); // one repo, not the batch
+      }
+    });
+  } catch (e) {
+    if (e instanceof TooBig && chunk.length > 1) {
+      const half = Math.ceil(chunk.length / 2);
+      await fetchInto(chunk.slice(0, half), out);
+      await fetchInto(chunk.slice(half), out);
+    } else console.error("graphql batch failed", e instanceof Error ? e.message : e);
+  }
+}
+
+/** Unknown/renamed repos are simply absent from the result. */
 export async function reposBatch(fullNames: string[]): Promise<Map<string, RepoData>> {
   const out = new Map<string, RepoData>();
   const valid = fullNames.filter((f) => { const [o, n] = f.split("/"); return o && n && SAFE.test(o) && SAFE.test(n); });
-  for (let i = 0; i < valid.length; i += 40) {
-    const chunk = valid.slice(i, i + 40);
-    const body = chunk.map((f, k) => { const [o, n] = f.split("/"); return `r${k}: repository(owner: "${o}", name: "${n}") { ...R }`; }).join("\n");
-    try {
-      const data = await gql<Record<string, Node | null>>(`query { ${body} }\n${REPO}`);
-      chunk.forEach((f, k) => { const n = data[`r${k}`]; if (n) out.set(f.toLowerCase(), toRepo(n)); });
-    } catch (e) {
-      console.error("graphql batch failed", e instanceof Error ? e.message : e);
-    }
-  }
+  for (let i = 0; i < valid.length; i += BATCH) await fetchInto(valid.slice(i, i + BATCH), out);
   return out;
 }
 
-/** All public, non-fork repos of a user or organisation in ONE request (up to 100, most-starred first). */
+/** All public, non-fork repos of a user or organisation (up to 100, most-starred first); fewer if the query is too large. */
 export async function userRepos(login: string, first = 100): Promise<RepoData[]> {
   if (!SAFE.test(login)) return [];
-  const data = await gql<{ repositoryOwner: { repositories: { nodes: Node[] } } | null }>(
-    `query($l: String!, $n: Int!) { repositoryOwner(login: $l) { repositories(first: $n, isFork: false, privacy: PUBLIC, ownerAffiliations: OWNER, orderBy: {field: STARGAZERS, direction: DESC}) { nodes { ...R } } } }\n${REPO}`,
-    { l: login, n: Math.min(first, 100) },
-  );
-  return (data.repositoryOwner?.repositories.nodes ?? []).map(toRepo);
+  for (let n = Math.min(first, 100); ; n = Math.ceil(n / 2)) {
+    try {
+      const data = await gql<{ repositoryOwner: { repositories: { nodes: Node[] } } | null }>(
+        `query($l: String!, $n: Int!) { repositoryOwner(login: $l) { repositories(first: $n, isFork: false, privacy: PUBLIC, ownerAffiliations: OWNER, orderBy: {field: STARGAZERS, direction: DESC}) { nodes { ...R } } } }\n${REPO}`,
+        { l: login, n },
+      );
+      return (data.repositoryOwner?.repositories.nodes ?? []).map(toRepo);
+    } catch (e) {
+      if (!(e instanceof TooBig) || n <= 10) throw e;
+    }
+  }
 }
 
 /** Profile of a user or organisation in one request (null when it doesn't exist). */
