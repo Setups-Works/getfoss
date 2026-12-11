@@ -18,6 +18,7 @@ export const NAV_LINKS: { name: string; path: string; description: string }[] = 
   { name: "Linux apps", path: "/platform/linux", description: "Open-source Linux apps: AppImage, deb, rpm, Flatpak, Snap" },
   { name: "Web & self-hosted apps", path: "/platform/web", description: "Self-hosted and web apps, open-source alternatives to SaaS" },
   { name: "Categories", path: "/categories", description: "Browse open-source apps by category and platform" },
+  { name: "Guides", path: "/guides", description: "How to install, verify and choose open-source apps" },
   { name: "Submit your app", path: "/submit", description: "Check and request a listing for your open-source app" },
   { name: "About GetFoss", path: "/about", description: "How GetFoss finds and lists open-source apps" },
 ];

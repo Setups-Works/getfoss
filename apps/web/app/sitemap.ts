@@ -4,6 +4,7 @@ import { SITE } from "@/lib/site";
 import { catalogAll, catalogDate, catalogOwnerList, isBlocked } from "@/lib/catalog";
 import { PLATFORM_ORDER } from "@/lib/platforms";
 import { CATEGORY_ORDER } from "@/lib/categories";
+import { GUIDES } from "@/lib/guides";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await ensureRuntime();
@@ -17,6 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: u("/categories"), lastModified: built, changeFrequency: "weekly", priority: 0.7 },
     { url: u("/get-app"), changeFrequency: "weekly", priority: 0.6 },
     { url: u("/submit"), changeFrequency: "monthly", priority: 0.5 },
+    { url: u("/guides"), changeFrequency: "weekly", priority: 0.7 },
+    ...GUIDES.map((g) => ({ url: u(`/guides/${g.slug}`), lastModified: new Date(g.updated), changeFrequency: "monthly" as const, priority: 0.7 })),
     { url: u("/about"), changeFrequency: "monthly", priority: 0.4 },
     { url: u("/contact"), changeFrequency: "yearly", priority: 0.3 },
     { url: u("/terms"), changeFrequency: "yearly", priority: 0.2 },
@@ -32,6 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       changeFrequency: "weekly" as const,
       priority: a.stars > 10000 ? 0.8 : 0.6,
     })),
-    ...[...new Set([...SITE.products.map((r) => r.split("/")[0]), ...catalogOwnerList().map((d) => d.login)])].map((login) => ({ url: u(`/developer/${login}`), lastModified: built, changeFrequency: "weekly" as const, priority: SITE.products.some((r) => r.startsWith(login + "/")) ? 0.7 : 0.4 })),
+    // only developers with 2+ listed apps (or a featured product) are worth indexing
+    ...[...new Set([...SITE.products.map((r) => r.split("/")[0]), ...catalogOwnerList().filter((d) => d.apps >= 2).map((d) => d.login)])].map((login) => ({ url: u(`/developer/${login}`), lastModified: built, changeFrequency: "weekly" as const, priority: SITE.products.some((r) => r.startsWith(login + "/")) ? 0.7 : 0.4 })),
   ];
 }

@@ -20,6 +20,7 @@ const ITEMS = [
   { href: "/platform/web", icon: "web", label: "Web" },
   { href: "/command-line", icon: "terminal", label: "Command line" },
   { href: "/agent-skills", icon: "sparkle", label: "AI agent skills" },
+  { href: "/guides", icon: "book", label: "Guides" },
 ];
 
 export function Sidebar() {
@@ -58,7 +59,7 @@ export function Sidebar() {
         <Link href="/get-app?download=1" className={"nav-i get" + (on("/get-app") ? " active" : "")}><Icon n="download" /><span className="lbl">Download app</span></Link>
       </nav>
       <div className="foot">
-        <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a> , <Link href="/about">About</Link> , <Link href="/privacy">Privacy</Link> , <Link href="/terms">Terms</Link> , <Link href="/contact">Contact</Link> , <Link href="/submit">Submit an app</Link>
+        <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a> , <Link href="/guides">Guides</Link> , <Link href="/about">About</Link> , <Link href="/privacy">Privacy</Link> , <Link href="/terms">Terms</Link> , <Link href="/contact">Contact</Link> , <Link href="/submit">Submit an app</Link>
       </div>
     </aside>
   );
