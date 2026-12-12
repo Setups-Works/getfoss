@@ -6,8 +6,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, itemListSchema } from "@/lib/seo";
 import { Grid } from "@/components/AppTile";
 import { MoreGrid } from "@/components/MoreGrid";
-import { getPlatformApps, safe } from "@/lib/github";
-import { catalogPlatform, catalogReady } from "@/lib/catalog";
+import { catalogPlatform } from "@/lib/catalog";
 import { PLATFORMS, PLATFORM_ORDER, isPlatform } from "@/lib/platforms";
 
 export const revalidate = 60; // admin changes (sponsors, featured, hidden) show up within ~1 minute
@@ -48,7 +47,7 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
   const { slug } = await params;
   if (!isPlatform(slug)) notFound();
   await ensureRuntime();
-  const apps = catalogReady ? catalogPlatform(slug, 2000) : await safe(getPlatformApps(slug, 40), []);
+  const apps = catalogPlatform(slug, 2000);
   return (
     <>
       <JsonLd data={[itemListSchema(`Open-source ${PLATFORMS[slug].label} apps`, apps, `/platform/${slug}`), breadcrumbSchema([{ name: "Home", path: "/" }, { name: PLATFORMS[slug].label, path: `/platform/${slug}` }])]} />

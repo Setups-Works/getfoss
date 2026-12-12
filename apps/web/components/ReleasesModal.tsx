@@ -64,7 +64,7 @@ export function ReleasesModal({ repo, repoUrl }: { repo: string; repoUrl: string
                     <b>{r.name !== r.tag && r.name ? `${r.tag} · ${r.name}` : r.tag}</b>
                     {i === firstStable && <span className="pill ok">Latest</span>}
                     {r.prerelease && <span className="pill">Pre-release</span>}
-                    <span className="rel-date">{ago(r.date)}</span>
+                    {r.date && <span className="rel-date">{ago(r.date)}</span>}
                   </div>
 
                   {r.notes.trim() && <Expandable max={140}><Markdown>{r.notes}</Markdown></Expandable>}

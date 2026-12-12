@@ -8,8 +8,6 @@ import { PLATFORMS, type PlatformId, platformsFromAssets } from "./platforms";
 
 const API = "https://api.github.com";
 
-
-
 export interface Asset {
   name: string;
   size: number;
@@ -41,15 +39,18 @@ export class GhError extends Error {
 }
 
 /**
- * REST call with a persistent cache:
+ * GitHub REST call, for the ingest and scan scripts. The website takes its data from the catalog and
+ * ecosyste.ms (lib/repo.ts); its few calls here are anonymous, so they spend nobody's token allowance.
+ *
+ * Has a persistent cache:
  *  - fresh entry (< revalidate seconds): no request at all
  *  - stale entry: conditional request (If-None-Match); a 304 is free and does not count against the rate limit
  *  - rate limited / GitHub down: serve the stale copy instead of failing
  */
-async function gh<T>(path: string, revalidate = 3600): Promise<T> {
+async function gh<T>(path: string, revalidate = 3600, anonymous = false): Promise<T> {
   const hit = cacheGet(path);
   if (hit && Date.now() - hit.at < revalidate * 1000) return JSON.parse(hit.body) as T;
-  const token = await githubToken();
+  const token = anonymous ? undefined : await githubToken();
   let res: Response;
   try {
     res = await fetch(API + path, {
@@ -130,37 +131,6 @@ export function pickAsset(assets: Asset[], id: PlatformId): Asset | undefined {
   return assets.find((a) => re.test(a.name) && !JUNK.test(a.name));
 }
 
-export async function getPlatformApps(id: PlatformId, perPage = 8): Promise<App[]> {
-  const p = PLATFORMS[id];
-  const lists = await Promise.all(
-    p.topics.map((t) => search(`topic:${t} stars:>${p.minStars} archived:false fork:false`, Math.min(100, perPage * 3))),
-  );
-  const seen = new Set<string>();
-  const candidates = lists
-    .flat()
-    .filter((a) => (seen.has(a.fullName) ? false : seen.add(a.fullName)))
-    .sort((a, b) => b.stars - a.stars)
-    .slice(0, perPage * 2);
-
-  if (id === "web") {
-    return candidates.slice(0, perPage).map((a) => ({
-      ...a,
-      download: { url: a.homepage || a.url, name: a.homepage ? "Website" : "Source", size: 0, file: false },
-    }));
-  }
-
-  const withDl = await Promise.all(
-    candidates.map(async (a): Promise<App | null> => {
-      const rel = await getLatestRelease(a.owner, a.name);
-      const asset = rel && pickAsset(rel.assets, id);
-      return asset
-        ? { ...a, version: rel.tag, download: { url: asset.url, name: asset.name, size: asset.size, file: true } }
-        : null;
-    }),
-  );
-  return withDl.filter((a): a is App => a !== null).slice(0, perPage);
-}
-
 /** Candidate repos for a platform: `pages` x 100 results per topic. Used by the ingest job. */
 export async function discoverPlatform(id: PlatformId, pages = 2): Promise<App[]> {
   const p = PLATFORMS[id];
@@ -185,43 +155,6 @@ export async function discoverPlatform(id: PlatformId, pages = 2): Promise<App[]
   return lists.flat().filter((a) => (seen.has(a.fullName) ? false : seen.add(a.fullName)));
 }
 
-/** "setups works" → ["setups works", "setups-works", "setupsworks"]: people type names loosely. */
-function nameVariants(q: string): string[] {
-  const t = q.trim();
-  return [...new Set([t, t.replace(/\s+/g, "-"), t.replace(/\s+/g, "")])].filter((v) => /^[\w.\- ]+$/.test(v));
-}
-
-/**
- * Repository search for the Repositories filter: ANY public repo (licensed or not), with
- * owner/name matches ranked first, then looser description/topic matches.
- */
-export async function searchRepos(q: string, n = 24): Promise<App[]> {
-  const vs = nameVariants(q);
-  const dashed = vs.find((v) => !v.includes(" ")) ?? vs[0];
-  const jobs: Promise<App[]>[] = [];
-  for (const v of vs.filter((x) => !x.includes(" "))) {
-    jobs.push(search(`user:${v} archived:false fork:false`, 30, 1, false).catch(() => [])); // an owner's repos
-    jobs.push(search(`${v} in:name archived:false fork:false`, 30, 1, false).catch(() => [])); // name matches
-  }
-  jobs.push(search(`${q} in:name,description,topics archived:false fork:false stars:>5`, 30, 1, false).catch(() => []));
-  const lists = await Promise.all(jobs);
-  const norm = (x: string) => x.toLowerCase().replace(/[\s_.-]+/g, "");
-  const want = norm(dashed);
-  const seen = new Map<string, { a: App; s: number }>();
-  for (const a of lists.flat()) {
-    if (seen.has(a.fullName)) continue;
-    const owner = norm(a.owner), name = norm(a.name);
-    const score = (owner === want ? 100 : 0) + (name === want ? 90 : name.includes(want) ? 50 : 0) + (owner.includes(want) ? 30 : 0) + Math.log10(a.stars + 1);
-    seen.set(a.fullName, { a, s: score });
-  }
-  return [...seen.values()].sort((x, y) => y.s - x.s).slice(0, n).map((x) => x.a);
-}
-
-/** Live GitHub search (any repo with a license, no star minimum). Throws on API errors. */
-export function searchApps(query: string, perPage = 24): Promise<App[]> {
-  return search(`${query} in:name,description,topics archived:false fork:false`, perPage);
-}
-
 export interface Developer {
   login: string;
   name: string;
@@ -234,59 +167,10 @@ export interface Developer {
   blog: string;
 }
 
-export async function searchDevelopers(q: string, n = 12): Promise<Developer[]> {
-  // exact login hits first ("setups works" → the Setups-Works org), then GitHub's fuzzy user search
-  const exact = (
-    await Promise.all(nameVariants(q).filter((v) => !v.includes(" ")).map((v) => getDeveloper(v).catch(() => null)))
-  ).filter((d): d is Developer => d !== null);
-  const fuzzy = await searchDevelopersFuzzy(q, n);
-  const seen = new Set<string>();
-  return [...exact, ...fuzzy].filter((d) => (seen.has(d.login.toLowerCase()) ? false : seen.add(d.login.toLowerCase()))).slice(0, n);
-}
-
-async function searchDevelopersFuzzy(q: string, n: number): Promise<Developer[]> {
-  const data = await gh<{ items: { login: string; avatar_url: string; type: string; html_url: string }[] }>(
-    `/search/users?q=${encodeURIComponent(q + " in:login,name")}&per_page=${n}`,
-  );
-  return data.items.map((u) => ({
-    login: u.login, name: u.login, avatar: u.avatar_url, type: u.type, bio: "", url: u.html_url, followers: 0, publicRepos: 0, blog: "",
-  }));
-}
-
-export async function getDeveloper(login: string): Promise<Developer> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const u = await gh<any>(`/users/${login}`);
-  return {
-    login: u.login, name: u.name || u.login, avatar: u.avatar_url, type: u.type, bio: u.bio ?? "", url: u.html_url,
-    followers: u.followers ?? 0, publicRepos: u.public_repos ?? 0, blog: u.blog ?? "",
-  };
-}
-
-/** All of a developer's public, non-fork repos (licensed or not), most-starred first. */
-export async function getDeveloperRepos(login: string, n = 60): Promise<App[]> {
-  const pages = Math.ceil(n / 100) || 1;
-  const lists = await Promise.all(
-    Array.from({ length: pages }, (_, i) =>
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      gh<any[]>(`/users/${encodeURIComponent(login)}/repos?per_page=100&page=${i + 1}&sort=pushed&type=owner`).catch(() => []),
-    ),
-  );
-  return lists
-    .flat()
-    .filter((r) => !r.fork && !r.disabled)
-    .map(toApp)
-    .sort((x, y) => y.stars - x.stars || +new Date(y.pushedAt) - +new Date(x.pushedAt))
-    .slice(0, n);
-}
-
-export async function getApp(owner: string, repo: string): Promise<App> {
-  return toApp(await gh(`/repos/${owner}/${repo}`));
-}
-
-export async function getLatestRelease(owner: string, repo: string, revalidate = 3600): Promise<Release | null> {
+export async function getLatestRelease(owner: string, repo: string, revalidate = 3600, anonymous = false): Promise<Release | null> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const r = await gh<any>(`/repos/${owner}/${repo}/releases/latest`, revalidate);
+    const r = await gh<any>(`/repos/${owner}/${repo}/releases/latest`, revalidate, anonymous);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const assets: Asset[] = (r.assets ?? []).map((a: any) => ({
       name: a.name,
@@ -302,15 +186,6 @@ export async function getLatestRelease(owner: string, repo: string, revalidate =
   }
 }
 
-/** Security advisories the project itself has published. null = GitHub could not be asked. */
-export async function getAdvisories(owner: string, repo: string): Promise<RepoAdvisory[] | null> {
-  try {
-    return await gh<RepoAdvisory[]>(`/repos/${owner}/${repo}/security-advisories?state=published&per_page=20`, 86_400);
-  } catch (e) {
-    return e instanceof GhError && e.missing ? [] : null;
-  }
-}
-
 export interface RepoAdvisory {
   ghsa_id: string;
   summary: string;
@@ -321,7 +196,7 @@ export interface RepoAdvisory {
 
 /** How often GitHub has served the APKs of each release, newest release first. */
 export async function getApkDownloads(owner: string, repo: string): Promise<{ tag: string; count: number }[]> {
-  const list = await gh<{ tag_name: string; assets: { name: string; download_count: number }[] }[]>(`/repos/${owner}/${repo}/releases?per_page=30`, 600);
+  const list = await gh<{ tag_name: string; assets: { name: string; download_count: number }[] }[]>(`/repos/${owner}/${repo}/releases?per_page=30`, 600, true);
   return list.map((r) => ({ tag: r.tag_name, count: r.assets.reduce((n, a) => n + (/\.apk$/i.test(a.name) ? a.download_count : 0), 0) }));
 }
 
@@ -417,50 +292,6 @@ async function treeIcon(owner: string, repo: string): Promise<string | undefined
 export async function getIcon(owner: string, repo: string, deep = true): Promise<string | undefined> {
   if (deep) return ((await treeIcon(owner, repo).catch(() => undefined)) ?? (await readmeImage(owner, repo)));
   return readmeImage(owner, repo);
-}
-
-/** Adds release downloads + icon to a repo that isn't in the catalog (used for live search results). */
-export async function enrichApp(a: App): Promise<App> {
-  const [rel, icon] = await Promise.all([getLatestRelease(a.owner, a.name), getIcon(a.owner, a.name)]);
-  const downloads: Partial<Record<PlatformId, Download>> = {};
-  if (rel) {
-    for (const id of Object.keys(PLATFORMS) as PlatformId[]) {
-      if (id === "web") continue;
-      const asset = pickAsset(rel.assets, id);
-      if (asset) downloads[id] = { url: asset.url, name: asset.name, size: asset.size, file: true };
-    }
-  }
-  return { ...a, version: rel?.tag, icon, downloads: Object.keys(downloads).length ? downloads : undefined };
-}
-
-export async function getReleases(owner: string, repo: string, n = 20): Promise<Release[]> {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const list = await gh<any[]>(`/repos/${owner}/${repo}/releases?per_page=${n}`);
-  return list
-    .filter((r) => !r.draft)
-    .map((r) => ({
-      tag: r.tag_name,
-      name: r.name || r.tag_name,
-      body: r.body ?? "",
-      publishedAt: r.published_at ?? r.created_at,
-      prerelease: !!r.prerelease,
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      assets: (r.assets ?? []).map((a: any) => ({
-        name: a.name,
-        size: a.size,
-        url: a.browser_download_url,
-        downloads: a.download_count,
-        platforms: platformsFromAssets([a.name]),
-        sha256: sha256Of(a.digest),
-      })),
-    }));
-}
-
-export async function getSimilar(app: App): Promise<App[]> {
-  const topic = app.topics.find((t) => !["hacktoberfest", "open-source", "opensource"].includes(t));
-  if (!topic) return [];
-  const list = await search(`topic:${topic} stars:>200 archived:false fork:false`, 8);
-  return list.filter((a) => a.fullName !== app.fullName).slice(0, 4);
 }
 
 /** Never throws: pages render an empty/error state instead of failing. */
@@ -586,25 +417,4 @@ export async function getScreenshots(owner: string, repo: string, exclude?: stri
   const strong = picked.filter((p) => p.score === 2);
   const list = strong.length >= 2 ? strong : picked;
   return list.slice(0, max).map((p) => p.url);
-}
-
-/** A page of GitHub search results for a set of topics, merged and sorted by stars (used by category pages). */
-export async function discoverTopicsPage(topics: string[], minStars: number, page: number, perPage = 30, words = ""): Promise<{ apps: App[]; end: boolean }> {
-  const lists = await Promise.all(
-    topics.map((t) => search(`${words} topic:${t} stars:>${minStars} archived:false fork:false`.trim(), perPage, page)),
-  );
-  const seen = new Set<string>();
-  const apps = lists.flat().filter((a) => (seen.has(a.fullName) ? false : seen.add(a.fullName))).sort((a, b) => b.stars - a.stars);
-  return { apps, end: lists.every((l) => l.length < perPage * 0.5) || page * perPage >= 1000 };
-}
-
-/** One more page of GitHub search results for a platform (used by "Load more" once the catalog runs out). */
-export async function discoverPage(id: PlatformId, page: number): Promise<{ apps: App[]; end: boolean }> {
-  const p = PLATFORMS[id];
-  const lists = await Promise.all(
-    p.topics.map((t) => search(`topic:${t} stars:>${p.minStars} archived:false fork:false`, 100, page + 2).catch(() => [] as App[])),
-  );
-  const seen = new Set<string>();
-  const apps = lists.flat().filter((a) => (seen.has(a.fullName) ? false : seen.add(a.fullName))).sort((a, b) => b.stars - a.stars);
-  return { apps, end: apps.length === 0 || page >= 8 }; // GitHub search stops at 1000 results per topic
 }

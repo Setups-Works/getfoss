@@ -14,11 +14,6 @@ Parameters:
     Type: String
     NoEcho: true
     Description: GitHub token Amplify uses to read the repo and set up the webhook (classic PAT with "repo" scope, or fine-grained with Contents + Webhooks).
-  AppGitHubToken:
-    Type: String
-    NoEcho: true
-    Default: ""
-    Description: Token the app uses to call the GitHub API (public data only). Optional but strongly recommended (5,000 requests/hour instead of 60).
   DomainName:
     Type: String
     Default: getfoss.space
@@ -49,7 +44,6 @@ Parameters:
     Description: Optional. Get an email when spend passes 1 USD in a month.
 
 Conditions:
-  HasAppToken: !Not [!Equals [!Ref AppGitHubToken, ""]]
   HasBudgetEmail: !Not [!Equals [!Ref BudgetEmail, ""]]
 
 Resources:
@@ -103,7 +97,6 @@ Resources:
         - { Name: ADMIN_SCAN_SECRET, Value: !Ref ScanSecret }
         - { Name: DDB_TABLE, Value: !Ref AdminTable }
         - { Name: DDB_REGION, Value: !Ref AWS::Region }
-        - { Name: GITHUB_TOKEN, Value: !If [HasAppToken, !Ref AppGitHubToken, ""] }
       CustomRules:
         - { Source: !Sub "https://www.${DomainName}", Target: !Sub "https://${DomainName}", Status: "301" }
       Tags: [{ Key: project, Value: getfoss }]

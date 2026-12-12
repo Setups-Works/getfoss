@@ -53,7 +53,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     ok: true,
     checks,
-    app: { fullName: app.fullName, description: app.description, stars: app.stars, license: app.license, icon: (await getIcon(owner, name)) ?? null, platform: platforms[0]?.id ?? null },
+    app: { fullName: app.fullName, description: app.description, stars: app.stars, license: app.license, icon: (await getIcon(owner, name, false)) ?? null, platform: platforms[0]?.id ?? null },
     version: release?.tag ?? null,
     platforms,
     issues,

@@ -25,7 +25,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ login: s
   const apps = catalogByOwner(dev.login);
   const have = new Set(apps.map((a) => a.fullName));
   const found = (await loadDeveloperRepos(dev.login)).filter((r) => !have.has(r.fullName) && !isBlocked(r.fullName)).slice(0, 30);
-  const repos = await pmap(found, 8, async (r, i) => ({ ...r, icon: await getIcon(r.owner, r.name, i < 12).catch(() => undefined) }));
+  const repos = await pmap(found, 8, async (r) => ({ ...r, icon: await getIcon(r.owner, r.name, false).catch(() => undefined) }));
   const body: DeveloperResponse = {
     developer: {
       login: dev.login, name: dev.name, avatar: dev.avatar, type: dev.type, bio: dev.bio, url: dev.url,

@@ -4,7 +4,8 @@ import { runtime } from "./admin/runtime";
 import { dispatchWorkflow } from "./admin/dispatch";
 import { isBlocked, isHeld } from "./catalog";
 import { cacheGet, cacheSet } from "./diskcache";
-import { getAdvisories, type RepoAdvisory } from "./github";
+import { getAdvisories } from "./ecosystems";
+import type { RepoAdvisory } from "./github";
 import { enqueue, getRecord, scannerConfigured } from "./scans";
 
 export interface ListedFile { name: string; url: string; sha256?: string }

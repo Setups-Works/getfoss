@@ -24,7 +24,6 @@ jobs:
         env:
           AWS_REGION: ${{ vars.AWS_REGION || 'us-east-1' }}
           GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
-          APP_GITHUB_TOKEN: ${{ secrets.APP_GITHUB_TOKEN }}
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
           ADMIN_SESSION_SECRET: ${{ secrets.ADMIN_SESSION_SECRET }}
           ADMIN_SCAN_SECRET: ${{ secrets.SCAN_SECRET }}

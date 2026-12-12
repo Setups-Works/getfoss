@@ -35,7 +35,6 @@ aws cloudformation deploy \
   --parameter-overrides \
     "GitHubBranch=$GITHUB_BRANCH" \
     "GitHubAccessToken=$GH_ACCESS_TOKEN" \
-    "AppGitHubToken=${APP_GITHUB_TOKEN:-}" \
     "DomainName=$DOMAIN_NAME" \
     "AdminUsers=$ADMIN_USERS" \
     "AdminPassword=$ADMIN_PASSWORD" \

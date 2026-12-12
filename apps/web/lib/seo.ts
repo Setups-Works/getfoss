@@ -120,7 +120,7 @@ export function appSchema(app: App, opts: { platforms: PlatformId[]; release: Re
     description: app.description || `${app.name}, an open-source app.`,
     applicationCategory: CATEGORY[plats[0]],
     operatingSystem: plats.map((p) => OS[p]).join(", "),
-    ...(opts.release ? { softwareVersion: opts.release.tag, datePublished: opts.release.publishedAt } : {}),
+    ...(opts.release ? { softwareVersion: opts.release.tag, datePublished: opts.release.publishedAt || undefined } : {}),
     dateModified: app.pushedAt,
     ...(opts.icon ? { image: opts.icon, screenshot: opts.icon } : {}),
     ...(opts.downloadUrl ? { downloadUrl: opts.downloadUrl } : {}),

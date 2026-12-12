@@ -1,6 +1,7 @@
 import { allow, tooMany } from "@/lib/ratelimit";
 import { NextResponse } from "next/server";
-import { getReleases, pickAsset } from "@/lib/github";
+import { pickAsset } from "@/lib/github";
+import { loadReleases } from "@/lib/repo";
 import { PLATFORMS, PLATFORM_ORDER } from "@/lib/platforms";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import { isBlocked, isHeld } from "@/lib/catalog";
@@ -16,7 +17,7 @@ export async function GET(req: Request) {
   if (isBlocked(repo)) return NextResponse.json({ error: "App not found" }, { status: 404 });
   const held = isHeld(repo);
   try {
-    const releases = await getReleases(owner, name, 20);
+    const releases = await loadReleases(owner, name, 20);
     return NextResponse.json(
       releases.map((r) => {
         const assets = held ? [] : r.assets; // a flagged project offers no files until it is reviewed

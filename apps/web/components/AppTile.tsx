@@ -46,7 +46,7 @@ export function Grid({ apps, empty, platform, bare }: { apps: App[]; empty?: Rea
   if (!apps.length)
     return (
       <div className="empty">
-        {empty ?? "No apps to show right now. This is usually the GitHub API rate limit — check GITHUB_TOKEN in .env.local and reload."}
+        {empty ?? "No apps to show right now."}
       </div>
     );
   return <div className="grid">{apps.map((a) => <AppTile key={a.fullName} app={a} platform={platform} bare={bare} />)}</div>;

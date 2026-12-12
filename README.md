@@ -46,7 +46,6 @@ Tips for a good listing: add an `icon.png` (or `logo.svg`) to your repo, put scr
 - **See the app.** Real app icons (found in the repo, never the owner's profile photo) and screenshots pulled from the README.
 - **Developer pages** list a developer's repos, each with its latest release.
 - **Strong SEO:** per-page metadata, canonical URLs, Open Graph images, schema.org JSON-LD (`SoftwareApplication`, `BreadcrumbList`, `ProfilePage`, …), `sitemap.xml`, `robots.txt`, `llms.txt` and `llms-full.txt`.
-- **"Load more" that finds new apps:** after the catalog, it keeps pulling fresh results straight from GitHub.
 - **Responsive**, light and dark theme, built on a single hand-written design system (no UI framework).
 - **Admin panel** (`/admin`, mobile-friendly): feature, hide or block apps, add a repo by hand, review submissions, watch the GitHub API allowance, plus built-in **analytics** (page views, referrers, UTM campaigns, outbound clicks) and **integrations** for Google Search Console, Google Analytics, Microsoft Clarity and Bing Webmaster.
 
@@ -57,20 +56,19 @@ GitHub Action (daily)            Next.js app
 ────────────────────             ─────────────────────────────────────────
 scripts/ingest.ts   ──writes──▶  data/catalog.json  ──read by──▶  pages
  • search by topic                (apps, downloads,                 (fast, no
- • GraphQL: 40 repos/request       icons, install cmds,              API calls)
+ • GraphQL: 25 repos/request       icons, install cmds,              API calls)
  • icon, README, screenshots       screenshots)
-                                 live lookups (search, new repos) ──▶ GitHub
-                                   GraphQL → REST → ecosyste.ms fallback
+                                 lookups beyond the catalog ──▶ ecosyste.ms
 ```
 
-Keeping GitHub's rate limit out of the way is a design goal:
+The running website spends no GitHub token allowance:
 
-1. The **daily ingest** precomputes the catalog, so most pages make no API calls.
-2. **GraphQL** returns a repo, its latest release and files in one request (a developer's whole repo list is also one request).
-3. **README, icons and install commands** come from `raw.githubusercontent.com`, which doesn't count against the API limit.
-4. A **disk cache with ETags** reuses unchanged responses (a `304` is free) and serves the last good copy if GitHub is rate-limiting.
-5. If GitHub is unreachable, the free [ecosyste.ms](https://ecosyste.ms) API supplies repo metadata as a last resort.
-6. Optional **GitHub App** credentials raise the limit further.
+1. The **daily ingest** builds the catalog in GitHub Actions, on the workflow's own token.
+2. Everything else (release notes and history, developer pages, exact-name lookups, advisories) comes from the free [ecosyste.ms](https://ecosyste.ms) API. It can lag behind GitHub, so the catalog's version wins.
+3. **README, icons and screenshots** come from `raw.githubusercontent.com`, which doesn't count against the API limit.
+4. GetFoss's own APK link and the admin's APK download counts ask GitHub anonymously.
+
+ecosyste.ms has no text search, so beyond the catalog, search finds an exact `owner/name` or an account's repositories.
 
 ## Quick start
 
@@ -80,12 +78,12 @@ Requirements: Node.js 20+ and npm.
 git clone https://github.com/Setups-Works/getfoss.git
 cd getfoss
 npm install
-cp apps/web/.env.example apps/web/.env.local   # then add a GITHUB_TOKEN (see below)
+cp apps/web/.env.example apps/web/.env.local
 npm run dev                  # http://localhost:3000
 npm run mobile               # the mobile app (Expo Go or a simulator)
 ```
 
-The repo ships with a ready `apps/web/data/catalog.json`, so the site works immediately. A `GITHUB_TOKEN` is only needed for live lookups (search beyond the catalog, new repos, developer pages) and for running the ingest. Create one at <https://github.com/settings/tokens>: a **fine-grained token with no extra permissions** (public data only) is enough.
+The repo ships with a ready `apps/web/data/catalog.json`, so the site works immediately. A `GITHUB_TOKEN` is only needed to run the ingest and scan scripts. Create one at <https://github.com/settings/tokens>: a **fine-grained token with no extra permissions** (public data only) is enough.
 
 ### Scripts
 
@@ -102,7 +100,7 @@ Copy `apps/web/.env.example` to `apps/web/.env.local`.
 
 | Variable | Purpose |
 |---|---|
-| `GITHUB_TOKEN` | Personal access token (public data). Raises the API limit from 60 to 5,000 requests/hour. |
+| `GITHUB_TOKEN` | Personal access token (public data), used by the ingest and scan scripts. |
 | `GITHUB_APP_ID`, `GITHUB_APP_INSTALLATION_ID`, `GITHUB_APP_PRIVATE_KEY` | Optional GitHub App credentials, used instead of the token when all three are set. |
 | `NEXT_PUBLIC_SITE_URL` | Public origin (e.g. `https://getfoss.space`) used for the sitemap, canonical URLs, Open Graph and schema. |
 | `ADMIN_USERS`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET` | Enable and secure `/admin`: `ADMIN_USERS` lists who can sign in (email or username, comma-separated; required, there is no default). Generate the secret with `openssl rand -hex 32`. |

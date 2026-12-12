@@ -6,8 +6,8 @@ import { JsonLd } from "@/components/JsonLd";
 import { itemListSchema } from "@/lib/seo";
 import { Hero, type Slide } from "@/components/Hero";
 import { Grid } from "@/components/AppTile";
-import { getPlatformApps, safe, type App } from "@/lib/github";
-import { catalogFeatured, catalogPlatform, catalogReady, catalogSponsored } from "@/lib/catalog";
+import type { App } from "@/lib/github";
+import { catalogFeatured, catalogPlatform, catalogSponsored } from "@/lib/catalog";
 import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
 
 export const revalidate = 60; // admin changes (sponsors, featured, hidden) show up within ~1 minute
@@ -22,10 +22,7 @@ const slides: Slide[] = [
   { over: "Self-hosted", title: "Run your own services: web apps you can host anywhere", cta: "Browse web apps", href: "/platform/web", bg: "linear-gradient(135deg,#5B2A9E,#A45BE0)" },
 ];
 
-async function load(id: PlatformId): Promise<App[]> {
-  // Catalog first (fast, no API calls); live GitHub only if the ingest hasn't run yet.
-  return catalogReady ? catalogPlatform(id, 8) : safe(getPlatformApps(id, 8), []);
-}
+const load = (id: PlatformId): App[] => catalogPlatform(id, 8);
 
 export default async function Home() {
   await ensureRuntime();

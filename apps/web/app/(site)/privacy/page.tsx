@@ -44,10 +44,11 @@ export default async function Privacy() {
       <p>{s.adsense || s.ga4 || s.clarity ? "The services above may set cookies. You can block or delete them in your browser settings; the site keeps working." : "GetFoss sets no cookies for visitors."}</p>
 
       <h2>Security checks</h2>
-      <p>To check an app, our servers ask GitHub for the project’s security advisories and the OpenSSF Scorecard service for its score, naming only the public repository. Opening an app that has not been scanned adds the repository’s name, and nothing about you, to a scan queue. The files are scanned on GitHub Actions. The GetFoss app checks a downloaded file’s fingerprint on your phone.</p>
+      <p>To check an app, our servers ask ecosyste.ms for the project’s security advisories and the OpenSSF Scorecard service for its score, naming only the public repository. Opening an app that has not been scanned adds the repository’s name, and nothing about you, to a scan queue. The files are scanned on GitHub Actions. The GetFoss app checks a downloaded file’s fingerprint on your phone.</p>
 
       <h2>Other third parties</h2>
       <ul>
+        <li><b>ecosyste.ms.</b> For apps and developers beyond our catalog, our servers look them up on ecosyste.ms, sending only the repository or account name.</li>
         <li><b>GitHub.</b> App icons and screenshots load from GitHub and project servers, and Download buttons link straight to files on GitHub. Those services see your request under their own privacy policies.</li>
         <li><b>Linked websites.</b> “Open” and website buttons take you to the project’s own site, which has its own policy.</li>
       </ul>

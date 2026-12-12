@@ -12,7 +12,7 @@ export const contentType = "image/png";
 export default async function Image({ params }: { params: Promise<{ owner: string; repo: string }> }) {
   const { owner, repo } = await params;
   const app = catalogGet(`${owner}/${repo}`) ?? (await loadRepo(owner, repo).then((r) => r.app).catch(() => null));
-  const iconUrl = app?.icon ?? (await getIcon(owner, repo).catch(() => undefined));
+  const iconUrl = app?.icon ?? (await getIcon(owner, repo, false).catch(() => undefined));
   const icon = await inlineImage(iconUrl);
   const plats = app ? platformList(app).map((p) => PLATFORMS[p].label).join(" · ") : "";
   const clean = (app?.description ?? "Open-source app").replace(/https?:\/\/\S+/g, "").replace(/\s+/g, " ").trim().replace(/[\s:,;-]+\w*:?$/, (m) => (m.endsWith(":") ? "" : m));

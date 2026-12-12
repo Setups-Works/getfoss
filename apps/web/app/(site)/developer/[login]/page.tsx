@@ -48,7 +48,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ logi
   const all = await loadDeveloperRepos(dev.login);
   const found = all.filter((r) => !have.has(r.fullName) && !isBlocked(r.fullName));
   // icons come from each README via raw.githubusercontent.com: no API calls
-  const repos = await pmap(found, 8, async (r, i) => ({ ...r, icon: await getIcon(r.owner, r.name, i < 12).catch(() => undefined) }));
+  const repos = await pmap(found, 8, async (r) => ({ ...r, icon: await getIcon(r.owner, r.name, false).catch(() => undefined) }));
 
   return (
     <>
@@ -83,7 +83,7 @@ export default async function DeveloperPage({ params }: { params: Promise<{ logi
           {dev.bio && <p>{dev.bio}</p>}
           <div className="meta" style={{ padding: 0, marginTop: 8 }}>
             <span><Icon n="repo" />{compact(dev.publicRepos)} repos</span>
-            <span><Icon n="people" />{compact(dev.followers)} followers</span>
+            {dev.followers > 0 && <span><Icon n="people" />{compact(dev.followers)} followers</span>}
           </div>
         </div>
         <div className="acts" style={{ padding: 0, minHeight: 0 }}>

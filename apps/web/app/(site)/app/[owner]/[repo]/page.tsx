@@ -91,7 +91,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
   }
   const [similar, liveIcon, installs, shots, playId] = await Promise.all([
     Promise.resolve(catalogSimilar(app, 4)),
-    catalogGet(app.fullName)?.icon ? Promise.resolve(undefined) : getIcon(owner, repo),
+    catalogGet(app.fullName)?.icon ? Promise.resolve(undefined) : getIcon(owner, repo, false),
     catalogGet(app.fullName)?.installs ? Promise.resolve(catalogGet(app.fullName)!.installs!) : getInstallCommands(owner, repo),
     catalogGet(app.fullName)?.screenshots ? Promise.resolve(catalogGet(app.fullName)!.screenshots!) : getScreenshots(owner, repo),
     getPlayPackage(owner, repo, !!release && !!pickAsset(release.assets, "android")),
@@ -192,7 +192,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
               <dt>Platforms</dt><dd>{platformNames.length ? platformNames.join(", ") : installs.length ? "Command line" : "Source code"}</dd>
               {playId && (<><dt>Package</dt><dd>{playId}</dd></>)}
               {app.language && (<><dt>Language</dt><dd>{app.language}</dd></>)}
-              {release && (<><dt>Released</dt><dd>{ago(release.publishedAt)}</dd></>)}
+              {release?.publishedAt && (<><dt>Released</dt><dd>{ago(release.publishedAt)}</dd></>)}
             </dl>
             {held ? (
               <a className="sec-sum bad" href="#security">

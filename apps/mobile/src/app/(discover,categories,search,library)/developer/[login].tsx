@@ -34,7 +34,7 @@ export default function Developer() {
               {d.bio ? <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{d.bio}</Text> : null}
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
                 <Stat icon="repo" value={`${compact(d.publicRepos)} repos`} color={c.text2} />
-                <Stat icon="people" value={`${compact(d.followers)} followers`} color={c.text2} />
+                {d.followers > 0 && <Stat icon="people" value={`${compact(d.followers)} followers`} color={c.text2} />}
               </View>
             </View>
           </Card>

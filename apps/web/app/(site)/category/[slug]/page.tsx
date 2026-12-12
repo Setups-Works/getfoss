@@ -53,7 +53,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
           ))}
         </div>
         {c.discover || apps.length
-          ? <MoreGrid key={platform ?? "all"} apps={apps} category={slug} platform={platform} live empty={`No ${c.label.toLowerCase()} apps${platform ? ` for ${PLATFORMS[platform].label}` : ""} yet.`} />
+          ? <MoreGrid key={platform ?? "all"} apps={apps} platform={platform} empty={`No ${c.label.toLowerCase()} apps${platform ? ` for ${PLATFORMS[platform].label}` : ""} yet.`} />
           : <Grid apps={apps} empty={`No ${c.label.toLowerCase()} apps yet.`} />}
       </section>
     </>

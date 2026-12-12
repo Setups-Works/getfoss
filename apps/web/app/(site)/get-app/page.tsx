@@ -16,7 +16,7 @@ export const revalidate = 600; // a new release is offered within about ten minu
 async function latestApk() {
   const [owner, repo] = new URL(SITE.repo).pathname.slice(1).split("/");
   // not loadRepo(): it keeps GitHub's answer for an hour, which hid a new release for that long
-  const release = await getLatestRelease(owner, repo, revalidate);
+  const release = await getLatestRelease(owner, repo, revalidate, true);
   const file = release && pickAsset(release.assets, "android");
   return file ? { ...file, tag: release.tag } : null;
 }

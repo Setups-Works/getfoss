@@ -1,25 +1,41 @@
-import { catalogOwners, isBlocked } from "./catalog";
-import { enrichApp, getIcon, pmap, safe, searchDevelopers, searchRepos, type App } from "./github";
-import { reposBatch } from "./graphql";
+import { catalogGet, catalogOwners, isBlocked } from "./catalog";
+import { getApp, getDeveloper, getDeveloperRepos } from "./ecosystems";
+import { getIcon, pickAsset, pmap, safe, type App, type Download } from "./github";
+import { PLATFORM_ORDER, type PlatformId } from "./platforms";
+import { loadRepo } from "./repo";
 
-/** Search results straight from GitHub. Callers must have awaited ensureRuntime(). */
+const NAME = /^[\w.-]+$/;
+
+/**
+ * Repositories beyond the catalog. ecosyste.ms has no text search, so this finds an exact "owner/name"
+ * or an owner's repositories. Callers must have awaited ensureRuntime().
+ */
 export async function liveRepos(q: string, n: number, skip: Set<string>): Promise<App[]> {
-  const found = (await safe(searchRepos(q, n + skip.size), [])).filter((a) => !skip.has(a.fullName) && !isBlocked(a.fullName)).slice(0, n);
-  // give each result its real icon + platform, like catalog entries
-  // one GraphQL request for every repo's release + files; icons from raw README (no API calls)
-  const batch = await reposBatch(found.map((a) => a.fullName));
-  return pmap(found, 8, async (a) => {
-    const hit = batch.get(a.fullName.toLowerCase());
-    if (!hit && batch.size === 0) return enrichApp(a).catch(() => a); // GraphQL unavailable: REST fallback
-    return { ...(hit?.app ?? a), icon: await getIcon(a.owner, a.name).catch(() => undefined) };
+  const parts = q.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "").split("/");
+  if (!parts.every((p) => NAME.test(p))) return [];
+  const found = parts.length === 2 ? await safe(getApp(parts[0], parts[1]).then((a) => [a]), [])
+    : parts.length === 1 ? await safe(getDeveloperRepos(parts[0]), [])
+    : [];
+  const shown = found.filter((a) => !skip.has(a.fullName) && !isBlocked(a.fullName)).slice(0, n);
+  return pmap(shown, 8, async (a) => {
+    const known = catalogGet(a.fullName);
+    if (known) return known;
+    const release = (await loadRepo(a.owner, a.name).catch(() => null))?.release;
+    const downloads: Partial<Record<PlatformId, Download>> = {};
+    for (const id of PLATFORM_ORDER) {
+      const asset = release && id !== "web" ? pickAsset(release.assets, id) : undefined;
+      if (asset) downloads[id] = { url: asset.url, name: asset.name, size: asset.size, file: true };
+    }
+    const icon = await getIcon(a.owner, a.name, false).catch(() => undefined);
+    return { ...a, icon, version: release?.tag, downloads: Object.keys(downloads).length ? downloads : undefined };
   });
 }
 
 export async function liveDevs(q: string, n: number): Promise<{ login: string; avatar: string }[]> {
   const local = catalogOwners(q, n);
-  const live = await safe(searchDevelopers(q, n), []);
+  const exact = NAME.test(q.trim()) ? await getDeveloper(q.trim()).catch(() => null) : null;
   const seen = new Set<string>();
-  return [...local, ...live]
+  return [...(exact ? [exact] : []), ...local]
     .map((d) => ({ login: d.login, avatar: d.avatar }))
     .filter((d) => !isBlocked(`${d.login}/x`) && (seen.has(d.login.toLowerCase()) ? false : seen.add(d.login.toLowerCase())))
     .slice(0, n);

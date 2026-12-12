@@ -1,58 +1,72 @@
 import { cache } from "react";
-import { mirrorRepo } from "./ecosystems";
-import { GhError, getApp, getLatestRelease, type App, type Release } from "./github";
-import { reposBatch } from "./graphql";
+import { catalogByOwner, catalogGet } from "./catalog";
+import { getApp, getDeveloper, getDeveloperRepos, getIndexedReleases } from "./ecosystems";
+import { GhError, type App, type Developer, type Release } from "./github";
+import { platformsFromAssets } from "./platforms";
 
-export interface RepoView { app: App; release: Release | null; degraded: boolean }
+export interface RepoView { app: App; release: Release | null }
+
+/** The release the catalog recorded: main downloads only, with no notes or date. */
+function catalogRelease(app: App): Release | null {
+  const files = Object.values(app.downloads ?? {}).filter((d) => d.file);
+  if (!app.version || !files.length) return null;
+  const assets = [...new Map(files.map((d) => [d.url, d])).values()]
+    .map((d) => ({ name: d.name, size: d.size, url: d.url, downloads: 0, platforms: platformsFromAssets([d.name]) }));
+  return { tag: app.version, name: app.version, body: "", publishedAt: "", assets };
+}
 
 /**
- * Everything an app page needs, with the cheapest source first:
- *   1. GraphQL: repo + latest release + files in ONE call
- *   2. REST (2 calls), which also tells us whether the repo really doesn't exist (404)
- *   3. ecosyste.ms mirror when GitHub is rate-limiting (page shows without downloads, flagged `degraded`)
- * Throws GhError(404) only for a repo that really is missing. Memoised per request.
+ * Releases, newest first. The catalog is read from GitHub daily and ecosyste.ms often lags behind it,
+ * so when the index has not seen the catalog's version yet, that version goes on top.
  */
-export const loadRepo = cache(async (owner: string, repo: string): Promise<RepoView> => {
-  const hit = (await reposBatch([`${owner}/${repo}`])).get(`${owner}/${repo}`.toLowerCase());
-  if (hit) return { app: hit.app, release: hit.release, degraded: false };
+export async function loadReleases(owner: string, repo: string, n = 100): Promise<Release[]> {
+  const known = catalogGet(`${owner}/${repo}`);
+  const current = known && catalogRelease(known);
+  let list: Release[];
   try {
-    const app = await getApp(owner, repo);
-    return { app, release: await getLatestRelease(owner, repo), degraded: false };
+    list = await getIndexedReleases(owner, repo, n);
   } catch (e) {
-    if (e instanceof GhError && e.missing) throw e;
-    const mirror = await mirrorRepo(owner, repo);
-    if (mirror) return { app: mirror, release: null, degraded: true };
+    if (current) return [current];
+    if (e instanceof GhError && e.missing) return [];
     throw e;
   }
+  return current && !list.some((r) => r.tag === current.tag) ? [current, ...list] : list;
+}
+
+/** The release to offer for download: the catalog's version if it lists the app, else the newest stable one. */
+async function latestRelease(owner: string, repo: string): Promise<Release | null> {
+  const list = await loadReleases(owner, repo).catch(() => []);
+  const version = catalogGet(`${owner}/${repo}`)?.version;
+  return list.find((r) => r.tag === version) ?? list.find((r) => !r.prerelease) ?? null;
+}
+
+/**
+ * Everything an app page needs: the catalog first, ecosyste.ms for the rest. GitHub's API is not used.
+ * Throws GhError(404) for a repo neither of them has. Memoised per request.
+ */
+export const loadRepo = cache(async (owner: string, repo: string): Promise<RepoView> => {
+  const app = catalogGet(`${owner}/${repo}`) ?? (await getApp(owner, repo));
+  return { app, release: await latestRelease(owner, repo) };
 });
 
-import { mirrorOwner, mirrorOwnerRepos } from "./ecosystems";
-import { getDeveloper, getDeveloperRepos, type Developer } from "./github";
-import { ownerProfile, userRepos } from "./graphql";
-
-/** Developer profile: GraphQL → REST → ecosyste.ms. Throws GhError(404) only if the account really doesn't exist. */
+/** Developer profile. Throws GhError(404) only if neither source knows the account. */
 export const loadDeveloper = cache(async (login: string): Promise<Developer> => {
-  try {
-    const d = await ownerProfile(login);
-    if (d) return d;
-  } catch { /* try REST next */ }
   try {
     return await getDeveloper(login);
   } catch (e) {
-    if (e instanceof GhError && e.missing) throw e;
-    const m = await mirrorOwner(login);
-    if (m) return m;
-    throw e;
+    const [first, ...rest] = catalogByOwner(login);
+    if (!first) throw e;
+    return {
+      login: first.owner, name: first.owner, avatar: first.avatar, type: "User", bio: "",
+      url: `https://github.com/${first.owner}`, followers: 0, publicRepos: rest.length + 1, blog: "",
+    };
   }
 });
 
-/** A developer's repos with release files: GraphQL (1 call) → REST list → ecosyste.ms list (no release files). */
+/** A developer's repos; catalog entries replace the index's copy because they carry downloads. */
 export async function loadDeveloperRepos(login: string): Promise<App[]> {
-  try {
-    return (await userRepos(login)).map((r) => r.app);
-  } catch { /* fall through */ }
-  try {
-    return await getDeveloperRepos(login, 100);
-  } catch { /* fall through */ }
-  return mirrorOwnerRepos(login);
+  const listed = catalogByOwner(login);
+  const indexed = await getDeveloperRepos(login).catch(() => []);
+  const have = new Set(listed.map((a) => a.fullName.toLowerCase()));
+  return [...listed, ...indexed.filter((a) => !have.has(a.fullName.toLowerCase()))].sort((a, b) => b.stars - a.stars);
 }

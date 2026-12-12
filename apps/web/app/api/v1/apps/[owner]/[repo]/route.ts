@@ -29,12 +29,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ owner: s
     app = view.app;
     release = view.release;
   } catch (e) {
-    if (!known) return e instanceof GhError && !e.missing ? fail("GitHub is busy. Try again shortly.", 503) : fail("App not found", 404);
-    app = known; // GitHub is busy but the catalog still knows this app
+    if (!known) return e instanceof GhError && !e.missing ? fail("The app index is busy. Try again shortly.", 503) : fail("App not found", 404);
+    app = known; // the index is busy but the catalog still knows this app
   }
 
   const [liveIcon, installs, screenshots, playId] = await Promise.all([
-    known?.icon ? Promise.resolve(known.icon) : getIcon(owner, repo),
+    known?.icon ? Promise.resolve(known.icon) : getIcon(owner, repo, false),
     known?.installs ?? getInstallCommands(owner, repo),
     known?.screenshots ?? getScreenshots(owner, repo),
     getPlayPackage(owner, repo, !!release && !!pickAsset(release.assets, "android")),
@@ -55,7 +55,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ owner: s
     screenshots,
     installs: held ? [] : installs,
     similar: catalogSimilar(app, 6).map((a) => summary(a)),
-    ...(release ? { release: { tag: release.tag, date: release.publishedAt, notes: release.body.slice(0, 8000) } } : {}),
+    ...(release?.publishedAt ? { release: { tag: release.tag, date: release.publishedAt, notes: release.body.slice(0, 8000) } } : {}),
     files: held ? [] : (release?.assets ?? []).filter((a) => !used.has(a.name)).slice(0, 30).map((a) => ({ name: a.name, size: a.size, url: a.url, sha256: a.sha256 })),
     security,
     ...(playId ? { playId } : {}),

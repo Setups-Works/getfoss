@@ -15,9 +15,8 @@ The daily catalog refresh stays in GitHub Actions (`.github/workflows/ingest.yml
 ## Deploy with the AWS CLI
 
 1. **Sign in:** `aws login` (or `aws configure`, or `aws sso login`). Check with `aws sts get-caller-identity`.
-2. **Create two GitHub tokens** (<https://github.com/settings/tokens>):
+2. **Create a GitHub token** (<https://github.com/settings/tokens>):
    - `GH_ACCESS_TOKEN`: classic token with the `repo` scope. Amplify uses it to read the repo and install a webhook.
-   - `APP_GITHUB_TOKEN`: fine-grained token with **no** permissions (public data). The running site uses it for the GitHub API.
 3. **Fill in the settings:**
    ```bash
    cp deploy/deploy.env.example deploy/deploy.env   # git-ignored
@@ -34,7 +33,7 @@ The daily catalog refresh stays in GitHub Actions (`.github/workflows/ingest.yml
 Re-run `./deploy/deploy.sh` any time to change settings (env vars, domain, admin users). Code changes deploy by themselves when you push to `main`.
 
 ### Deploy from GitHub Actions instead
-`.github/workflows/deploy-aws.yml` runs the same script via GitHub OIDC (no stored AWS keys). Create an IAM role that trusts `token.actions.githubusercontent.com` for this repo, then add the repository secrets `AWS_ROLE_ARN`, `GH_ACCESS_TOKEN`, `APP_GITHUB_TOKEN`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, the variable `ADMIN_USERS`, and (optional) the variables `AWS_REGION`, `DOMAIN_NAME`, `BUDGET_EMAIL`.
+`.github/workflows/deploy-aws.yml` runs the same script via GitHub OIDC (no stored AWS keys). Create an IAM role that trusts `token.actions.githubusercontent.com` for this repo, then add the repository secrets `AWS_ROLE_ARN`, `GH_ACCESS_TOKEN`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, the variable `ADMIN_USERS`, and (optional) the variables `AWS_REGION`, `DOMAIN_NAME`, `BUDGET_EMAIL`.
 
 ### Existing Amplify app: switching to the monorepo layout
 
