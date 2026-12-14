@@ -19,3 +19,6 @@ deploy/deploy.env
 .env-local.aside
 .vercel
 .env*
+
+# deploy guides stay on the maintainer’s machine
+DEPLOY*.md
