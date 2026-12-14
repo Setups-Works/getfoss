@@ -156,7 +156,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
             </div>
             <h1><span translate="no">{app.name}</span> <LicenseShield license={app.license} size={24} /></h1>
             <p className="desc">{app.description || "No description provided."}</p>
-            <div className="tags">{app.topics.slice(0, 10).map((t) => <Link key={t} href={`/search?q=${t}`}>{t}</Link>)}</div>
+            <div className="tags">{app.topics.slice(0, 10).map((t) => <Link key={t} href={`/search?q=${t}`} rel="nofollow" prefetch={false}>{t}</Link>)}</div>
           </article>
 
           {shots.length > 0 && (

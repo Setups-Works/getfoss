@@ -17,3 +17,5 @@ deploy/deploy.env
 supabase/.temp
 apps/mobile/android
 apps/mobile/ios
+.claude
+poster
