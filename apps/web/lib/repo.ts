@@ -1,7 +1,8 @@
+import { SITE } from "./site";
 import { cache } from "react";
 import { catalogByOwner, catalogGet } from "./catalog";
 import { getApp, getDeveloper, getDeveloperRepos, getIndexedReleases } from "./ecosystems";
-import { GhError, type App, type Developer, type Release } from "./github";
+import { GhError, type App, type Developer, type Release, getLatestRelease } from "./github";
 import { platformsFromAssets } from "./platforms";
 
 export interface RepoView { app: App; release: Release | null }
@@ -30,7 +31,11 @@ export async function loadReleases(owner: string, repo: string, n = 100): Promis
     if (e instanceof GhError && e.missing) return [];
     throw e;
   }
-  return current && !list.some((r) => r.tag === current.tag) ? [current, ...list] : list;
+  // GetFoss's own newest release comes straight from GitHub: the app's update check depends on it,
+  // and the index can lag behind or not have the project at all
+  const own = SITE.repo.toLowerCase().endsWith(`/${owner}/${repo}`.toLowerCase());
+  const newest = own ? await getLatestRelease(owner, repo, 600, true) : null;
+  return [current, newest].reduce<Release[]>((all, r) => (r && !all.some((x) => x.tag === r.tag) ? [r, ...all] : all), list);
 }
 
 /** The release to offer for download: the catalog's version if it lists the app, else the newest stable one. */
