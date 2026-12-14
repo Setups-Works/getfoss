@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { savePayment } from "@/lib/admin/payments";
 import { allow, tooMany } from "@/lib/ratelimit";
 import { createOrder, razorpayKeys } from "@/lib/razorpay";
 import { CURRENCIES, isCurrency } from "@getfoss/shared/sponsor";
@@ -23,6 +24,8 @@ export async function POST(req: Request) {
   try {
     // Razorpay counts in the smallest unit (paise, cents)
     const { keyId, order } = await createOrder(Math.round(amount * 100), currency, { purpose: "GetFoss sponsorship", name: clip(b.name, 60), message: clip(b.message, 200) });
+    // Razorpay has no webhook for this step. Recorded after the reply, so a slow database can't hold up checkout.
+    after(() => savePayment({ id: order.id, order: order.id, at: new Date().toISOString(), amount: order.amount, currency: order.currency, status: "initiated" }).catch(console.error));
     return NextResponse.json({ ok: true, keyId, orderId: order.id, amount: order.amount, currency: order.currency });
   } catch (e) {
     console.error(e);
