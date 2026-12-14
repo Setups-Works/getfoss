@@ -46,6 +46,16 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 
 /* ───────── shell ───────── */
 .wrap{margin-left:var(--wrap-l);padding:24px var(--pad-r) 96px 0;max-width:1520px}
+.sponsor-bar{display:flex;align-items:center;gap:4px;margin-bottom:16px;padding:4px 6px 4px 4px;border-radius:12px;background:var(--surface-2);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);color:var(--text);font-size:14px;line-height:20px}
+.sponsor-bar a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:5px 8px;border-radius:8px}
+.sponsor-bar em{flex:none;font-style:normal;font-weight:700;font-size:11px;line-height:18px;letter-spacing:.06em;text-transform:uppercase;padding:1px 8px;border-radius:6px;background:var(--danger);color:#fff}
+.sponsor-bar span{min-width:0;font-weight:500}
+.sponsor-bar b{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;font-weight:600;padding:5px 14px;border-radius:999px;white-space:nowrap}
+.sponsor-bar b svg.i{color:#fff}
+.sponsor-bar button{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--text-2)}
+.sponsor-bar button:hover{color:var(--text);background:var(--surface-3)}
+.sponsor-bar button svg.i{color:inherit}
+[data-nobar] .sponsor-bar{display:none}
 header.top{display:flex;align-items:center;gap:16px;height:60px}
 .hbrand{display:none}
 .search{position:relative;flex:1;max-width:640px;height:60px;border-radius:var(--r-btn);background:var(--surface-2);display:flex;align-items:center;gap:12px;padding:0 16px 0 18px;color:var(--text-2);min-width:0}
@@ -212,6 +222,11 @@ details.more summary::-webkit-details-marker{display:none}
   :root{--gap:12px;--wrap-l:0px;--pad-r:16px}
   .side{display:none}
   .wrap{padding:12px var(--pad-r) calc(96px + env(safe-area-inset-bottom))}
+  .sponsor-bar{margin-bottom:12px;padding:6px 2px 6px 6px;gap:0}
+  .sponsor-bar a{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-items:start;gap:4px 10px;padding:4px 2px 4px 6px}
+  .sponsor-bar span{grid-column:1;font-size:13px;line-height:18px}
+  .sponsor-bar b{grid-column:2;grid-row:1 / span 2;align-self:center;padding:8px 14px}
+  .sponsor-bar em{grid-column:1}
   header.top{height:48px;gap:12px}
   .hbrand{display:grid;place-items:center;flex:none}
   .search{height:48px;padding:0 12px 0 14px}

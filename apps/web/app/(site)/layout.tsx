@@ -9,6 +9,7 @@ import { SITE } from "@/lib/site";
 import { Analytics } from "@/components/Analytics";
 import { StarPrompt } from "@/components/StarPrompt";
 import { Translator } from "@/components/Translator";
+import { SponsorBar } from "@/components/SponsorBar";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -16,6 +17,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <JsonLd data={siteSchema()} />
       <Sidebar />
       <main className="wrap">
+        <SponsorBar />
         <Header repo={SITE.repo || undefined} />
         {children}
         <footer className="site-foot">

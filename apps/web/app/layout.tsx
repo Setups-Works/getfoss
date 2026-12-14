@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const themeScript = `try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}`;
+const themeScript = `try{var t=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;if(Date.now()-localStorage.getItem('gf-sponsor-bar')<6048e5)document.documentElement.dataset.nobar=''}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

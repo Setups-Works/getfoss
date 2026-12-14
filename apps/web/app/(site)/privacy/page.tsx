@@ -19,7 +19,7 @@ export default async function Privacy() {
       <p className="lead">GetFoss needs no account. Last updated {SITE.updated}.</p>
 
       <h2>What we collect</h2>
-      <p>Your light/dark choice and whether you dismissed our “star us” prompt are kept in your own browser (local storage). Like any web server, our hosting provider processes your IP address and browser details to deliver pages and prevent abuse.</p>
+      <p>Your light/dark choice and whether you dismissed our “star us” prompt or sponsor bar are kept in your own browser (local storage). Like any web server, our hosting provider processes your IP address and browser details to deliver pages and prevent abuse.</p>
       {s.track && <p>We keep anonymous daily statistics: pages viewed, downloads, outbound links, which sponsor button was pressed, search terms, referring sites, country and device type. They use no cookies, we don’t store IP addresses, and visitors who send Do Not Track are skipped.</p>}
       {s.track && <p>The GetFoss app sends anonymous counts: that it was installed, that it was opened (at most once a day), and which release file was downloaded in it, with the app version and Android or iOS. We add a country when our network reports one. No account, advertising or device ID is sent, we don’t store IP addresses, and you can switch the counts off in the app’s settings.</p>}
       {(s.ga4 || s.clarity) && (
