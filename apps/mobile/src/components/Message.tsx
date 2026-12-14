@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { Text } from "@/components/Text";
+import { View } from "react-native";
 import { useTheme } from "@/lib/theme";
 import { ActionButton } from "./ActionButton";
 

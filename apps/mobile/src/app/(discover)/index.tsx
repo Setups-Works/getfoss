@@ -1,7 +1,8 @@
+import { Text } from "@/components/Text";
 import type { AppSummary, HomeResponse } from "@getfoss/shared/api";
 import { type PlatformId, PLATFORMS } from "@getfoss/shared/platforms";
 import { Link, router, Stack } from "expo-router";
-import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Scroll } from "@/components/Scroll";
 import { AppTile } from "@/components/AppTile";

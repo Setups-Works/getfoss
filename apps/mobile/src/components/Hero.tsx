@@ -1,8 +1,10 @@
+import { useT } from "@/lib/translate";
+import { Text } from "@/components/Text";
 import type { PlatformId } from "@getfoss/shared/platforms";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Platform, Pressable, ScrollView, type ScrollViewInstance, StyleSheet, useWindowDimensions, View } from "react-native";
 
 // The same slides as the website's home page.
 const SLIDES: { over: string; title: string; cta: string; platform: PlatformId; bg: string }[] = [
@@ -14,6 +16,7 @@ const SLIDES: { over: string; title: string; cta: string; platform: PlatformId; 
 const GAP = 12;
 
 export function Hero() {
+  const t = useT();
   const { width } = useWindowDimensions();
   const slide = Math.min(width - 48, 520);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -41,7 +44,7 @@ export function Hero() {
             <View style={styles.ring} />
             <View style={styles.disc} />
             <View style={styles.content}>
-              <Text style={styles.over}>{s.over.toUpperCase()}</Text>
+              <Text translate={false} style={styles.over}>{t(s.over).toUpperCase()}</Text>
               <Text style={styles.title}>{s.title}</Text>
               <Pressable accessibilityRole="button" style={styles.button} onPress={() => router.push({ pathname: "/browse", params: { platform: s.platform } })}>
                 <Text style={styles.buttonText}>{s.cta}</Text>

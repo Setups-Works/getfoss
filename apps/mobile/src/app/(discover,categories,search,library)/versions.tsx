@@ -1,8 +1,10 @@
+import { useT } from "@/lib/translate";
+import { Text } from "@/components/Text";
 import type { ReleaseItem } from "@getfoss/shared/api";
 import { ago, bytes } from "@getfoss/shared/format";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Text } from "react-native";
+
 import { Scroll } from "@/components/Scroll";
 import { Card, Item } from "@/components/Card";
 import { Loading } from "@/components/Loading";
@@ -14,6 +16,7 @@ import { useTheme } from "@/lib/theme";
 
 /** Every recent release with its notes and files. */
 export default function Versions() {
+  const t = useT();
   const { repo } = useLocalSearchParams<{ repo: string }>();
   const { c } = useTheme();
   const { data, error, retry } = useApi<ReleaseItem[]>(`/api/releases?repo=${encodeURIComponent(repo)}`);
@@ -23,7 +26,7 @@ export default function Versions() {
   const get = (url: string, sha256?: string) => download({ owner, name }, url, sha256);
   return (
     <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={{ padding: 16, gap: 12, paddingBottom: 40 }}>
-      <Stack.Screen options={{ title: "Versions" }} />
+      <Stack.Screen options={{ title: t("Versions") }} />
       {!data && (error ? <Message text={error} onRetry={retry} /> : <Loading />)}
       {data?.length === 0 && <Message text="This project has no releases." />}
       {data?.map((r) => (

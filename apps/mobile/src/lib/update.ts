@@ -1,3 +1,4 @@
+import { t } from "./translate";
 import type { ReleaseItem } from "@getfoss/shared/api";
 import { Alert } from "react-native";
 import { get } from "./api";
@@ -47,9 +48,9 @@ export async function checkOnLaunch() {
   try {
     const release = await findRelease();
     if (!release?.newer) return;
-    Alert.alert(`GetFoss ${release.tag.replace(/^v/, "")} is available`, `You have ${VERSION}.`, [
-      { text: "Later", style: "cancel" },
-      { text: "Update", onPress: () => startUpdate(release) },
+    Alert.alert(t(`GetFoss ${release.tag.replace(/^v/, "")} is available`), t(`You have ${VERSION}.`), [
+      { text: t("Later"), style: "cancel" },
+      { text: t("Update"), onPress: () => startUpdate(release) },
     ]);
   } catch {
     // offline: try again at the next start

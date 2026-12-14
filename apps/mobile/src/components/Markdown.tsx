@@ -1,4 +1,5 @@
-import { Linking, Platform, Text, View } from "react-native";
+import { Text } from "@/components/Text";
+import { Linking, Platform, View } from "react-native";
 import { useTheme } from "@/lib/theme";
 
 const mono = Platform.OS === "ios" ? "Menlo" : "monospace";
@@ -15,7 +16,7 @@ export function Markdown({ text }: { text: string }) {
   const inline = (line: string) =>
     line.split(INLINE).map((part, i) => {
       if (part.startsWith("**") && part.endsWith("**")) return <Text key={i} style={{ fontWeight: "700" }}>{part.slice(2, -2)}</Text>;
-      if (part.startsWith("`") && part.endsWith("`") && part.length > 1) return <Text key={i} style={{ fontFamily: mono, fontSize: 13 }}>{part.slice(1, -1)}</Text>;
+      if (part.startsWith("`") && part.endsWith("`") && part.length > 1) return <Text translate={false} key={i} style={{ fontFamily: mono, fontSize: 13 }}>{part.slice(1, -1)}</Text>;
       const named = /^\[([^\]]+)\]\((https?:[^)\s]+)\)$/.exec(part);
       if (named) return link(named[1], named[2], i);
       if (/^https?:\/\//.test(part)) return link(part.replace(/^https?:\/\/(github\.com\/)?/, ""), part, i);
@@ -29,7 +30,7 @@ export function Markdown({ text }: { text: string }) {
           code = !code;
           return null;
         }
-        if (code) return <Text key={i} selectable style={{ color: c.text, fontFamily: mono, fontSize: 12 }}>{raw}</Text>;
+        if (code) return <Text translate={false} key={i} selectable style={{ color: c.text, fontFamily: mono, fontSize: 12 }}>{raw}</Text>;
         const line = raw.trim();
         if (!line || /^[-*_]{3,}$/.test(line)) return null;
         const head = /^#{1,6}\s+(.*)$/.exec(line);

@@ -1,5 +1,6 @@
+import { Text } from "@/components/Text";
 import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
-import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { Pressable, ScrollView, StyleSheet } from "react-native";
 import { useTheme } from "@/lib/theme";
 import type { FilterBarProps } from "./FilterBar.types";
 

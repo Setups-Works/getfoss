@@ -1,5 +1,6 @@
+import { Text } from "@/components/Text";
 import { Image } from "expo-image";
-import { type StyleProp, Text, type TextStyle, View } from "react-native";
+import { type StyleProp, type TextStyle, View } from "react-native";
 
 // The website's icons (apps/web/components/Icon.tsx), as SVG files.
 const ICONS = {

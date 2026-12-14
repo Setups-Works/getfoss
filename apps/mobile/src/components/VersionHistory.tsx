@@ -1,7 +1,8 @@
+import { Text } from "@/components/Text";
 import type { ReleaseItem } from "@getfoss/shared/api";
 import { ago, bytes } from "@getfoss/shared/format";
 import { router } from "expo-router";
-import { Platform, Text } from "react-native";
+import { Platform } from "react-native";
 import { useApi } from "@/lib/api";
 import { useTheme } from "@/lib/theme";
 import { Card, Item } from "./Card";

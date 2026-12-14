@@ -1,9 +1,11 @@
+import { useT } from "@/lib/translate";
+import { Text } from "@/components/Text";
 import type { ListResponse, SearchResponse } from "@getfoss/shared/api";
 import { PLATFORM_ORDER, PLATFORMS, type PlatformId } from "@getfoss/shared/platforms";
 import { Image } from "expo-image";
 import { router, Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, View } from "react-native";
 import { Scroll } from "@/components/Scroll";
 import { FilterBar } from "@/components/FilterBar";
 import { Loading } from "@/components/Loading";
@@ -23,6 +25,7 @@ const KINDS: { value: Kind; label: string }[] = [
 const PLATFORM_FILTERS = [{ value: "any" as const, label: "Any platform" }, ...PLATFORM_ORDER.map((id) => ({ value: id, label: PLATFORMS[id].label }))];
 
 export default function Search() {
+  const t = useT();
   const { c } = useTheme();
   const text = useQuery();
   const [q, setQ] = useState("");
@@ -46,7 +49,7 @@ export default function Search() {
         <Stack.Screen
           options={{
             headerSearchBarOptions: {
-              placeholder: "Search apps, repos, developers",
+              placeholder: t("Search apps, repos, developers"),
               autoCapitalize: "none",
               onChangeText: (e) => setQuery(e.nativeEvent.text),
               onCancelButtonPress: () => setQuery(""),
@@ -87,7 +90,7 @@ export default function Search() {
               {live.data.developers.map((d) => (
                 <Pressable key={d.login} onPress={() => router.push({ pathname: "/developer/[login]", params: { login: d.login } })} style={{ width: 96, alignItems: "center", gap: 6 }}>
                   <Image source={d.avatar} style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: c.surface }} />
-                  <Text numberOfLines={1} style={{ color: c.text, fontSize: 13 }}>{d.login}</Text>
+                  <Text translate={false} numberOfLines={1} style={{ color: c.text, fontSize: 13 }}>{d.login}</Text>
                 </Pressable>
               ))}
             </ScrollView>

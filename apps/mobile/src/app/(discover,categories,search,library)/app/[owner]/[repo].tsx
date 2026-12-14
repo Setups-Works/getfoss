@@ -1,3 +1,5 @@
+import { t } from "@/lib/translate";
+import { Text } from "@/components/Text";
 import type { DetailResponse } from "@getfoss/shared/api";
 import { autoCategories, CATEGORIES } from "@getfoss/shared/categories";
 import { ago, bytes, compact, isRecent } from "@getfoss/shared/format";
@@ -6,7 +8,7 @@ import { radius } from "@getfoss/shared/theme";
 import { Image } from "expo-image";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { Scroll } from "@/components/Scroll";
 import { ActionButton } from "@/components/ActionButton";
 import { AppIcon } from "@/components/AppIcon";
@@ -54,9 +56,9 @@ export default function AppDetail() {
     const apk = Platform.OS === "android" ? data.downloads.find((d) => d.platform === "android") : undefined;
     if (!apk) return;
     const { app } = data;
-    Alert.alert(`Download ${app.name}?`, `From github.com/${app.owner}/${app.name} · ${bytes(apk.size)}`, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Download", onPress: () => start(app, apk.url, apk.sha256) },
+    Alert.alert(`${t("Download")} ${app.name}?`, `From github.com/${app.owner}/${app.name} · ${bytes(apk.size)}`, [
+      { text: t("Cancel"), style: "cancel" },
+      { text: t("Download"), onPress: () => start(app, apk.url, apk.sha256) },
     ]);
   }, [asked, data]);
 
@@ -92,7 +94,7 @@ export default function AppDetail() {
           <AppIcon app={app} size={96} />
           {isRecent(app.pushedAt) && <Text style={[styles.badge, { backgroundColor: c.success }]}>UPDATED</Text>}
           <View style={styles.titleRow}>
-            <Text style={[styles.title, { color: c.text }]}>{app.name}</Text>
+            <Text translate={false} style={[styles.title, { color: c.text }]}>{app.name}</Text>
             <LicenseShield license={app.license} size={24} />
           </View>
           {(release?.tag ?? app.version) ? <Text style={[styles.version, { color: c.text2 }]}>Version {(release?.tag ?? app.version)!.replace(/^v/i, "")}</Text> : null}
@@ -106,7 +108,7 @@ export default function AppDetail() {
             <View style={styles.tags}>
               {app.topics.slice(0, 10).map((t) => (
                 <Pressable key={t} onPress={() => router.push({ pathname: "/browse", params: { q: t } })}>
-                  <Text style={[styles.tag, { color: c.text, backgroundColor: c.surface2 }]}>{t}</Text>
+                  <Text translate={false} style={[styles.tag, { color: c.text, backgroundColor: c.surface2 }]}>{t}</Text>
                 </Pressable>
               ))}
             </View>
@@ -155,13 +157,13 @@ export default function AppDetail() {
       <Section title="Details">
         <Row glyph="tag" label="Version" value={release?.tag ?? app.version ?? "—"} />
         {release && <Row glyph="clock" label="Released" value={ago(release.date)} />}
-        <Row glyph="person" label="Developer" value={app.owner} onPress={() => router.push({ pathname: "/developer/[login]", params: { login: app.owner } })} />
+        <Row glyph="person" label="Developer" raw value={app.owner} onPress={() => router.push({ pathname: "/developer/[login]", params: { login: app.owner } })} />
         {categories.map((id) => (
           <Row key={id} glyph="grid" label="Category" value={CATEGORIES[id].label} onPress={() => router.push({ pathname: "/browse", params: { category: id } })} />
         ))}
         <Row glyph="law" label="License" value={app.license || "Not specified"} />
         <Row glyph="download" label="Platforms" value={platforms.length ? platforms.join(", ") : installs.length ? "Command line" : "Source code"} />
-        {app.language ? <Row glyph="code" label="Language" value={app.language} /> : null}
+        {app.language ? <Row glyph="code" label="Language" raw value={app.language} /> : null}
         {playId ? <Row glyph="box" label="Package" value={playId} /> : null}
       </Section>
 

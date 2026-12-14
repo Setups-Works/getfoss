@@ -1,9 +1,10 @@
+import { Text } from "@/components/Text";
 import { ADVISORY_STATUS, advisoryNote, FILE_RESULT, SECURITY_NOTE, securitySummary, type Security, type Tone } from "@getfoss/shared/security";
 import { ago } from "@getfoss/shared/format";
 import { radius } from "@getfoss/shared/theme";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { openLink } from "@/lib/links";
 import { useTheme } from "@/lib/theme";
 import { Card } from "./Card";
@@ -47,7 +48,7 @@ export function SecurityCard({ security }: { security: Security }) {
       {files.map((f) => (
         <View key={f.sha256 ?? f.name} style={styles.row}>
           <View style={styles.line}>
-            <Text style={{ flex: 1, color: c.text, fontSize: 14 }}>{f.name}</Text>
+            <Text translate={false} style={{ flex: 1, color: c.text, fontSize: 14 }}>{f.name}</Text>
             <Text style={[styles.tag, { color: f.result === "flagged" ? "#fff" : c.text, backgroundColor: f.result === "flagged" ? c.danger : c.surface3 }]}>{FILE_RESULT[f.result]}</Text>
           </View>
           {(f.threat || f.note || f.attested) && <Text style={{ color: c.text2, fontSize: 12 }}>{[f.threat, f.note, f.attested && "GitHub holds a build attestation for this file"].filter(Boolean).join(" · ")}</Text>}

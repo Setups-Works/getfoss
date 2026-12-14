@@ -1,8 +1,10 @@
+import { useT } from "@/lib/translate";
+import { Text } from "@/components/Text";
 import { bytes, compact } from "@getfoss/shared/format";
 import type { PlatformId } from "@getfoss/shared/platforms";
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { Text, TextInput, View } from "react-native";
+import { TextInput, View } from "react-native";
 import { Scroll } from "@/components/Scroll";
 import { ActionButton } from "@/components/ActionButton";
 import { AppIcon } from "@/components/AppIcon";
@@ -25,6 +27,7 @@ interface Check {
 }
 
 export default function Submit() {
+  const t = useT();
   const { c } = useTheme();
   const [repo, setRepo] = useState("");
   const [busy, setBusy] = useState(false);
@@ -58,7 +61,7 @@ export default function Submit() {
 
   return (
     <Scroll contentInsetAdjustmentBehavior="automatic" keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 }}>
-      <Stack.Screen options={{ title: "Submit an app", headerLargeTitle: false }} />
+      <Stack.Screen options={{ title: t("Submit an app"), headerLargeTitle: false }} />
       <TextInput
         value={repo}
         onChangeText={setRepo}
@@ -80,7 +83,7 @@ export default function Submit() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 12 }}>
               <AppIcon app={{ icon: res.app.icon ?? undefined, name: res.app.fullName, platform: res.app.platform ?? undefined }} size={56} />
               <View style={{ flex: 1 }}>
-                <Text style={{ color: c.text, fontSize: 17, fontWeight: "700" }}>{res.app.fullName}</Text>
+                <Text translate={false} style={{ color: c.text, fontSize: 17, fontWeight: "700" }}>{res.app.fullName}</Text>
                 <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: 12, rowGap: 4, marginTop: 4 }}>
                   <Stat icon="star" label="Stars" value={compact(res.app.stars)} color={c.text2} />
                   <Stat icon="law" label="License" value={res.app.license || "no license"} color={c.text2} />

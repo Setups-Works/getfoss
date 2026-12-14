@@ -1,3 +1,4 @@
+import { useT } from "@/lib/translate";
 import { CURRENCIES, type Currency } from "@getfoss/shared/sponsor";
 import { colors, radius } from "@getfoss/shared/theme";
 import { useState } from "react";
@@ -19,6 +20,7 @@ const homeCurrency = (): Currency => (/^Asia\/(Kolkata|Calcutta)$/.test(Intl.Dat
 
 /** Sponsoring through Razorpay's native checkout, or on Buy Me a Coffee. */
 export function SponsorSection() {
+  const t = useT();
   const { c } = useTheme();
   const [currency, setCurrency] = useState<Currency>(homeCurrency);
   const [amount, setAmount] = useState(() => String(CURRENCIES[currency].presets[1]));
@@ -79,9 +81,9 @@ export function SponsorSection() {
       <Control label="Amount" icon={{ ios: "number", android: "tag", color: PINK }}>
         <FilterBar options={info.presets.map((v) => ({ value: String(v), label: `${info.symbol}${v}` }))} value={amount} onChange={setAmount} />
         <View style={styles.fields}>
-          <TextInput style={field} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="Other amount" placeholderTextColor={c.text2} accessibilityLabel={`Amount in ${currency}`} />
-          <TextInput style={field} value={name} onChangeText={setName} maxLength={60} placeholder="Name (optional)" placeholderTextColor={c.text2} accessibilityLabel="Name" />
-          <TextInput style={field} value={message} onChangeText={setMessage} maxLength={200} placeholder="Message (optional)" placeholderTextColor={c.text2} accessibilityLabel="Message" />
+          <TextInput style={field} value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder={t("Other amount")} placeholderTextColor={c.text2} accessibilityLabel={`Amount in ${currency}`} />
+          <TextInput style={field} value={name} onChangeText={setName} maxLength={60} placeholder={t("Name (optional)")} placeholderTextColor={c.text2} accessibilityLabel="Name" />
+          <TextInput style={field} value={message} onChangeText={setMessage} maxLength={200} placeholder={t("Message (optional)")} placeholderTextColor={c.text2} accessibilityLabel="Message" />
         </View>
       </Control>
       <Row label={`Sponsor ${info.symbol}${amount || 0}`} value={status} icon={{ ios: "heart", android: "favorite", color: PINK }} onPress={pay} />

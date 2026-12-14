@@ -1,3 +1,4 @@
+import { useT } from "@/lib/translate";
 import { Stack } from "expo-router";
 import { Platform } from "react-native";
 import { useTheme } from "@/lib/theme";
@@ -18,6 +19,7 @@ const ROOTS = {
 };
 
 export default function TabStack({ segment }: { segment: keyof typeof ROOTS }) {
+  const t = useT();
   const { c } = useTheme();
   const root = ROOTS[segment];
   return (
@@ -30,12 +32,12 @@ export default function TabStack({ segment }: { segment: keyof typeof ROOTS }) {
       }
     >
       {/* Android's Home draws its own header (see (discover)/index) so the Settings button keeps its circle */}
-      <Stack.Screen name={root.name} options={{ title: root.title, headerShown: !(Platform.OS === "android" && root.name === "index") }} />
+      <Stack.Screen name={root.name} options={{ title: t(root.title), headerShown: !(Platform.OS === "android" && root.name === "index") }} />
       <Stack.Screen name="app/[owner]/[repo]" options={{ title: "", headerLargeTitle: false }} />
       <Stack.Screen name="developer/[login]" options={{ title: "", headerLargeTitle: false }} />
-      <Stack.Screen name="settings" options={{ title: "Settings", headerLargeTitle: false }} />
-      <Stack.Screen name="about" options={{ title: "About", headerLargeTitle: false }} />
-      <Stack.Screen name="submit" options={{ title: "Submit an app", headerLargeTitle: false }} />
+      <Stack.Screen name="settings" options={{ title: t("Settings"), headerLargeTitle: false }} />
+      <Stack.Screen name="about" options={{ title: t("About"), headerLargeTitle: false }} />
+      <Stack.Screen name="submit" options={{ title: t("Submit an app"), headerLargeTitle: false }} />
     </Stack>
   );
 }

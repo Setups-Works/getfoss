@@ -1,3 +1,5 @@
+import { useT } from "@/lib/translate";
+import { Text } from "@/components/Text";
 import { Box, DropdownMenu, DropdownMenuItem, HorizontalDivider, Host, Text as MenuText } from "@expo/ui/jetpack-compose";
 import { size as boxSize } from "@expo/ui/jetpack-compose/modifiers";
 import type { ReleaseItem } from "@getfoss/shared/api";
@@ -5,7 +7,7 @@ import { bytes } from "@getfoss/shared/format";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { AppState, Pressable, StyleSheet, View } from "react-native";
 import { get } from "@/lib/api";
 import { canManage, cancel, findInstalled, install, openApp, uninstall, useInstalls } from "@/lib/installs";
 import { useTheme } from "@/lib/theme";
@@ -99,6 +101,7 @@ export function DownloadButton(props: DownloadButtonProps) {
  * Compose's SplitButtonLayout. The menu is the stock Material one and lists every recent APK.
  */
 function Split({ repo, url, sha256, onDownload, label: action }: DownloadButtonProps & { label: string }) {
+  const t = useT();
   const { c, dark } = useTheme();
   const [open, setOpen] = useState(false);
   const [versions, setVersions] = useState<ReleaseItem[] | "error">();
@@ -128,7 +131,7 @@ function Split({ repo, url, sha256, onDownload, label: action }: DownloadButtonP
       }}
     >
       <DropdownMenuItem.Text>
-        <MenuText>{label}</MenuText>
+        <MenuText>{t(label)}</MenuText>
       </DropdownMenuItem.Text>
     </DropdownMenuItem>
   );

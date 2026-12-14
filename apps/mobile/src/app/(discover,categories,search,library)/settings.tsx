@@ -1,9 +1,11 @@
+import { Text } from "@/components/Text";
+import { LOCALES } from "@getfoss/shared/locales";
 import { PLATFORM_ORDER, PLATFORMS } from "@getfoss/shared/platforms";
 import { colors, radius } from "@getfoss/shared/theme";
 import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { Pressable, Share, StyleSheet, View } from "react-native";
 import { FilterBar } from "@/components/FilterBar";
 import { Scroll } from "@/components/Scroll";
 import { Control, Row, type RowIcon, Section } from "@/components/Section";
@@ -37,7 +39,7 @@ const BLUE = "#0C85FF", GREEN = "#2FA84F", PURPLE = "#8A4FD8", ORANGE = "#E8871E
 
 export default function SettingsScreen() {
   const { c, dark } = useTheme();
-  const { theme, first, accent, links, stats } = useSettings();
+  const { theme, first, accent, links, stats, lang } = useSettings();
   const [cleared, setCleared] = useState(false);
   const [update, setUpdate] = useState<{ text: string; release?: AppRelease }>();
 
@@ -98,6 +100,22 @@ export default function SettingsScreen() {
         </Control>
       </Section>
 
+      <Section title="Language" note="Other languages are translated by Google Translate: the text on screen is sent to Google.">
+        <View style={styles.languages}>
+          {LOCALES.map((l) => (
+            <Pressable
+              key={l.code}
+              accessibilityRole="radio"
+              accessibilityState={{ checked: l.code === lang }}
+              onPress={() => setSetting("lang", l.code)}
+              style={[styles.language, { backgroundColor: l.code === lang ? c.accent : c.surface2 }]}
+            >
+              <Text translate={false} style={{ color: l.code === lang ? "#fff" : c.text, fontSize: 15, fontWeight: "600" }}>{l.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+      </Section>
+
       <Section title="Browsing">
         <Control label="Show first on Discover" icon={icon("square.stack", "layers", BLUE)}>
           <FilterBar options={PLATFORM_OPTIONS} value={first} onChange={(v) => setSetting("first", v)} />
@@ -145,6 +163,8 @@ const styles = StyleSheet.create({
   about: { flexDirection: "row", alignItems: "center", gap: 14, padding: 16, borderRadius: radius.card + 8, borderCurve: "continuous" },
   logo: { width: 60, height: 60, borderRadius: 14 },
   name: { fontSize: 22, fontWeight: "700" },
+  languages: { flexDirection: "row", flexWrap: "wrap", gap: 8, padding: 14 },
+  language: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 19 },
   swatches: { flexDirection: "row", gap: 10, paddingHorizontal: 14, paddingVertical: 8 },
   ring: { padding: 3, borderWidth: 2, borderRadius: 22 },
   swatch: { width: 32, height: 32, borderRadius: 16 },

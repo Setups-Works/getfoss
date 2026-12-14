@@ -1,7 +1,8 @@
+import { Text } from "@/components/Text";
 import * as Clipboard from "expo-clipboard";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useTheme } from "@/lib/theme";
 
 const MONO = Platform.OS === "ios" ? "Menlo" : "monospace";
@@ -17,9 +18,9 @@ export function CopyItem({ cmd, label }: { cmd: string; label: string }) {
   }, [done]);
   return (
     <View style={[styles.cmd, { backgroundColor: c.surface2 }]}>
-      <Text style={[styles.manager, { color: c.accent }]}>{label}</Text>
+      <Text translate={false} style={[styles.manager, { color: c.accent }]}>{label}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flex: 1 }} contentContainerStyle={{ alignItems: "center" }}>
-        <Text style={{ color: c.text, fontFamily: MONO, fontSize: 13 }}>{cmd}</Text>
+        <Text translate={false} style={{ color: c.text, fontFamily: MONO, fontSize: 13 }}>{cmd}</Text>
       </ScrollView>
       <Pressable
         accessibilityRole="button"

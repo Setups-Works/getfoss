@@ -1,6 +1,7 @@
+import { Text } from "@/components/Text";
 import { radius } from "@getfoss/shared/theme";
 import type { ReactNode } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useTheme } from "@/lib/theme";
 import { Icon, type IconName } from "./Icon";
 

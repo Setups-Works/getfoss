@@ -1,3 +1,4 @@
+import { findLocale } from "@getfoss/shared/locales";
 import { isPlatform, type PlatformId } from "@getfoss/shared/platforms";
 import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
@@ -12,6 +13,8 @@ export interface Settings {
   links: LinkPref;
   /** anonymous install and download counts */
   stats: "on" | "off";
+  /** a code from the shared LOCALES list */
+  lang: string;
 }
 
 export type LinkPref = "app" | "browser";
@@ -34,6 +37,7 @@ let current: Settings = {
   accent: Object.hasOwn(ACCENTS, accent) ? (accent as AccentName) : "blue",
   links: Storage.getItemSync("links") === "browser" ? "browser" : "app",
   stats: Storage.getItemSync("stats") === "off" ? "off" : "on",
+  lang: findLocale(Storage.getItemSync("lang"))?.code ?? "en",
 };
 
 /** Overrides the colour scheme for the whole app, native bars and glass included. */
@@ -41,7 +45,7 @@ const apply = (t: ThemePref) => Appearance.setColorScheme(t === "system" ? "unsp
 apply(current.theme);
 
 const listeners = new Set<() => void>();
-const subscribe = (f: () => void) => {
+export const subscribeSettings = (f: () => void) => {
   listeners.add(f);
   return () => void listeners.delete(f);
 };
@@ -54,4 +58,4 @@ export function setSetting<K extends keyof Settings>(key: K, value: Settings[K])
 }
 
 export const getSettings = () => current;
-export const useSettings = () => useSyncExternalStore(subscribe, () => current);
+export const useSettings = () => useSyncExternalStore(subscribeSettings, () => current);

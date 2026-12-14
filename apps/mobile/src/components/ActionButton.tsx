@@ -1,5 +1,6 @@
+import { Text } from "@/components/Text";
 import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import { useTheme } from "@/lib/theme";
 import type { ActionButtonProps } from "./ActionButton.types";
 

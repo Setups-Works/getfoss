@@ -1,8 +1,10 @@
+import { useT } from "@/lib/translate";
+import { Text } from "@/components/Text";
 import type { DetailResponse } from "@getfoss/shared/api";
 import { bytes } from "@getfoss/shared/format";
 import { router, Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { AppIcon } from "@/components/AppIcon";
 import { Card } from "@/components/Card";
 import { Message } from "@/components/Message";
@@ -66,7 +68,7 @@ function Entry({ item, update, held }: { item: Install; update?: Update; held?: 
       <Pressable accessibilityRole="link" onPress={() => router.push({ pathname: "/app/[owner]/[repo]", params: { owner: app.owner, repo: app.name } })} style={styles.head}>
         <AppIcon app={{ name: app.name, platform: app.platform ?? "android", icon: app.icon ?? `https://github.com/${app.owner}.png?size=128` }} size={52} />
         <View style={{ flex: 1, gap: 2 }}>
-          <Text numberOfLines={1} style={{ color: c.text, fontSize: 16, fontWeight: "700" }}>{app.name}</Text>
+          <Text translate={false} numberOfLines={1} style={{ color: c.text, fontSize: 16, fontWeight: "700" }}>{app.name}</Text>
           <Text numberOfLines={1} style={{ color: held ? c.danger : c.text2, fontSize: 13 }}>{note}</Text>
           {item.phase === "downloading" && (
             <View style={[styles.track, { backgroundColor: c.surface2 }]}>
@@ -94,6 +96,7 @@ function Entry({ item, update, held }: { item: Install; update?: Update; held?: 
 
 /** The app manager: downloads, updates and the apps installed through GetFoss. */
 export default function YourApps() {
+  const t = useT();
   const items = Object.entries(useInstalls());
   const { updates, held } = useChecks(items.map(([, item]) => item));
   useEffect(() => refresh(), []);
@@ -105,7 +108,7 @@ export default function YourApps() {
   ];
   return (
     <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
-      <Stack.Screen options={{ title: "Your apps" }} />
+      <Stack.Screen options={{ title: t("Your apps") }} />
       {!canManage && <Message text="Installing apps needs the installed GetFoss Android app. It does not work inside Expo Go." />}
       {canManage && !items.length && <Message text="Apps you install with GetFoss show up here." />}
       {groups.map(({ title, entries }) =>

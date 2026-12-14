@@ -1,8 +1,10 @@
+import { useT } from "@/lib/translate";
+import { Text } from "@/components/Text";
 import { Image } from "expo-image";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, type TextInputInstance, useWindowDimensions, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, TextInput, type TextInputInstance, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useInstalls } from "@/lib/installs";
@@ -41,6 +43,7 @@ const glassFor = (dark: boolean) => ({
 
 /** While searching, the bar becomes a way back and a search field that rides above the keyboard, as on iOS. */
 function SearchDock({ home, onHome }: { home: string; onHome: () => void }) {
+  const t = useT();
   const { c, dark } = useTheme();
   const insets = useSafeAreaInsets();
   const query = useQuery();
@@ -83,7 +86,7 @@ function SearchDock({ home, onHome }: { home: string; onHome: () => void }) {
           ref={input}
           value={query}
           onChangeText={setQuery}
-          placeholder="Search apps, repos…"
+          placeholder={t("Search apps, repos…")}
           placeholderTextColor={c.text2}
           autoCapitalize="none"
           autoCorrect={false}

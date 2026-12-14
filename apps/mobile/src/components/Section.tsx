@@ -1,6 +1,7 @@
+import { Text } from "@/components/Text";
 import { type AndroidSymbol, type SFSymbol, SymbolView } from "expo-symbols";
 import type { ReactNode } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, Pressable, StyleSheet, View } from "react-native";
 import { useTheme } from "@/lib/theme";
 import { Icon, type IconName } from "./Icon";
 
@@ -29,7 +30,7 @@ function Tile({ icon }: { icon: RowIcon }) {
   );
 }
 
-export function Row({ label, value, icon, glyph, onPress }: { label: string; value?: string; icon?: RowIcon; glyph?: IconName; onPress?: () => void }) {
+export function Row({ label, value, icon, glyph, onPress, raw }: { raw?: boolean; label: string; value?: string; icon?: RowIcon; glyph?: IconName; onPress?: () => void }) {
   const { c } = useTheme();
   return (
     <Pressable
@@ -42,7 +43,7 @@ export function Row({ label, value, icon, glyph, onPress }: { label: string; val
       {icon && <Tile icon={icon} />}
       {glyph && <Icon name={glyph} size={18} color={c.text2} />}
       <Text style={[styles.label, { color: c.text }]}>{label}</Text>
-      <Text numberOfLines={2} style={[styles.value, { color: c.text2 }]}>{value}</Text>
+      <Text translate={!raw} numberOfLines={2} style={[styles.value, { color: c.text2 }]}>{value}</Text>
       {onPress ? <Text style={{ color: c.text2, fontSize: 18 }}>›</Text> : null}
     </Pressable>
   );

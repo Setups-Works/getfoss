@@ -1,5 +1,6 @@
+import { Text } from "@/components/Text";
 import { CATEGORIES, type CategoryId } from "@getfoss/shared/categories";
-import { Platform, Pressable, StyleSheet, Text } from "react-native";
+import { Platform, Pressable, StyleSheet } from "react-native";
 
 export interface CategoryCardProps { id: CategoryId; count: number; onPress: () => void }
 

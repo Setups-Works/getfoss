@@ -1,8 +1,10 @@
+import { useT } from "@/lib/translate";
+import { Text } from "@/components/Text";
 import type { DeveloperResponse } from "@getfoss/shared/api";
 import { compact } from "@getfoss/shared/format";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Scroll } from "@/components/Scroll";
 import { ActionButton } from "@/components/ActionButton";
 import { Card } from "@/components/Card";
@@ -15,6 +17,7 @@ import { openLink } from "@/lib/links";
 import { useTheme } from "@/lib/theme";
 
 export default function Developer() {
+  const t = useT();
   const { login } = useLocalSearchParams<{ login: string }>();
   const { c } = useTheme();
   const { data, error, retry } = useApi<DeveloperResponse>(`/api/v1/developers/${encodeURIComponent(login)}`);
@@ -29,8 +32,8 @@ export default function Developer() {
           <Card>
             <View style={{ gap: 10 }}>
               <Image source={d.avatar} style={{ width: 88, height: 88, borderRadius: 44 }} />
-              <Text style={{ color: c.text, fontSize: 28, fontWeight: "700" }}>{d.name || d.login}</Text>
-              <Text style={{ color: c.text2, fontSize: 14 }}>@{d.login} · {d.type === "Organization" ? "Organization" : "Developer"}</Text>
+              <Text translate={false} style={{ color: c.text, fontSize: 28, fontWeight: "700" }}>{d.name || d.login}</Text>
+              <Text translate={false} style={{ color: c.text2, fontSize: 14 }}>@{d.login} · {t(d.type === "Organization" ? "Organization" : "Developer")}</Text>
               {d.bio ? <Text style={{ color: c.text, fontSize: 16, lineHeight: 23 }}>{d.bio}</Text> : null}
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 16 }}>
                 <Stat icon="repo" value={`${compact(d.publicRepos)} repos`} color={c.text2} />
