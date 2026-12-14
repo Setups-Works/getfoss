@@ -10,7 +10,7 @@
 Discover and download free, open-source apps for **Android, iOS, Windows, macOS, Linux and the web**, all in one place.
 Every download links straight to the developer's own GitHub release. No accounts needed.
 
-[**Visit getfoss.space**](https://getfoss.space) &nbsp;·&nbsp; [Submit your app](https://getfoss.space/submit) &nbsp;·&nbsp; [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md)
+[**Visit getfoss.space**](https://getfoss.space) &nbsp;·&nbsp; [Submit your app](https://getfoss.space/submit) &nbsp;·&nbsp; [Report a bug](https://github.com/Setups-Works/getfoss/issues/new?template=bug_report.md) &nbsp;·&nbsp; [Contribute](CONTRIBUTING.md) &nbsp;·&nbsp; [**Sponsor**](#sponsor)
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
@@ -165,6 +165,18 @@ If GetFoss is useful to you, **star the repo** and tell the maintainers of your 
 
 - **Nitheesh Rajendran** ([@nitheeshdr](https://github.com/nitheeshdr)): creator of GetFoss.
 - **[Setups Works](https://github.com/Setups-Works)**: the open-source organisation that maintains GetFoss and builds other tools, some of which are listed in the catalog itself.
+
+## Sponsor
+
+GetFoss is free and open source. Sponsorships are used only for the server and web hosting that keep it running.
+
+[![Sponsor GetFoss](https://img.shields.io/badge/Sponsor-GetFoss-ea4aaa?logo=githubsponsors&logoColor=white)](https://getfoss.space/sponsor)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-getfoss-FFDD00?logo=buymeacoffee&logoColor=black)](https://www.buymeacoffee.com/getfoss)
+
+- **[getfoss.space/sponsor](https://getfoss.space/sponsor)**: a one-time payment through Razorpay, in INR or USD.
+- **[Buy Me a Coffee](https://www.buymeacoffee.com/getfoss)**: one-time or monthly support.
+
+Sponsoring does not buy a product, a feature or a listing.
 
 ## License
 
