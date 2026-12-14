@@ -35,7 +35,7 @@ export async function loadReleases(owner: string, repo: string, n = 100): Promis
 
 /** The release to offer for download: the catalog's version if it lists the app, else the newest stable one. */
 async function latestRelease(owner: string, repo: string): Promise<Release | null> {
-  const list = await loadReleases(owner, repo).catch(() => []);
+  const list = await loadReleases(owner, repo, 10).catch(() => []); // few: parsing 100 costs too much CPU
   const version = catalogGet(`${owner}/${repo}`)?.version;
   return list.find((r) => r.tag === version) ?? list.find((r) => !r.prerelease) ?? null;
 }

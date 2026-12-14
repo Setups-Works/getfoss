@@ -51,12 +51,14 @@ export function MobileNav() {
             </div>
             <div className="modal-b menu-list">
               <Link href="/get-app?download=1" className="get">Download GetFoss app <Icon n="download" size={18} /></Link>
+              <Link href="/sponsor">Sponsor GetFoss <Icon n="heart" size={18} /></Link>
               <Link href="/command-line">Command-line tools</Link>
               <Link href="/agent-skills">AI agent skills</Link>
               <Link href="/about">About GetFoss</Link>
               <Link href="/submit">Submit an app</Link>
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
+              <Link href="/refund">Refund policy</Link>
               <Link href="/contact">Contact</Link>
               <a href="https://github.com" target="_blank" rel="noreferrer">GitHub <Icon n="external" size={18} /></a>
               <button type="button" onClick={toggleTheme}>

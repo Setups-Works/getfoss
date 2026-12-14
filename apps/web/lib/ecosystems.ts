@@ -9,9 +9,12 @@ import { platformsFromAssets } from "./platforms";
 const REPOS = "https://repos.ecosyste.ms/api/v1/hosts/GitHub";
 const ADVISORIES = "https://advisories.ecosyste.ms/api/v1/advisories";
 
-/** Throws GhError: 404 = not in the index, anything else = could not ask. */
-async function eco<T>(url: string, revalidate = 3600): Promise<T> {
-  const res = await fetch(url, { headers: { Accept: "application/json" }, next: { revalidate }, signal: AbortSignal.timeout(8000) }).catch(() => null);
+/**
+ * Throws GhError: 404 = not in the index, anything else = could not ask. Not kept in Next's data cache:
+ * every entry is a cache write, which free hosting plans limit (Cloudflare KV, Vercel ISR writes).
+ */
+async function eco<T>(url: string): Promise<T> {
+  const res = await fetch(url, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) }).catch(() => null);
   if (!res?.ok) throw new GhError(res?.status ?? 503, url);
   return (await res.json()) as T;
 }
@@ -78,7 +81,7 @@ export async function getIndexedReleases(owner: string, repo: string, n = 30): P
 /** Owner profile (user or organisation). The index has no follower counts. */
 export async function getDeveloper(login: string): Promise<Developer> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const o = await eco<any>(`${REPOS}/owners/${encodeURIComponent(login)}`, 86_400);
+  const o = await eco<any>(`${REPOS}/owners/${encodeURIComponent(login)}`);
   return {
     login: o.login,
     name: o.name || o.login,
@@ -95,7 +98,7 @@ export async function getDeveloper(login: string): Promise<Developer> {
 /** An owner's repos, most-starred first, forks and archived skipped. */
 export async function getDeveloperRepos(login: string): Promise<App[]> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const list = await eco<any[]>(`${REPOS}/owners/${encodeURIComponent(login)}/repositories?per_page=100&sort=stargazers_count&order=desc`, 86_400);
+  const list = await eco<any[]>(`${REPOS}/owners/${encodeURIComponent(login)}/repositories?per_page=100&sort=stargazers_count&order=desc`);
   return list.filter((r) => r.full_name && !r.fork && !r.archived).map(toApp);
 }
 
@@ -103,7 +106,7 @@ export async function getDeveloperRepos(login: string): Promise<App[]> {
 export async function getAdvisories(owner: string, repo: string): Promise<RepoAdvisory[] | null> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const list = await eco<any[]>(`${ADVISORIES}?repository_url=${encodeURIComponent(`https://github.com/${owner}/${repo}`)}&per_page=20`, 86_400);
+    const list = await eco<any[]>(`${ADVISORIES}?repository_url=${encodeURIComponent(`https://github.com/${owner}/${repo}`)}&per_page=20`);
     return list.filter((a) => !a.withdrawn_at).map((a) => {
       const ghsa = (a.identifiers as string[] | undefined)?.find((i) => i.startsWith("GHSA-"));
       // eslint-disable-next-line @typescript-eslint/no-explicit-any

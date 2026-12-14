@@ -21,7 +21,7 @@ const base: Metadata = {
   creator: "Setups Works",
   publisher: "Setups Works",
   formatDetection: { telephone: false, email: false, address: false },
-  openGraph: { type: "website", siteName: SITE.name, locale: "en_US", url: "/" },
+  openGraph: { type: "website", siteName: SITE.name, locale: "en_US", url: "/", images: ["/og.png"] },
   twitter: { card: "summary_large_image" },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
   category: "technology",

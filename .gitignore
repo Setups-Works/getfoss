@@ -11,3 +11,11 @@ next-env.d.ts
 
 # deploy secrets
 deploy/deploy.env
+
+# cloudflare
+.open-next/
+.wrangler/
+.dev.vars
+.env-local.aside
+.vercel
+.env*

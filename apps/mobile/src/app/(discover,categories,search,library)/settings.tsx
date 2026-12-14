@@ -7,6 +7,7 @@ import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { FilterBar } from "@/components/FilterBar";
 import { Scroll } from "@/components/Scroll";
 import { Control, Row, type RowIcon, Section } from "@/components/Section";
+import { SponsorSection } from "@/components/SponsorSection";
 import { API_URL } from "@/lib/api";
 import { canManage } from "@/lib/installs";
 import { openLink } from "@/lib/links";
@@ -116,6 +117,8 @@ export default function SettingsScreen() {
           <FilterBar options={STATS} value={stats} onChange={(v) => setSetting("stats", v)} />
         </Control>
       </Section>
+
+      <SponsorSection />
 
       <Section title="GetFoss">
         <Row label="Submit an app" icon={icon("plus.circle", "add_circle", BLUE)} onPress={() => router.push("/submit")} />

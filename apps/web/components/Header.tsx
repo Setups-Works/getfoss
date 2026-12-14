@@ -137,6 +137,7 @@ export function Header({ repo }: { repo?: string }) {
         )}
       </form>
       <button className="hbtn" onClick={toggle} aria-label="Toggle dark mode"><Icon n={dark ? "moon" : "sun"} /></button>
+      <Link className="hheart" href="/sponsor" aria-label="Sponsor GetFoss" title="Sponsor GetFoss"><Icon n="heart" /></Link>
       {repo && (
         <a className="gh-star" href={repo} target="_blank" rel="noreferrer" aria-label={`Star GetFoss on GitHub${stars != null ? ` (${stars} stars)` : ""}`}>
           <Icon n="github" size={20} />

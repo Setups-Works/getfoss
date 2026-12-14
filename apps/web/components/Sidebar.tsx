@@ -57,9 +57,10 @@ export function Sidebar() {
         ))}
         <Link href="/categories" className={"nav-i" + (on("/categories") ? " active" : "")}><Icon n="fa-list" /><span className="lbl">Categories</span></Link>
         <Link href="/get-app?download=1" className={"nav-i get" + (on("/get-app") ? " active" : "")}><Icon n="download" /><span className="lbl">Download app</span></Link>
+        <Link href="/sponsor" className={"nav-i sponsor-nav" + (on("/sponsor") ? " active" : "")}><Icon n="heart" /><span className="lbl">Sponsor</span></Link>
       </nav>
       <div className="foot">
-        <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a> , <Link href="/guides">Guides</Link> , <Link href="/about">About</Link> , <Link href="/privacy">Privacy</Link> , <Link href="/terms">Terms</Link> , <Link href="/contact">Contact</Link> , <Link href="/submit">Submit an app</Link>
+        <a href="https://github.com" target="_blank" rel="noreferrer">GitHub</a> , <Link href="/guides">Guides</Link> , <Link href="/about">About</Link> , <Link href="/privacy">Privacy</Link> , <Link href="/terms">Terms</Link> , <Link href="/contact">Contact</Link> , <Link href="/submit">Submit an app</Link> , <Link href="/sponsor">Sponsor</Link>
       </div>
     </aside>
   );

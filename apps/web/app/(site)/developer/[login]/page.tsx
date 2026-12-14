@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Grid } from "@/components/AppTile";
 import { Icon } from "@/components/Icon";
-import { GhError, getIcon, pmap } from "@/lib/github";
+import { GhError } from "@/lib/github";
 import { loadDeveloper, loadDeveloperRepos } from "@/lib/repo";
 import { catalogByOwner, isBlocked } from "@/lib/catalog";
 import { compact } from "@/lib/format";
@@ -47,8 +47,8 @@ export default async function DeveloperPage({ params }: { params: Promise<{ logi
   // ONE GraphQL request returns every repo with its latest release; REST is only the fallback.
   const all = await loadDeveloperRepos(dev.login);
   const found = all.filter((r) => !have.has(r.fullName) && !isBlocked(r.fullName));
-  // icons come from each README via raw.githubusercontent.com: no API calls
-  const repos = await pmap(found, 8, async (r) => ({ ...r, icon: await getIcon(r.owner, r.name, false).catch(() => undefined) }));
+  // owner avatars: a README lookup per repository is more requests than a free Worker may make
+  const repos = found.map((r) => ({ ...r, icon: r.avatar }));
 
   return (
     <>

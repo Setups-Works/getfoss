@@ -5,7 +5,7 @@ import { abs, breadcrumbSchema } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { getSettings } from "@/lib/admin/settings";
 
-export const revalidate = 60; // follows what the admin has switched on
+export const revalidate = 3600; // admin changes show up at once: the admin actions revalidate
 export const metadata: Metadata = { alternates: { canonical: "/privacy" }, description: "What GetFoss collects, which third parties are involved, and how cookies and advertising work.", title: "Privacy policy" };
 
 const ext = (href: string, label: string) => <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>;
@@ -20,7 +20,7 @@ export default async function Privacy() {
 
       <h2>What we collect</h2>
       <p>Your light/dark choice and whether you dismissed our “star us” prompt are kept in your own browser (local storage). Like any web server, our hosting provider processes your IP address and browser details to deliver pages and prevent abuse.</p>
-      {s.track && <p>We keep anonymous daily statistics: pages viewed, downloads, outbound links, search terms, referring sites, country and device type. They use no cookies, we don’t store IP addresses, and visitors who send Do Not Track are skipped.</p>}
+      {s.track && <p>We keep anonymous daily statistics: pages viewed, downloads, outbound links, which sponsor button was pressed, search terms, referring sites, country and device type. They use no cookies, we don’t store IP addresses, and visitors who send Do Not Track are skipped.</p>}
       {s.track && <p>The GetFoss app sends anonymous counts: that it was installed, that it was opened (at most once a day), and which release file was downloaded in it, with the app version and Android or iOS. We add a country when our network reports one. No account, advertising or device ID is sent, we don’t store IP addresses, and you can switch the counts off in the app’s settings.</p>}
       {(s.ga4 || s.clarity) && (
         <p>We also use {[s.ga4 && "Google Analytics", s.clarity && "Microsoft Clarity (heatmaps and session recordings)"].filter(Boolean).join(" and ")} to understand how the site is used. These services may set cookies, and are not loaded if you send Do Not Track.</p>
@@ -42,6 +42,9 @@ export default async function Privacy() {
 
       <h2>Cookies</h2>
       <p>{s.adsense || s.ga4 || s.clarity ? "The services above may set cookies. You can block or delete them in your browser settings; the site keeps working." : "GetFoss sets no cookies for visitors."}</p>
+
+      <h2>Sponsorships</h2>
+      <p>If you sponsor GetFoss, the payment is processed by {ext("https://razorpay.com/privacy/", "Razorpay")}, whose script loads on our Sponsor page, or when you press the pay button there. In the GetFoss app, Razorpay’s software development kit, built into the app, opens the payment screen. Razorpay collects your contact and payment details and may set cookies. It receives the amount and the details you enter, and tells us the payment id, amount, currency and date; we never see your card, UPI or bank details. The Buy Me a Coffee button image loads from their server on our Sponsor page, and pressing it takes you to their site. They have {ext("https://www.buymeacoffee.com/privacy-policy", "its own privacy policy")}.</p>
 
       <h2>Security checks</h2>
       <p>To check an app, our servers ask ecosyste.ms for the project’s security advisories and the OpenSSF Scorecard service for its score, naming only the public repository. Opening an app that has not been scanned adds the repository’s name, and nothing about you, to a scan queue. The files are scanned on GitHub Actions. The GetFoss app checks a downloaded file’s fingerprint on your phone.</p>

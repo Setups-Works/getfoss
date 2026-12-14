@@ -9,7 +9,7 @@ import { PLATFORMS, PLATFORM_ORDER } from "@/lib/platforms";
 
 export const metadata: Metadata = { title: "App categories", description: "Open-source apps by category (AI, developer tools, music & video, privacy and more) and by platform: Android, iOS, Windows, macOS, Linux and web.", alternates: { canonical: "/categories" } };
 
-export const revalidate = 60;
+export const revalidate = 3600; // admin changes show up at once: the admin actions revalidate
 
 export default async function Categories() {
   await ensureRuntime();

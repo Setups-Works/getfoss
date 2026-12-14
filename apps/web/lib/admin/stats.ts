@@ -10,10 +10,12 @@ export interface Day {
   v: number; u: string[]; pages: Rec; apps: Rec; refs: Rec; utm: Rec; dev: Rec; geo: Rec; out: Rec; q: Rec;
   /** downloads: total, per app (owner/repo), per platform, per file ("owner/repo · file"), per country */
   d: number; dl: Rec; dlp: Rec; dlf: Rec; dlg: Rec;
+  /** sponsor button clicks, per option */
+  sp: Rec;
   /** the GetFoss app: new installs, phones that opened it, downloads made inside it; then by app, version, system and country */
   ai: number; ao: number; ad: number; adl: Rec; av: Rec; aos: Rec; ag: Rec;
 }
-const empty = (): Day => ({ v: 0, u: [], pages: {}, apps: {}, refs: {}, utm: {}, dev: {}, geo: {}, out: {}, q: {}, d: 0, dl: {}, dlp: {}, dlf: {}, dlg: {}, ai: 0, ao: 0, ad: 0, adl: {}, av: {}, aos: {}, ag: {} });
+const empty = (): Day => ({ v: 0, u: [], pages: {}, apps: {}, refs: {}, utm: {}, dev: {}, geo: {}, out: {}, q: {}, d: 0, dl: {}, dlp: {}, dlf: {}, dlg: {}, sp: {}, ai: 0, ao: 0, ad: 0, adl: {}, av: {}, aos: {}, ag: {} });
 
 const MAX_KEYS = 400, MAX_VISITORS = 5000;
 const bump = (r: Rec, k: string, n = 1) => { if (k) r[k] = (r[k] ?? 0) + n; };
@@ -22,7 +24,7 @@ function prune(r: Rec) {
   if (keys.length <= MAX_KEYS) return;
   keys.sort((a, b) => r[b] - r[a]).slice(MAX_KEYS).forEach((k) => delete r[k]);
 }
-const FIELDS = ["pages", "apps", "refs", "utm", "dev", "geo", "out", "q", "dl", "dlp", "dlf", "dlg", "adl", "av", "aos", "ag"] as const;
+const FIELDS = ["pages", "apps", "refs", "utm", "dev", "geo", "out", "q", "dl", "dlp", "dlf", "dlg", "sp", "adl", "av", "aos", "ag"] as const;
 
 function merge(a: Day, b: Day): Day {
   const o = empty();
@@ -65,7 +67,7 @@ export function flush(): Promise<void> {
 }
 
 export interface Hit {
-  type: "pv" | "out" | "dl";
+  type: "pv" | "out" | "dl" | "sp";
   path: string; ref?: string; utm?: string; to?: string; q?: string;
   repo?: string; file?: string; platform?: string;
   ip: string; ua: string; country?: string;
@@ -97,6 +99,8 @@ export function record(h: Hit) {
     bump(d.dlp, h.platform || "other");
     if (h.file) bump(d.dlf, `${h.repo} · ${h.file}`);
     bump(d.dlg, h.country || "Unknown");
+  } else if (h.type === "sp") {
+    bump(d.sp, h.to ?? "");
   } else if (h.to) {
     bump(d.out, `${h.path} → ${h.to}`);
   }
@@ -128,7 +132,11 @@ export function recordApp(h: AppHit) {
 export async function loadDays(days: number): Promise<{ day: string; d: Day }[]> {
   await flush();
   const keys = Array.from({ length: days }, (_, i) => dayKey(new Date(Date.now() - (days - 1 - i) * 86_400_000)));
-  return Promise.all(keys.map(async (day) => ({ day, d: { ...empty(), ...((await store.get<Day>(`stats:${day}`).catch(() => null)) ?? {}) } })));
+  const found = await store.getMany<Day>(keys.map((day) => `stats:${day}`)).catch((e) => {
+    console.error("stats read failed", e instanceof Error ? e.message : e);
+    return new Map<string, Day>();
+  });
+  return keys.map((day) => ({ day, d: { ...empty(), ...found.get(`stats:${day}`) } }));
 }
 
 export function sumRec(list: Day[], f: (typeof FIELDS)[number]): [string, number][] {

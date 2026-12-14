@@ -9,12 +9,14 @@
     "ingest": "tsx --env-file-if-exists=.env.local scripts/ingest.ts",
     "scan": "tsx --env-file-if-exists=.env.local scripts/scan.ts",
     "icons": "tsx --env-file-if-exists=.env.local scripts/fill-icons.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "cf:build": "opennextjs-cloudflare build",
+    "cf:preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "cf:deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy"
   },
   "dependencies": {
     "@getfoss/shared": "*",
-    "@aws-sdk/client-dynamodb": "^3.1185.0",
-    "@aws-sdk/lib-dynamodb": "^3.1185.0",
+    "@opennextjs/cloudflare": "^1.21.0",
     "next": "^16.5.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
@@ -26,6 +28,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "wrangler": "^4.173.1"
   }
 }

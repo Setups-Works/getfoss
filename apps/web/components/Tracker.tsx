@@ -31,6 +31,9 @@ export function Tracker() {
   useEffect(() => {
     if (dnt()) return;
     const onClick = (e: MouseEvent) => {
+      // sponsor options say which one they are with data-sponsor
+      const option = (e.target as Element | null)?.closest?.("a[href],button")?.closest("[data-sponsor]");
+      if (option) return send({ t: "sp", p: location.pathname, to: option.getAttribute("data-sponsor") });
       const a = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!a || !/^https?:$/.test(a.protocol)) return;
       if (isDownloadLink(a)) return send({ t: "dl", p: location.pathname, to: a.href });

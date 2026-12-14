@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { DeveloperResponse } from "@getfoss/shared/api";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import { catalogByOwner, isBlocked } from "@/lib/catalog";
-import { GhError, getIcon, pmap } from "@/lib/github";
+import { GhError } from "@/lib/github";
 import { summary } from "@/lib/mobileApi";
 import { allow, tooMany } from "@/lib/ratelimit";
 import { loadDeveloper, loadDeveloperRepos } from "@/lib/repo";
@@ -25,7 +25,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ login: s
   const apps = catalogByOwner(dev.login);
   const have = new Set(apps.map((a) => a.fullName));
   const found = (await loadDeveloperRepos(dev.login)).filter((r) => !have.has(r.fullName) && !isBlocked(r.fullName)).slice(0, 30);
-  const repos = await pmap(found, 8, async (r) => ({ ...r, icon: await getIcon(r.owner, r.name, false).catch(() => undefined) }));
+  const repos = found.map((r) => ({ ...r, icon: r.avatar }));
   const body: DeveloperResponse = {
     developer: {
       login: dev.login, name: dev.name, avatar: dev.avatar, type: dev.type, bio: dev.bio, url: dev.url,

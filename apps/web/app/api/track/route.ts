@@ -1,11 +1,12 @@
 import { allow, tooMany } from "@/lib/ratelimit";
-import { NextResponse } from "next/server";
-import { record } from "@/lib/admin/stats";
+import { after, NextResponse } from "next/server";
+import { flush, record } from "@/lib/admin/stats";
 import { getSettings } from "@/lib/admin/settings";
 import { parseDownload } from "@/lib/downloads";
 
 export const dynamic = "force-dynamic";
 
+const SPONSOR_OPTIONS = ["Razorpay button", "Buy Me a Coffee", "Amount form"];
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|uptime|curl|wget|python|axios|go-http/i;
 const clip = (s: unknown, n: number) => (typeof s === "string" ? s.slice(0, n) : "");
 
@@ -18,6 +19,7 @@ export async function POST(req: Request) {
     const ua = h.get("user-agent") ?? "";
     if (BOT.test(ua) || h.get("dnt") === "1" || (h.get("cookie") ?? "").includes("gf_admin=")) return quiet; // bots, Do-Not-Track, and the admins themselves
     if (!(await getSettings()).track) return quiet;
+    after(() => flush()); // a Worker may stop before a timer fires
     const raw = await req.text();
     if (raw.length > 2000) return quiet;
     const b = JSON.parse(raw);
@@ -28,6 +30,11 @@ export async function POST(req: Request) {
     if (b.t === "dl") {
       const d = parseDownload(clip(b.to, 500), path);
       if (d) record({ type: "dl", path, ip, ua, country, repo: d.repo, file: d.file, platform: d.platform });
+      return quiet;
+    }
+    if (b.t === "sp") {
+      const to = clip(b.to, 40);
+      if (SPONSOR_OPTIONS.includes(to)) record({ type: "sp", path, to, ip, ua, country });
       return quiet;
     }
     if (b.t === "out") {

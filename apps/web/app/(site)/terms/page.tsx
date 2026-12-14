@@ -28,6 +28,9 @@ export default function Terms() {
       <h2>Sponsored listings and ads</h2>
       <p>Paid placements are labelled “Sponsored”. Advertisements come from third parties, and their content is their own.</p>
 
+      <h2>Sponsorships</h2>
+      <p>GetFoss is run by Setups Works. Sponsorships are optional one-time payments processed by Razorpay. They buy no product, service or listing. See the <Link href="/refund">cancellation and refund policy</Link>.</p>
+
       <h2>Changes</h2>
       <p>We may update these terms; continued use means you accept the current version.</p>
     </article>

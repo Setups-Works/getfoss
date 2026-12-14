@@ -27,7 +27,7 @@ export function AppTile({ app, platform, bare }: { app: App; platform?: Platform
   const cat = (app.categories ?? autoCategories(app))[0];
   return (
     <div className="card app-tile">
-      <Link className="stretch" href={`/app/${app.owner}/${app.name}${platform ? `?p=${platform}` : ""}`} aria-label={`${app.name} details`} />
+      <Link prefetch={false} className="stretch" href={`/app/${app.owner}/${app.name}${platform ? `?p=${platform}` : ""}`} aria-label={`${app.name} details`} />
       {isRecent(app.pushedAt) && (
         <span className="upd" title="Recently updated"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7" /></svg></span>
       )}

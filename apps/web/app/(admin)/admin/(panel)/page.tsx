@@ -20,7 +20,7 @@ export default async function Dashboard() {
   const warnings: string[] = [];
   if (weakPassword()) warnings.push("ADMIN_PASSWORD is shorter than 12 characters. Use a long random password (e.g. openssl rand -base64 24).");
   if (!process.env.ADMIN_SESSION_SECRET) warnings.push("ADMIN_SESSION_SECRET is not set: sessions are signed with a key derived from the password. Set a long random value in production.");
-  if (store.kind === "file" && process.env.NODE_ENV === "production") warnings.push("Admin data is stored in a local file. On serverless hosting (Amplify, Vercel) it won’t persist: set DDB_TABLE to use DynamoDB.");
+  if (store.kind === "file" && process.env.NODE_ENV === "production") warnings.push("Admin data is stored in a local file. On serverless hosting (Vercel, Cloudflare) it won’t persist: set SUPABASE_URL and SUPABASE_SECRET_KEY.");
   if (!catalogReady) warnings.push("The catalog is empty. Run the ingest job.");
 
   return (
@@ -45,7 +45,7 @@ export default async function Dashboard() {
           <h2 className="h2">Catalog</h2>
           <dl className="spec">
             <dt>Last ingest</dt><dd>{catalogDate ? `${new Date(catalogDate).toUTCString()} (${ago(catalogDate)})` : "never"}</dd>
-            <dt>Admin storage</dt><dd>{store.kind === "dynamodb" ? `DynamoDB (${process.env.DDB_TABLE})` : "Local file (.data/admin.json)"}</dd>
+            <dt>Admin storage</dt><dd>{store.kind === "supabase" ? "Supabase" : "Local file (.data/admin.json)"}</dd>
           </dl>
           <IngestButton />
         </section>

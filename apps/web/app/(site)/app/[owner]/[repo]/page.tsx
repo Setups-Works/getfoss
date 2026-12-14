@@ -59,7 +59,7 @@ export async function generateMetadata({ params }: { params: Promise<{ owner: st
     authors: [{ name: app.owner, url: `/developer/${app.owner}` }],
     // repos with no license/release stay reachable but aren't pushed into the index
     robots: app.license || SITE.products.some((r) => r.toLowerCase() === app.fullName.toLowerCase()) ? { index: true, follow: true } : { index: false, follow: true },
-    openGraph: { type: "website", url: path, title: `${app.name}${where}`, description },
+    openGraph: { type: "website", url: path, title: `${app.name}${where}`, description, images: ["/og.png"] },
     twitter: { card: "summary_large_image", title: `${app.name}${where}`, description },
   };
 }

@@ -25,16 +25,16 @@ export function SearchFilters({ q, type, platform }: { q: string; type: SearchTy
     <div className="filters">
       <div className="chips" role="tablist" aria-label="Result type">
         {TYPES.map((t) => (
-          <Link key={t.id} href={href(q, t.id, platform)} role="tab" aria-selected={type === t.id} className={"chip" + (type === t.id ? " on" : "")}>
+          <Link prefetch={false} key={t.id} href={href(q, t.id, platform)} role="tab" aria-selected={type === t.id} className={"chip" + (type === t.id ? " on" : "")}>
             {t.label}
           </Link>
         ))}
       </div>
       {showPlatforms && (
         <div className="chips" aria-label="Platform">
-          <Link href={href(q, type)} className={"chip sm" + (!platform ? " on" : "")}>Any platform</Link>
+          <Link prefetch={false} href={href(q, type)} className={"chip sm" + (!platform ? " on" : "")}>Any platform</Link>
           {PLATFORM_ORDER.map((id) => (
-            <Link key={id} href={href(q, type, id)} className={"chip sm" + (platform === id ? " on" : "")}>{PLATFORMS[id].label}</Link>
+            <Link prefetch={false} key={id} href={href(q, type, id)} className={"chip sm" + (platform === id ? " on" : "")}>{PLATFORMS[id].label}</Link>
           ))}
         </div>
       )}

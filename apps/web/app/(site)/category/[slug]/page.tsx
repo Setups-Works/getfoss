@@ -11,7 +11,7 @@ import { catalogCategory } from "@/lib/catalog";
 import { CATEGORIES, CATEGORY_ORDER, isCategory } from "@/lib/categories";
 import { PLATFORMS, PLATFORM_ORDER, isPlatform } from "@/lib/platforms";
 
-export const revalidate = 60;
+export const revalidate = 3600; // admin changes show up at once: the admin actions revalidate
 export const dynamicParams = false;
 export const generateStaticParams = () => CATEGORY_ORDER.map((slug) => ({ slug }));
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${c.label}: open-source apps`,
     description: c.blurb,
     alternates: { canonical: `/category/${slug}` },
-    openGraph: { type: "website", url: `/category/${slug}`, title: `Open-source ${c.label.toLowerCase()} apps`, description: c.blurb, images: ["/opengraph-image"] },
+    openGraph: { type: "website", url: `/category/${slug}`, title: `Open-source ${c.label.toLowerCase()} apps`, description: c.blurb, images: ["/og.png"] },
   };
 }
 

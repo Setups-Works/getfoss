@@ -9,6 +9,9 @@ const siteCsp = [...common, "script-src 'self' 'unsafe-inline' 'unsafe-eval' htt
 const nextConfig = {
   poweredByHeader: false,
   transpilePackages: ["@getfoss/shared"],
+  async redirects() {
+    return [{ source: "/:path*", has: [{ type: "host", value: "www.getfoss.space" }], destination: "https://getfoss.space/:path*", permanent: true }];
+  },
   async headers() {
     return [
       {
@@ -23,6 +26,8 @@ const nextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
       },
+      // The mobile app's read API: Vercel's CDN answers repeats for 5 minutes, so no function runs. Other hosts ignore it.
+      { source: "/api/v1/:path((?!ping).*)", headers: [{ key: "Vercel-CDN-Cache-Control", value: "s-maxage=300, stale-while-revalidate=600" }] },
       { source: "/admin/:path*", headers: [{ key: "Content-Security-Policy", value: adminCsp }, { key: "Cross-Origin-Opener-Policy", value: "same-origin" }] },
     ];
   },

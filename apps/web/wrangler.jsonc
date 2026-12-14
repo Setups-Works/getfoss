@@ -1,0 +1,15 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "getfoss",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "getfoss" }],
+  "kv_namespaces": [{ "binding": "NEXT_INC_CACHE_KV", "id": "e628ea7ba41c42259963a4e31ccbf176" }],
+  "d1_databases": [{ "binding": "NEXT_TAG_CACHE_D1", "database_name": "getfoss-tags", "database_id": "3e8bb263-4f97-4713-8310-44ada7fb1d68" }],
+  "durable_objects": { "bindings": [{ "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler"] }],
+  "workers_dev": true,
+  "observability": { "enabled": true }
+}

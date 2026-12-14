@@ -9,7 +9,7 @@ import { MoreGrid } from "@/components/MoreGrid";
 import { catalogPlatform } from "@/lib/catalog";
 import { PLATFORMS, PLATFORM_ORDER, isPlatform } from "@/lib/platforms";
 
-export const revalidate = 60; // admin changes (sponsors, featured, hidden) show up within ~1 minute
+export const revalidate = 3600; // admin changes show up at once: the admin actions revalidate
 export const dynamicParams = false;
 export const generateStaticParams = () => PLATFORM_ORDER.map((slug) => ({ slug }));
 
@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `Open-source ${label} apps`,
     description: BLURB[slug],
     alternates: { canonical: `/platform/${slug}` },
-    openGraph: { type: "website", url: `/platform/${slug}`, title: `Open-source ${label} apps`, description: BLURB[slug], images: ["/opengraph-image"] },
+    openGraph: { type: "website", url: `/platform/${slug}`, title: `Open-source ${label} apps`, description: BLURB[slug], images: ["/og.png"] },
   };
 }
 

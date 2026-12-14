@@ -10,6 +10,7 @@ const ITEMS = [
   { href: "/admin/submissions", label: "Submissions" },
   { href: "/admin/add", label: "Add app" },
   { href: "/admin/sponsors", label: "Sponsors" },
+  { href: "/admin/sponsorships", label: "Sponsorships" },
   { href: "/admin/security", label: "Security" },
   { href: "/admin/blocklist", label: "Blocklist" },
   { href: "/admin/integrations", label: "Integrations" },
@@ -20,7 +21,7 @@ export function AdminNav() {
   return (
     <nav className="adm-nav" aria-label="Admin">
       {ITEMS.map((i) => (
-        <Link key={i.href} href={i.href} className={path === i.href || (i.href !== "/admin" && path.startsWith(i.href)) ? "on" : ""}>{i.label}</Link>
+        <Link key={i.href} href={i.href} className={path === i.href || (i.href !== "/admin" && path.startsWith(i.href + "/")) ? "on" : ""}>{i.label}</Link>
       ))}
     </nav>
   );

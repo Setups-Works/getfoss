@@ -1,0 +1,18 @@
+[Unit]
+Description=GetFoss website
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=getfoss
+WorkingDirectory=/opt/getfoss/current/apps/web
+EnvironmentFile=/etc/getfoss.env
+Environment=NODE_ENV=production
+ExecStart=/usr/local/bin/node /opt/getfoss/current/node_modules/next/dist/bin/next start -H 127.0.0.1 -p 3000
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

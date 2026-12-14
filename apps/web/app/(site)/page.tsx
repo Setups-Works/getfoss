@@ -10,7 +10,7 @@ import type { App } from "@/lib/github";
 import { catalogFeatured, catalogPlatform, catalogSponsored } from "@/lib/catalog";
 import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
 
-export const revalidate = 60; // admin changes (sponsors, featured, hidden) show up within ~1 minute
+export const revalidate = 3600; // admin changes show up at once: the admin actions revalidate
 
 export const metadata: Metadata = { title: { absolute: "GetFoss: free and open-source apps" }, alternates: { canonical: "/" } };
 

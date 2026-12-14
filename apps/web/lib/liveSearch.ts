@@ -1,10 +1,11 @@
 import { catalogGet, catalogOwners, isBlocked } from "./catalog";
 import { getApp, getDeveloper, getDeveloperRepos } from "./ecosystems";
-import { getIcon, pickAsset, pmap, safe, type App, type Download } from "./github";
+import { pickAsset, pmap, safe, type App, type Download } from "./github";
 import { PLATFORM_ORDER, type PlatformId } from "./platforms";
-import { loadRepo } from "./repo";
+import { loadReleases } from "./repo";
 
 const NAME = /^[\w.-]+$/;
+const RELEASE_LOOKUPS = 8;
 
 /**
  * Repositories beyond the catalog. ecosyste.ms has no text search, so this finds an exact "owner/name"
@@ -17,17 +18,18 @@ export async function liveRepos(q: string, n: number, skip: Set<string>): Promis
     : parts.length === 1 ? await safe(getDeveloperRepos(parts[0]), [])
     : [];
   const shown = found.filter((a) => !skip.has(a.fullName) && !isBlocked(a.fullName)).slice(0, n);
-  return pmap(shown, 8, async (a) => {
+  // A free Worker may make 50 requests and little CPU per page: look up releases for the top few only.
+  return pmap(shown, 6, async (a, i) => {
     const known = catalogGet(a.fullName);
     if (known) return known;
-    const release = (await loadRepo(a.owner, a.name).catch(() => null))?.release;
+    const release = i < RELEASE_LOOKUPS ? (await loadReleases(a.owner, a.name, 3).catch(() => [])).find((r) => !r.prerelease) : undefined;
     const downloads: Partial<Record<PlatformId, Download>> = {};
     for (const id of PLATFORM_ORDER) {
       const asset = release && id !== "web" ? pickAsset(release.assets, id) : undefined;
       if (asset) downloads[id] = { url: asset.url, name: asset.name, size: asset.size, file: true };
     }
-    const icon = await getIcon(a.owner, a.name, false).catch(() => undefined);
-    return { ...a, icon, version: release?.tag, downloads: Object.keys(downloads).length ? downloads : undefined };
+    // the owner's avatar, which needs no request of its own (a README lookup per result needs several)
+    return { ...a, icon: a.avatar, version: release?.tag, downloads: Object.keys(downloads).length ? downloads : undefined };
   });
 }
 

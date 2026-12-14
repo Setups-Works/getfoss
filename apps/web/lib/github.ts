@@ -213,6 +213,9 @@ const ICON_SKIP = /(node_modules|(^|\/)(examples?|samples?|manual_tests?|legacy_
 
 const BADGE = /(shields\.io|badge|travis-ci|circleci|codecov|coveralls|\/(actions|workflows)\/|dev\.azure|badgen|star-history|contrib\.rocks|visitor|hits\.|wakatime|sonarcloud|snyk|gitter|discord|opencollective|buymeacoffee|ko-fi|liberapay|crowdin|weblate|readthedocs|codacy|fossa|bestpractices|pypi|npmjs|crates\.io|docs\.rs|screenshot|screen[-_]?shot|demo|preview|capture|\.gif)/i;
 
+/** Wide promotional art by its file name: never an icon. */
+const WIDE_ART = /(feature[-_ ]?graphic|banner|hero|cover|header|social|og[-_]?image|wordmark)[^/]*$/i;
+
 /** First real image in the README (usually the project logo), skipping badges/screenshots. */
 /** README text straight from raw.githubusercontent.com: these downloads do not count against the API rate limit. */
 export async function fetchReadme(owner: string, repo: string): Promise<string> {
@@ -243,7 +246,7 @@ async function readmeImage(owner: string, repo: string): Promise<string | undefi
   let m: RegExpExecArray | null;
   while ((m = re.exec(text))) {
     let url = (m[1] || m[2] || "").trim();
-    if (!url || BADGE.test(url)) continue;
+    if (!url || BADGE.test(url) || WIDE_ART.test(url)) continue;
     const looksImage = /\.(png|jpe?g|svg|webp)(\?|#|$)/i.test(url) || /github\.com\/[^/]+\/[^/]+\/assets\/|githubusercontent\.com/i.test(url);
     if (!looksImage) continue;
     if (url.startsWith("//")) url = "https:" + url;
@@ -289,8 +292,29 @@ async function treeIcon(owner: string, repo: string): Promise<string | undefined
  * The app's own icon. Default: a dedicated icon file in the repo tree (API calls, cached on disk for 24h), then the README logo.
  * deep = false: README logo only, via raw.githubusercontent.com (zero API calls), for long lists.
  */
+/** Where apps usually keep their icon. */
+const ICON_PATHS = [
+  "fastlane/metadata/android/en-US/images/icon.png",
+  "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+  "apps/mobile/assets/images/icon.png",
+  "assets/images/icon.png",
+  "assets/icon.png",
+  "src-tauri/icons/icon.png",
+  "build/icon.png",
+  "public/icon.png",
+  "icon.png",
+  "logo.png",
+];
+
+/** For when the file list can't be read (GitHub's anonymous API limit): asks raw.githubusercontent.com directly. */
+async function knownPathIcon(owner: string, repo: string): Promise<string | undefined> {
+  const urls = ICON_PATHS.map((p) => `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${p}`);
+  const found = await Promise.all(urls.map((u) => fetch(u, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false)));
+  return urls[found.indexOf(true)];
+}
+
 export async function getIcon(owner: string, repo: string, deep = true): Promise<string | undefined> {
-  if (deep) return ((await treeIcon(owner, repo).catch(() => undefined)) ?? (await readmeImage(owner, repo)));
+  if (deep) return ((await treeIcon(owner, repo).catch(() => undefined)) ?? (await knownPathIcon(owner, repo)) ?? (await readmeImage(owner, repo)));
   return readmeImage(owner, repo);
 }
 

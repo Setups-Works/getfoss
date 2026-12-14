@@ -1,0 +1,9 @@
+# HTTPS certificates are issued automatically once DNS points at this server.
+getfoss.space {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:3000
+}
+
+www.getfoss.space {
+	redir https://getfoss.space{uri} permanent
+}
