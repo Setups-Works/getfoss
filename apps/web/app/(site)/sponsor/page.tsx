@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { JsonLd } from "@/components/JsonLd";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { RazorpayButton } from "@/components/RazorpayButton";
 import { SponsorForm } from "@/components/SponsorForm";
 import { razorpayKeys } from "@/lib/razorpay";

@@ -1,5 +1,5 @@
 import { ADVISORY_STATUS, advisoryNote, FILE_RESULT, SECURITY_NOTE, securitySummary, type Security } from "@getfoss/shared/security";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Icon } from "./Icon";
 import { ago } from "@/lib/format";
 

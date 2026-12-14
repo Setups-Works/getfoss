@@ -1,7 +1,7 @@
 import { AdSense } from "@/components/AdSense";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { notFound } from "next/navigation";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, itemListSchema } from "@/lib/seo";

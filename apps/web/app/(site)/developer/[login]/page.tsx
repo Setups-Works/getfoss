@@ -1,7 +1,7 @@
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Grid } from "@/components/AppTile";
 import { Icon } from "@/components/Icon";
 import { GhError } from "@/lib/github";

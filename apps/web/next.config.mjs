@@ -6,11 +6,20 @@ const common = ["default-src 'self'", "style-src 'self' 'unsafe-inline'", "img-s
 const adminCsp = [...common, `script-src 'self' 'unsafe-inline'${prod ? "" : " 'unsafe-eval'"}`, "connect-src 'self'"].join("; ");
 const siteCsp = [...common, "script-src 'self' 'unsafe-inline' 'unsafe-eval' https:", "connect-src 'self' https:", "frame-src https:"].join("; ");
 
+// language prefixes (/ta/about) show the same page; keep in step with lib/i18n.ts. Admin and API have none.
+const LANGS = "en|zh-cn|zh-tw|hi|es|ar|fr|bn|pt|ru|ur|id|de|ja|mr|te|tr|ta|vi|ko";
+
 const nextConfig = {
   poweredByHeader: false,
   transpilePackages: ["@getfoss/shared"],
   async redirects() {
     return [{ source: "/:path*", has: [{ type: "host", value: "www.getfoss.space" }], destination: "https://getfoss.space/:path*", permanent: true }];
+  },
+  async rewrites() {
+    return [
+      { source: `/:lang(${LANGS})`, destination: "/" },
+      { source: `/:lang(${LANGS})/:path((?!admin|api|_next).*)`, destination: "/:path" },
+    ];
   },
   async headers() {
     return [

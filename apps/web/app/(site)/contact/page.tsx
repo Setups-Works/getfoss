@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { abs, breadcrumbSchema } from "@/lib/seo";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { alternates: { canonical: "/contact" }, description: "Report a wrong download, a missing app or ask for removal.", title: "Contact" };

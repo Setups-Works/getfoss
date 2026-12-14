@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 
 /** Shown instead of a 404 when GitHub is rate-limiting us: the page exists, it is just temporarily unavailable. */
 export function Busy({ what = "this page" }: { what?: string }) {

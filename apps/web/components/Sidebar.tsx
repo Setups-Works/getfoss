@@ -1,6 +1,6 @@
 "use client";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/components/Link";
+import { useBarePath } from "@/lib/useLocale";
 import { useState } from "react";
 import { Icon } from "./Icon";
 
@@ -24,14 +24,14 @@ const ITEMS = [
 ];
 
 export function Sidebar() {
-  const path = usePathname();
+  const path = useBarePath();
   const [mob, setMob] = useState(path.startsWith("/platform/android") || path.startsWith("/platform/ios"));
   const on = (p: string) => path === p;
   return (
     <aside className="side">
       <Link className="brand" href="/" aria-label="GetFoss home">
         <LogoMark />
-        <span className="brand-t">Get<b>Foss</b></span>
+        <span className="brand-t" translate="no">Get<b>Foss</b></span>
       </Link>
       <nav aria-label="Platforms">
         <Link href="/" className={"nav-i" + (on("/") ? " active" : "")}><Icon n="home" /><span className="lbl">Discover</span></Link>

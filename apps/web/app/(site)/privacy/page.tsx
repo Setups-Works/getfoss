@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { JsonLd } from "@/components/JsonLd";
 import { abs, breadcrumbSchema } from "@/lib/seo";
 import { SITE } from "@/lib/site";
@@ -51,6 +51,7 @@ export default async function Privacy() {
 
       <h2>Other third parties</h2>
       <ul>
+        <li><b>Google Translate.</b> If you read GetFoss in a language other than English, the text shown on a page, which can include your search words, is sent by our server to Google Translate. Translations are kept in your browser’s local storage, along with your language choice.</li>
         <li><b>ecosyste.ms.</b> For apps and developers beyond our catalog, our servers look them up on ecosyste.ms, sending only the repository or account name.</li>
         <li><b>GitHub.</b> App icons and screenshots load from GitHub and project servers, and Download buttons link straight to files on GitHub. Those services see your request under their own privacy policies.</li>
         <li><b>Linked websites.</b> “Open” and website buttons take you to the project’s own site, which has its own policy.</li>

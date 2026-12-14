@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import type { App } from "@/lib/github";
 import { bytes, compact, isRecent } from "@/lib/format";
 import { appPlatform } from "@/lib/icon";
@@ -33,9 +33,9 @@ export function AppTile({ app, platform, bare }: { app: App; platform?: Platform
       )}
       {d?.file && d.size > 0 && <span className="size">{bytes(d.size)}</span>}
       <AppIcon icon={app.icon} name={app.name} platform={appPlatform(app, platform)} />
-      <span className="t"><span>{app.name}</span><LicenseShield license={app.license} /></span>
+      <span className="t"><span translate="no">{app.name}</span><LicenseShield license={app.license} /></span>
       <span className="v">{app.version ?? `★ ${compact(app.stars)}`}</span>
-      <span className="c">{app.version ? `★ ${compact(app.stars)} · ` : ""}{app.language ?? app.license}</span>
+      <span className="c">{app.version ? `★ ${compact(app.stars)} · ` : ""}<span translate="no">{app.language ?? app.license}</span></span>
       {cat !== "other" && <span className="cat-bdg"><Icon n={CATEGORIES[cat].icon} />{CATEGORIES[cat].label}</span>}
       {bs.length > 0 && <span className="bdg">{bs.map((b) => <i key={b.text} className={b.cls}>{b.text}</i>)}</span>}
     </div>

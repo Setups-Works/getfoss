@@ -1,13 +1,17 @@
 "use client";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/components/Link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
+import { LanguagePicker } from "./LanguagePicker";
+import { useBarePath, useLocale } from "@/lib/useLocale";
+import { withLocale } from "@/lib/i18n";
 
 export function MobileNav() {
-  const path = usePathname();
+  const path = useBarePath();
   const router = useRouter();
+  const locale = useLocale();
   const [menu, setMenu] = useState(false);
   const [dark, setDark] = useState(false);
 
@@ -38,7 +42,7 @@ export function MobileNav() {
       <nav className="mnav" aria-label="Main">
         <Link href="/" className={home ? "on" : ""}><Icon n="fa-house" /><span>Home</span></Link>
         <Link href="/categories" className={cats ? "on" : ""}><Icon n="fa-list" /><span>Categories</span></Link>
-        <button type="button" className={search ? "on" : ""} onClick={() => router.push("/search")}><Icon n="line-search" /><span>Search</span></button>
+        <button type="button" className={search ? "on" : ""} onClick={() => router.push(withLocale("/search", locale))}><Icon n="line-search" /><span>Search</span></button>
         <button type="button" className={menu ? "on" : ""} onClick={() => setMenu(true)} aria-haspopup="dialog"><Icon n="line-menu" /><span>Menu</span></button>
       </nav>
 
@@ -61,6 +65,10 @@ export function MobileNav() {
               <Link href="/refund">Refund policy</Link>
               <Link href="/contact">Contact</Link>
               <a href="https://github.com" target="_blank" rel="noreferrer">GitHub <Icon n="external" size={18} /></a>
+              <label className="menu-lang">
+                Language
+                <LanguagePicker />
+              </label>
               <button type="button" onClick={toggleTheme}>
                 {dark ? "Light mode" : "Dark mode"} <Icon n={dark ? "sun" : "moon"} size={20} />
               </button>

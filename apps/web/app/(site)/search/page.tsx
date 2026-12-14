@@ -1,6 +1,6 @@
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Grid } from "@/components/AppTile";
 import { DevGrid, type DevLite } from "@/components/DevTile";
 import { SearchFilters, type SearchType } from "@/components/SearchFilters";

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { abs, breadcrumbSchema } from "@/lib/seo";
-import Link from "next/link";
+import Link from "@/components/Link";
 
 export const metadata: Metadata = { alternates: { canonical: "/about" }, description: "How GetFoss finds, checks and lists free open-source apps from GitHub releases.", title: "About" };
 

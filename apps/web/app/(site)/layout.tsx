@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Sidebar } from "@/components/Sidebar";
 import { Header } from "@/components/Header";
 import { ToTop } from "@/components/ToTop";
@@ -8,6 +8,7 @@ import { siteSchema } from "@/lib/seo";
 import { SITE } from "@/lib/site";
 import { Analytics } from "@/components/Analytics";
 import { StarPrompt } from "@/components/StarPrompt";
+import { Translator } from "@/components/Translator";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -23,6 +24,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       </main>
       <MobileNav />
       <ToTop />
+      <Translator />
       <Analytics />
       {SITE.repo && <StarPrompt repo={SITE.repo} />}
     </>

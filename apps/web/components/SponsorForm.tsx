@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import { CURRENCIES, type Currency } from "@getfoss/shared/sponsor";

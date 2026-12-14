@@ -6,7 +6,7 @@ import { adsAllowed } from "@/lib/ads";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { LicenseShield } from "@/components/LicenseShield";
 import { Icon } from "@/components/Icon";
 import { GhError, getIcon, getInstallCommands, getPlayPackage, getScreenshots, pickAsset, type Asset } from "@/lib/github";
@@ -135,7 +135,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
       />
       {app.license && adsAllowed(app) && <AdSense />}
       <nav className="crumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link><span>/</span><Link href={`/developer/${app.owner}`}>{app.owner}</Link><span>/</span><span className="cur">{app.name}</span>
+        <Link href="/">Home</Link><span>/</span><Link href={`/developer/${app.owner}`}>{app.owner}</Link><span>/</span><span className="cur" translate="no">{app.name}</span>
       </nav>
       <div className="detail">
         <div className="col">
@@ -154,7 +154,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
               <span><Icon n="fork" />{compact(app.forks)}</span>
               <span><Icon n="clock" />{ago(app.pushedAt)}</span>
             </div>
-            <h1>{app.name} <LicenseShield license={app.license} size={24} /></h1>
+            <h1><span translate="no">{app.name}</span> <LicenseShield license={app.license} size={24} /></h1>
             <p className="desc">{app.description || "No description provided."}</p>
             <div className="tags">{app.topics.slice(0, 10).map((t) => <Link key={t} href={`/search?q=${t}`}>{t}</Link>)}</div>
           </article>
@@ -191,7 +191,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
               <dt>License</dt><dd>{app.license ? `Free · Open source (${app.license})` : "No license specified"}</dd>
               <dt>Platforms</dt><dd>{platformNames.length ? platformNames.join(", ") : installs.length ? "Command line" : "Source code"}</dd>
               {playId && (<><dt>Package</dt><dd>{playId}</dd></>)}
-              {app.language && (<><dt>Language</dt><dd>{app.language}</dd></>)}
+              {app.language && (<><dt>Language</dt><dd translate="no">{app.language}</dd></>)}
               {release?.publishedAt && (<><dt>Released</dt><dd>{ago(release.publishedAt)}</dd></>)}
             </dl>
             {held ? (
@@ -261,7 +261,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
                 const row = (
                   <>
                     <Icon n={p} size={22} />
-                    <span className="tx"><b>{PLATFORMS[p].label}</b><span>{a.name}</span></span>
+                    <span className="tx"><b>{PLATFORMS[p].label}</b><span translate="no">{a.name}</span></span>
                     <span className="sz">{bytes(a.size)}</span>
                     <span className="go"><Icon n="download" size={18} /></span>
                   </>
@@ -290,7 +290,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
               <span className="cap">Similar</span>
               {similar.map((s) => (
                 <Link key={s.fullName} href={`/app/${s.owner}/${s.name}`}>
-                  <AppIcon icon={s.icon} name={s.name} platform={appPlatform(s)} className="sim-ic" /><span className="n"><span>{s.name}</span><LicenseShield license={s.license} /></span><small>★ {compact(s.stars)}</small>
+                  <AppIcon icon={s.icon} name={s.name} platform={appPlatform(s)} className="sim-ic" /><span className="n"><span translate="no">{s.name}</span><LicenseShield license={s.license} /></span><small>★ {compact(s.stars)}</small>
                 </Link>
               ))}
             </section>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/Link";
 import { PLATFORMS, PLATFORM_ORDER } from "@/lib/platforms";
 
 export type SearchType = "all" | "apps" | "repos" | "devs" | "cli" | "skills";

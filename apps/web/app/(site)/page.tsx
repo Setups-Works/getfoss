@@ -1,7 +1,7 @@
 import { AdSense } from "@/components/AdSense";
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { JsonLd } from "@/components/JsonLd";
 import { itemListSchema } from "@/lib/seo";
 import { Hero, type Slide } from "@/components/Hero";

@@ -1,11 +1,14 @@
 "use client";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import Link from "@/components/Link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { LogoMark } from "./Sidebar";
 import { compact } from "@/lib/format";
 import { AppIcon } from "./AppIcon";
+import { LanguagePicker } from "./LanguagePicker";
+import { useBarePath, useLocale } from "@/lib/useLocale";
+import { withLocale } from "@/lib/i18n";
 
 interface Hit { owner: string; name: string; icon: string | null; platform: string | null; stars: number; desc: string; version: string | null }
 
@@ -13,7 +16,8 @@ export function Header({ repo }: { repo?: string }) {
   const [stars, setStars] = useState<number | null>(null);
   useEffect(() => { fetch("/api/stars").then((r) => r.json()).then((j) => typeof j.stars === "number" && setStars(j.stars)).catch(() => {}); }, []);
   const router = useRouter();
-  const path = usePathname();
+  const path = useBarePath();
+  const locale = useLocale();
   const [dark, setDark] = useState(false);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
@@ -73,7 +77,7 @@ export function Header({ repo }: { repo?: string }) {
     setDark(!dark);
   };
 
-  const go = (h: Hit) => { setOpen(false); input.current?.blur(); router.push(`/app/${h.owner}/${h.name}`); };
+  const go = (h: Hit) => { setOpen(false); input.current?.blur(); router.push(withLocale(`/app/${h.owner}/${h.name}`, locale)); };
 
   const onKey = (e: React.KeyboardEvent) => {
     if (e.key === "ArrowDown" && hits.length) { e.preventDefault(); setOpen(true); setActive((a) => (a + 1) % hits.length); }
@@ -90,7 +94,7 @@ export function Header({ repo }: { repo?: string }) {
       <form
         ref={box}
         className="search"
-        action="/search"
+        action={withLocale("/search", locale)}
         role="search"
         onSubmit={() => setOpen(false)}
       >
@@ -123,7 +127,7 @@ export function Header({ repo }: { repo?: string }) {
               <li key={h.owner + h.name} role="option" aria-selected={i === active}>
                 <button type="button" className={i === active ? "on" : ""} onMouseEnter={() => setActive(i)} onClick={() => go(h)}>
                   <AppIcon icon={h.icon ?? undefined} name={h.name} platform={h.platform ?? undefined} className="sg-ic" />
-                  <span className="sg-t"><b>{h.name}</b><span>{h.desc || h.owner}</span></span>
+                  <span className="sg-t"><b translate="no">{h.name}</b><span>{h.desc || h.owner}</span></span>
                   <small>★ {compact(h.stars)}</small>
                 </button>
               </li>
@@ -137,6 +141,10 @@ export function Header({ repo }: { repo?: string }) {
         )}
       </form>
       <button className="hbtn" onClick={toggle} aria-label="Toggle dark mode"><Icon n={dark ? "moon" : "sun"} /></button>
+      <label className="hlang" title="Language">
+        <Icon n="web" />
+        <LanguagePicker />
+      </label>
       <Link className="hheart" href="/sponsor" aria-label="Sponsor GetFoss" title="Sponsor GetFoss"><Icon n="heart" /></Link>
       {repo && (
         <a className="gh-star" href={repo} target="_blank" rel="noreferrer" aria-label={`Star GetFoss on GitHub${stars != null ? ` (${stars} stars)` : ""}`}>
