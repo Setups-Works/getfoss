@@ -56,6 +56,17 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .sponsor-bar button:hover{color:var(--text);background:var(--surface-3)}
 .sponsor-bar button svg.i{color:inherit}
 [data-nobar] .sponsor-bar{display:none}
+.sponsor-usage{margin-top:20px;padding:0 4px;font-size:13px;line-height:20px;color:var(--text-2)}
+.sponsor-usage p{margin:0;font-size:13px}
+.sponsor-usage em{margin-right:8px;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--danger)}
+.sponsor-usage dl{margin:12px 0 8px;display:grid;gap:10px}
+.sponsor-usage dl div{display:grid;grid-template-columns:1fr auto;gap:4px}
+.sponsor-usage dd{margin:0;color:var(--text)}
+.sponsor-usage meter{grid-column:1/-1;width:100%;height:4px;appearance:none;border:0;border-radius:999px;overflow:hidden;background:var(--surface-2)}
+.sponsor-usage meter::-webkit-meter-bar{height:4px;border:0;border-radius:999px;background:var(--surface-2)}
+.sponsor-usage meter::-webkit-meter-optimum-value{background:var(--danger);border-radius:999px}
+.sponsor-usage meter::-moz-meter-bar{background:var(--danger);border-radius:999px}
+.sponsor-usage small{font-size:12px}
 header.top{display:flex;align-items:center;gap:16px;height:60px}
 .hbrand{display:none}
 .search{position:relative;flex:1;max-width:640px;height:60px;border-radius:var(--r-btn);background:var(--surface-2);display:flex;align-items:center;gap:12px;padding:0 16px 0 18px;color:var(--text-2);min-width:0}

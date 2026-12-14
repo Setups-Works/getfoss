@@ -43,6 +43,15 @@ export default async function Sponsor() {
             </div>
             <p className="sponsor-fine">GetFoss never sees your card, UPI or bank details. <Link href="/refund">Refund policy</Link></p>
           </div>
+
+          <aside className="sponsor-usage">
+            <p><em>Urgent</em>Our free server limit is almost used up. The site may go offline soon.</p>
+            <dl>
+              <div><dt>Processor time</dt><dd>3h 18m of 4h</dd><meter min={0} max={240} value={198} aria-label="Processor time used" /></div>
+              <div><dt>Origin transfer</dt><dd>6.48 of 10 GB</dd><meter min={0} max={10} value={6.48} aria-label="Origin transfer used" /></div>
+            </dl>
+            <small>As of 14 December 2026 · <a href="/sponsor-usage.png" target="_blank" rel="noopener">See screenshot</a></small>
+          </aside>
         </section>
       </div>
 
