@@ -12,5 +12,5 @@ export async function GET() {
   const stars = owner && name
     ? await getStarCount(owner, name).catch(() => loadRepo(owner, name).then((r) => r.app.stars).catch(() => null))
     : null;
-  return NextResponse.json({ stars }, { headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400" } });
+  return NextResponse.json({ stars }, { headers: { "Cache-Control": "public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400" } });
 }

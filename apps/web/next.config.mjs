@@ -35,6 +35,11 @@ const nextConfig = {
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
         ],
       },
+      // Browsers asked for these on every page view (max-age=0) and made up about a tenth of all requests: let them keep a copy
+      { source: "/icon.svg", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      { source: "/manifest.webmanifest", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+      // Same for the app's release check: five minutes at Vercel's CDN, so no function runs for repeats
+      { source: "/api/releases", headers: [{ key: "Vercel-CDN-Cache-Control", value: "s-maxage=300, stale-while-revalidate=600" }] },
       // The mobile app's read API: Vercel's CDN answers repeats for 5 minutes, so no function runs. Other hosts ignore it.
       { source: "/api/v1/:path((?!ping).*)", headers: [{ key: "Vercel-CDN-Cache-Control", value: "s-maxage=300, stale-while-revalidate=600" }] },
       { source: "/admin/:path*", headers: [{ key: "Content-Security-Policy", value: adminCsp }, { key: "Cross-Origin-Opener-Policy", value: "same-origin" }] },
