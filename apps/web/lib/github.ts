@@ -8,6 +8,11 @@ import { PLATFORMS, type PlatformId, platformsFromAssets } from "./platforms";
 
 const API = "https://api.github.com";
 const ISR = !!process.env.VERCEL;
+/**
+ * Fetch options for data that may be an hour old. "no-store" forces every page that asks to render on each visit; on Vercel
+ * Next's fetch cache is used instead, which lets those pages be cached. Elsewhere nothing is cached, as before.
+ */
+export const FRESH: { cache?: "no-store"; next?: { revalidate: number } } = ISR ? { next: { revalidate: 3600 } } : { cache: "no-store" };
 
 export interface Asset {
   name: string;
@@ -233,7 +238,7 @@ export async function fetchReadme(owner: string, repo: string): Promise<string> 
   if (hit && Date.now() - hit.at < 86_400_000) return hit.body;
   for (const file of ["README.md", "readme.md", "Readme.md", "README.markdown", "README"]) {
     try {
-      const res = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${file}`, { cache: "no-store" });
+      const res = await fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${file}`, FRESH);
       if (res.ok) {
         const body = (await res.text()).slice(0, 120_000);
         cacheSet(key, { at: Date.now(), body });
@@ -318,7 +323,7 @@ const ICON_PATHS = [
 /** For when the file list can't be read (GitHub's anonymous API limit): asks raw.githubusercontent.com directly. */
 async function knownPathIcon(owner: string, repo: string): Promise<string | undefined> {
   const urls = ICON_PATHS.map((p) => `https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${p}`);
-  const found = await Promise.all(urls.map((u) => fetch(u, { method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false)));
+  const found = await Promise.all(urls.map((u) => fetch(u, { method: "HEAD", ...FRESH, signal: AbortSignal.timeout(5000) }).then((r) => r.ok, () => false)));
   return urls[found.indexOf(true)];
 }
 
@@ -397,7 +402,7 @@ async function declaredPackage(owner: string, repo: string): Promise<string | un
   const hit = cacheGet(key);
   if (hit && Date.now() - hit.at < 86_400_000) return hit.body || undefined;
   const ids = await Promise.all(CONFIG_FILES.map((file) =>
-    fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${file}`, { cache: "no-store" })
+    fetch(`https://raw.githubusercontent.com/${owner}/${repo}/HEAD/${file}`, FRESH)
       .then(async (r) => (r.ok ? configPackage(await r.text(), owner, repo) : undefined), () => undefined),
   ));
   const id = ids.find(Boolean);

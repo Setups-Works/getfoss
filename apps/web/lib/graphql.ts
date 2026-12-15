@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { githubToken } from "./auth";
 import { cacheGet, cacheSet } from "./diskcache";
-import { GhError, pickAsset, sha256Of, type App, type Download, type Release } from "./github";
+import { FRESH, GhError, pickAsset, sha256Of, type App, type Download, type Release } from "./github";
 import { PLATFORM_ORDER, type PlatformId } from "./platforms";
 
 /**
@@ -87,7 +87,7 @@ async function gql<T>(query: string, variables: Record<string, unknown> = {}, tt
       method: "POST",
       headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
-      cache: "no-store",
+      ...FRESH,
     });
     if (!res.ok) throw new GhError(res.status, "graphql");
     const j = (await res.json()) as { data?: T; errors?: { type?: string; message: string }[] };

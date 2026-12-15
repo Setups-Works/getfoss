@@ -12,7 +12,9 @@ import { Busy } from "@/components/Busy";
 import { JsonLd } from "@/components/JsonLd";
 import { abs, breadcrumbSchema, ORG_ID } from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600; // built once and kept for an hour; the admin actions revalidate it sooner
+// no page is built ahead of time: each is built on its first visit, then kept (a route without this always runs per request)
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: { params: Promise<{ login: string }> }): Promise<Metadata> {
   const { login } = await params;

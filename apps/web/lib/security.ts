@@ -5,7 +5,7 @@ import { dispatchWorkflow } from "./admin/dispatch";
 import { isBlocked, isHeld } from "./catalog";
 import { cacheGet, cacheSet } from "./diskcache";
 import { getAdvisories } from "./ecosystems";
-import type { RepoAdvisory } from "./github";
+import { FRESH, type RepoAdvisory } from "./github";
 import { enqueue, getRecord, scannerConfigured } from "./scans";
 
 export interface ListedFile { name: string; url: string; sha256?: string }
@@ -43,7 +43,7 @@ async function scorecard(repo: string): Promise<Security["scorecard"]> {
   const hit = cacheGet(key);
   if (hit && Date.now() - hit.at < 86_400_000) return JSON.parse(hit.body);
   try {
-    const res = await fetch(`https://api.securityscorecards.dev/projects/github.com/${repo}`, { cache: "no-store", signal: AbortSignal.timeout(3000) });
+    const res = await fetch(`https://api.securityscorecards.dev/projects/github.com/${repo}`, { ...FRESH, signal: AbortSignal.timeout(3000) });
     if (!res.ok && res.status !== 404) return hit ? JSON.parse(hit.body) : null;
     const j = res.ok ? ((await res.json()) as { score?: number; date?: string }) : null;
     const value = j && typeof j.score === "number" && j.score >= 0 ? { score: j.score, date: (j.date ?? "").slice(0, 10), url: `https://scorecard.dev/viewer/?uri=github.com/${repo}` } : null;

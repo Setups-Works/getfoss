@@ -27,12 +27,14 @@ import { BackButton } from "@/components/BackButton";
 import { Markdown } from "@/components/Markdown";
 import { Expandable } from "@/components/Expandable";
 import { ShareButton } from "@/components/ShareButton";
-import { headers } from "next/headers";
+import { DownloadRows, PrimaryDownload } from "@/components/PlatformFirst";
 import { SITE } from "@/lib/site";
 import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
 import { ago, bytes, compact, isRecent } from "@/lib/format";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 3600; // built once and kept for an hour; the admin actions revalidate it sooner
+// no page is built ahead of time: each is built on its first visit, then kept (a route without this always runs per request)
+export const generateStaticParams = () => [];
 
 export async function generateMetadata({ params }: { params: Promise<{ owner: string; repo: string }> }): Promise<Metadata> {
   const { owner, repo } = await params;
@@ -64,20 +66,8 @@ export async function generateMetadata({ params }: { params: Promise<{ owner: st
   };
 }
 
-/** Which platform to put first: ?p= from the page you came from, else the visitor's own OS. */
-function wantedPlatform(p: string | undefined, ua: string): PlatformId | undefined {
-  if (p && (PLATFORM_ORDER as string[]).includes(p)) return p as PlatformId;
-  if (/iphone|ipad|ipod/i.test(ua)) return "ios";
-  if (/android/i.test(ua)) return "android";
-  if (/windows/i.test(ua)) return "windows";
-  if (/mac os x|macintosh/i.test(ua)) return "macos";
-  if (/linux|x11|cros/i.test(ua)) return "linux";
-  return undefined;
-}
-
-export default async function AppPage({ params, searchParams }: { params: Promise<{ owner: string; repo: string }>; searchParams: Promise<{ p?: string }> }) {
+export default async function AppPage({ params }: { params: Promise<{ owner: string; repo: string }> }) {
   const { owner, repo } = await params;
-  const want = wantedPlatform((await searchParams).p, (await headers()).get("user-agent") ?? "");
   await ensureRuntime();
   if (isBlocked(`${owner}/${repo}`)) notFound();
   let app, release;
@@ -107,9 +97,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
       const a = pickAsset(release.assets, p);
       if (a) perPlatform.push({ p, a });
     }
-    // the platform you came from (or your OS) goes first and becomes the big Download button
-    const i = perPlatform.findIndex((x) => x.p === want);
-    if (i > 0) perPlatform.unshift(...perPlatform.splice(i, 1));
+    // the visitor's own platform is moved to the front in the browser (PlatformFirst), so this page is the same for everyone
   }
   const platform = perPlatform[0]?.p ?? appPlatform(app);
   const used = new Set(perPlatform.map((x) => x.a.name));
@@ -123,6 +111,27 @@ export default async function AppPage({ params, searchParams }: { params: Promis
 
   const platformNames = perPlatform.map((x) => PLATFORMS[x.p].label);
   if (playId && !platformNames.includes(PLATFORMS.android.label)) platformNames.push(PLATFORMS.android.label);
+
+  // one big button and one list row per platform; the browser picks which comes first (PlatformFirst)
+  const order: string[] = perPlatform.map((x) => x.p);
+  const buttons: Record<string, React.ReactNode> = {};
+  const rows: Record<string, React.ReactNode> = {};
+  for (const { p, a } of perPlatform) {
+    const label = `Download for ${PLATFORMS[p].label} (${bytes(a.size)})`;
+    buttons[p] = p === "android"
+      ? <ApkLink className="btn-dl" repo={app.fullName} url={a.url}><Icon n="download" size={20} />{label}</ApkLink>
+      : <a className="btn-dl" href={a.url}><Icon n="download" size={20} />{label}</a>;
+    const row = (
+      <>
+        <Icon n={p} size={22} />
+        <span className="tx"><b>{PLATFORMS[p].label}</b><span translate="no">{a.name}</span></span>
+        <span className="sz">{bytes(a.size)}</span>
+        <span className="go"><Icon n="download" size={18} /></span>
+      </>
+    );
+    const link = { className: "dl-row", "aria-label": `Download for ${PLATFORMS[p].label}` };
+    rows[p] = p === "android" ? <ApkLink repo={app.fullName} url={a.url} {...link}>{row}</ApkLink> : <a href={a.url} {...link}>{row}</a>;
+  }
 
   const schemaPlats = perPlatform.length ? perPlatform.map((x) => x.p) : platformList(app);
   return (
@@ -199,14 +208,8 @@ export default async function AppPage({ params, searchParams }: { params: Promis
                 <Icon n="alert" size={22} />
                 <div><b>Downloads held</b><p>The malware scan flagged a file. See the security checks.</p></div>
               </a>
-            ) : primary?.p === "android" ? (
-              <ApkLink className="btn-dl" repo={app.fullName} url={primary.a.url}>
-                <Icon n="download" size={20} />Download for {PLATFORMS.android.label} ({bytes(primary.a.size)})
-              </ApkLink>
             ) : primary ? (
-              <a className="btn-dl" href={primary.a.url}>
-                <Icon n="download" size={20} />Download for {PLATFORMS[primary.p].label} ({bytes(primary.a.size)})
-              </a>
+              <PrimaryDownload order={order} buttons={buttons} />
             ) : installs.length > 0 ? (
               <>
                 <CopyPrimary cmd={installs[0].cmd} />
@@ -257,20 +260,7 @@ export default async function AppPage({ params, searchParams }: { params: Promis
           {!held && perPlatform.length > 0 && (
             <section className="card pad o3">
               <h2 className="h2" style={{ fontSize: 16, marginBottom: 4 }}>Direct downloads</h2>
-              {perPlatform.map(({ p, a }) => {
-                const row = (
-                  <>
-                    <Icon n={p} size={22} />
-                    <span className="tx"><b>{PLATFORMS[p].label}</b><span translate="no">{a.name}</span></span>
-                    <span className="sz">{bytes(a.size)}</span>
-                    <span className="go"><Icon n="download" size={18} /></span>
-                  </>
-                );
-                const link = { className: "dl-row", "aria-label": `Download for ${PLATFORMS[p].label}` };
-                return p === "android"
-                  ? <ApkLink key={p} repo={app.fullName} url={a.url} {...link}>{row}</ApkLink>
-                  : <a key={p} href={a.url} {...link}>{row}</a>;
-              })}
+              <DownloadRows order={order} rows={rows} />
               {others.length > 0 && (
                 <details className="more">
                   <summary>{others.length} more files</summary>
