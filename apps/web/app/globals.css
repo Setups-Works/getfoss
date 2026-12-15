@@ -579,6 +579,53 @@ details.more summary::-webkit-details-marker{display:none}
 .rep-rank a:hover{color:var(--accent)}
 .rep-rank small{text-align:right;font-size:12px;color:var(--text-2)}
 .rep-none{margin:0;padding:24px 0;text-align:center;font-size:14px;color:var(--text-2)}
+/* report extras: sparklines, highlights, funnel, weekdays, payment table */
+.rep-metrics a{position:relative;overflow:hidden}
+.rep-spark{width:100%;height:28px;margin-top:6px;color:var(--accent);opacity:.55}
+.rep-metrics a[aria-current] .rep-spark{opacity:1}
+.rep-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.rep-ins .card{display:flex;flex-direction:column;gap:2px;padding:16px 18px;min-width:0}
+.rep-ins span{font-size:13px;color:var(--text-2)}
+.rep-ins b{font-size:22px;line-height:30px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rep-ins small{font-size:12px;color:var(--text-2)}
+.rep-funnel{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:16px}
+.rep-funnel li{display:flex;flex-direction:column;gap:6px}
+.rep-funnel li>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.rep-funnel b{font-size:18px;font-variant-numeric:tabular-nums}
+.rep-funnel .bar{height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.rep-funnel .bar i{display:block;height:100%;border-radius:999px;background:var(--accent)}
+.rep-funnel li:last-child .bar i{background:var(--success)}
+.rep-funnel small{font-size:12px;color:var(--text-2)}
+.rep-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:end;margin-top:8px}
+.rep-week div{display:flex;flex-direction:column;align-items:center;gap:6px}
+.rep-week b{font-size:12px;font-weight:600;color:var(--text-2);font-variant-numeric:tabular-nums}
+.rep-week span{display:flex;align-items:flex-end;width:100%;height:110px;border-radius:8px;background:var(--surface-2);overflow:hidden}
+.rep-week i{display:block;width:100%;min-height:2px;background:color-mix(in srgb,var(--accent) 45%,transparent)}
+.rep-week .peak i{background:var(--accent)}
+.rep-week .peak b{color:var(--text)}
+.rep-week small{font-size:12px;color:var(--text-2)}
+.rep-money{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.rep-money .card{display:flex;flex-direction:column;gap:4px}
+.rep-money span{font-size:14px;font-weight:600;color:var(--text-2)}
+.rep-money ul{list-style:none;margin:4px 0;padding:0;display:flex;flex-wrap:wrap;gap:4px 20px}
+.rep-money li{font-size:36px;line-height:44px;font-weight:700;font-variant-numeric:tabular-nums}
+.rep-money li small{font-size:13px;font-weight:600;color:var(--text-2);margin-left:6px}
+.rep-money .none{color:var(--text-3)}
+.rep-money small{font-size:13px;color:var(--text-2)}
+.rep-tbl{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.rep-tbl th{text-align:left;font-size:12px;font-weight:600;color:var(--text-2);padding:0 8px 8px}
+.rep-tbl td{padding:10px 8px;border-top:1px solid var(--surface-2);vertical-align:top}
+.rep-tbl .n{text-align:right;white-space:nowrap}
+.rep-tbl th.n{text-align:right}
+.rep-tbl code{font-size:12px;color:var(--text-2);overflow-wrap:anywhere}
+.rep-tbl small{display:block;font-size:12px;color:var(--text-2)}
+.rep-scroll{overflow-x:auto;margin:0 -8px}
+.rep-pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--surface-2);color:var(--text-2);white-space:nowrap}
+.rep-pill.ok{background:color-mix(in srgb,var(--success) 16%,transparent);color:var(--success)}
+.rep-pill.warn{background:color-mix(in srgb,#E5A00D 18%,transparent);color:#B7791F}
+.rep-pill.bad{background:color-mix(in srgb,var(--danger) 16%,transparent);color:var(--danger)}
+.rep-note{margin:12px 0 0;font-size:13px;color:var(--text-2)}
+@media (max-width:760px){.rep-money li{font-size:30px;line-height:38px}.rep-week span{height:80px}}
 .adm-limit{margin-top:14px}
 .adm-limit>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:14px;flex-wrap:wrap}
 .adm-limit span{color:var(--text-2)}

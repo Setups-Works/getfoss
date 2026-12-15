@@ -37,6 +37,23 @@ function Change({ now, before }: { now: number; before?: number }) {
   return <small className={pct > 0 ? "up" : "down"}>{pct > 0 ? "▲" : "▼"} {Math.abs(pct)}% vs previous</small>;
 }
 
+/** A share as "12.5%", or a dash when there is nothing to divide by. */
+export const pct = (n: number, of: number) => (of ? `${((n / of) * 100).toFixed(1)}%` : "—");
+/** A plain ratio such as pages per visitor. */
+export const per = (n: number, of: number) => (of ? (n / of).toLocaleString(undefined, { maximumFractionDigits: 1 }) : "—");
+
+/** The shape of a metric over the period, drawn behind the number of its tile. */
+function Spark({ values }: { values: number[] }) {
+  const max = Math.max(...values, 0);
+  if (values.length < 2 || !max) return null;
+  const points = values.map((v, i) => `${((i / (values.length - 1)) * 100).toFixed(1)},${(28 - 2 - (v / max) * 24).toFixed(1)}`).join(" ");
+  return (
+    <svg className="rep-spark" viewBox="0 0 100 28" preserveAspectRatio="none" aria-hidden="true">
+      <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.8" vectorEffect="non-scaling-stroke" strokeLinejoin="round" strokeLinecap="round" />
+    </svg>
+  );
+}
+
 /** Tiles that choose what the chart shows. */
 export function Metrics({ metrics, on, base, days }: { metrics: Metric[]; on: string; base: string; days: number }) {
   return (
@@ -46,6 +63,7 @@ export function Metrics({ metrics, on, base, days }: { metrics: Metric[]; on: st
           <span>{m.label}</span>
           <b>{m.total.toLocaleString()}</b>
           <Change now={m.total} before={m.before} />
+          <Spark values={m.values} />
         </Link>
       ))}
     </nav>
@@ -105,3 +123,67 @@ export function DailyChart({ metrics, on, dates: range, empty = "Nothing was cou
     </section>
   );
 }
+
+/** Numbers worked out from the others: rates, shares, bests. */
+export function Insights({ items }: { items: { label: string; value: string; note?: string }[] }) {
+  return (
+    <section className="rep-ins" aria-label="Highlights">
+      {items.map((i) => (
+        <div key={i.label} className="card">
+          <span>{i.label}</span>
+          <b title={i.value}>{i.value}</b>
+          {i.note && <small>{i.note}</small>}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** Each step as a bar of the first one, with how many carried on from the step before. */
+export function Funnel({ steps }: { steps: { label: string; value: number; note?: string }[] }) {
+  const top = Math.max(1, steps[0]?.value ?? 0);
+  return (
+    <ol className="rep-funnel">
+      {steps.map((s, i) => (
+        <li key={s.label}>
+          <div><span>{s.label}</span><b>{s.value.toLocaleString()}</b></div>
+          <div className="bar"><i style={{ width: s.value ? `${Math.max(1.5, (s.value / top) * 100)}%` : 0 }} /></div>
+          <small>{i === 0 ? s.note : `${pct(s.value, steps[i - 1].value)} of the step before${s.note ? ` · ${s.note}` : ""}`}</small>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+const WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+
+/** Totals per day of the week from a daily series (dates are YYYY-MM-DD, UTC). */
+export function byWeekday(dates: string[], values: number[]) {
+  const out = Array<number>(7).fill(0);
+  dates.forEach((d, i) => { out[(new Date(`${d}T00:00:00Z`).getUTCDay() + 6) % 7] += values[i] ?? 0; });
+  return out;
+}
+
+/** Seven columns, one per day of the week; the busiest is highlighted. */
+export function Weekdays({ values, title }: { values: number[]; title: string }) {
+  const max = Math.max(...values, 0);
+  return (
+    <section className="card pad rep-card">
+      <h2 className="h2">{title}</h2>
+      {max ? (
+        <div className="rep-week">
+          {values.map((v, i) => (
+            <div key={WEEK[i]} className={v === max ? "peak" : undefined}>
+              <b>{v.toLocaleString()}</b>
+              <span><i style={{ height: `${(v / max) * 100}%` }} /></span>
+              <small>{WEEK[i]}</small>
+            </div>
+          ))}
+        </div>
+      ) : <p className="rep-none">Nothing yet.</p>}
+    </section>
+  );
+}
+
+/** The biggest entry of a ranked list as text. */
+export const topOf = (rows: [string, number][]) => rows[0]?.[0] ?? "—";

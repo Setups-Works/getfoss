@@ -194,6 +194,12 @@ export interface RepoAdvisory {
   vulnerabilities: { patched_versions: string | null }[] | null;
 }
 
+/** A repo's live star count. The catalog and ecosyste.ms can be weeks behind, so GetFoss's own button asks GitHub (one call an hour). */
+export async function getStarCount(owner: string, repo: string): Promise<number> {
+  const r = await gh<{ stargazers_count: number }>(`/repos/${owner}/${repo}`, 3600, true);
+  return r.stargazers_count;
+}
+
 /** How often GitHub has served the APKs of each release, newest release first. */
 export async function getApkDownloads(owner: string, repo: string): Promise<{ tag: string; count: number }[]> {
   const list = await gh<{ tag_name: string; assets: { name: string; download_count: number }[] }[]>(`/repos/${owner}/${repo}/releases?per_page=30`, 600, true);
