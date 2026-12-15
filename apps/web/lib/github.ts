@@ -7,6 +7,7 @@ import { cacheGet, cacheSet } from "./diskcache";
 import { PLATFORMS, type PlatformId, platformsFromAssets } from "./platforms";
 
 const API = "https://api.github.com";
+const ISR = !!process.env.VERCEL;
 
 export interface Asset {
   name: string;
@@ -58,9 +59,11 @@ async function gh<T>(path: string, revalidate = 3600, anonymous = false): Promis
         Accept: "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(hit?.etag ? { "If-None-Match": hit.etag } : {}),
+        ...(hit?.etag && !ISR ? { "If-None-Match": hit.etag } : {}),
       },
-      cache: "no-store",
+      // On Vercel the disk cache dies with each function instance, and "no-store" made every page that asks GitHub render on every
+      // visit. Next's own fetch cache keeps the answer for `revalidate` seconds across instances and lets those pages be cached.
+      ...(ISR ? { next: { revalidate } } : { cache: "no-store" as const }),
     });
   } catch (e) {
     if (hit) return JSON.parse(hit.body) as T;

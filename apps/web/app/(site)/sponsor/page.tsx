@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { JsonLd } from "@/components/JsonLd";
 import Link from "@/components/Link";
 import { RazorpayButton } from "@/components/RazorpayButton";
@@ -7,12 +6,10 @@ import { SponsorForm } from "@/components/SponsorForm";
 import { razorpayKeys } from "@/lib/razorpay";
 import { abs, breadcrumbSchema } from "@/lib/seo";
 
-export const dynamic = "force-dynamic"; // the default currency follows the visitor's country
+export const revalidate = 3600; // cached: the form picks the currency from the visitor's time zone in the browser, so no server run per visit
 export const metadata: Metadata = { alternates: { canonical: "/sponsor" }, description: "Sponsor the server and web hosting of GetFoss, the free directory of open-source apps, with a one-time payment.", title: "Sponsor" };
 
 export default async function Sponsor() {
-  const h = await headers();
-  const country = (h.get("cf-ipcountry") || h.get("x-vercel-ip-country") || h.get("cloudfront-viewer-country") || "").toUpperCase();
   return (
     <article className="prose sponsor-page">
       <JsonLd data={[{ "@context": "https://schema.org", "@type": "WebPage", name: "Sponsor GetFoss", url: abs("/sponsor") }, breadcrumbSchema([{ name: "Home", path: "/" }, { name: "Sponsor", path: "/sponsor" }])]} />
@@ -22,7 +19,7 @@ export default async function Sponsor() {
         <section>
           <h2>Choose a currency and amount</h2>
           <div data-sponsor="Amount form">
-            <SponsorForm country={country} ready={!!razorpayKeys()} />
+            <SponsorForm country="" ready={!!razorpayKeys()} />
           </div>
         </section>
 
