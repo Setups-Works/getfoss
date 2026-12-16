@@ -9,11 +9,15 @@ import { getSettings, subscribeSettings } from "./settings";
 export type Translate = (text: string) => string;
 
 const STORED = 3000;
+/** How many times a failed batch is asked again before it is left in English for the session. */
+const MAX_RETRIES = 3;
 let lang = "en";
 let known = new Map<string, string>();
 const waiting = new Set<string>();
-/** asked for and not answered yet, or failed: not asked again until the language changes */
+/** asked for and not answered yet, or failed and not yet due for a retry: not asked again until the language changes */
 const asked = new Set<string>();
+/** how many times a text has failed, in the current language */
+const retries = new Map<string, number>();
 let timer: ReturnType<typeof setTimeout> | undefined;
 const listeners = new Set<() => void>();
 
@@ -65,12 +69,42 @@ async function send() {
       body: texts.map((t) => `q=${encodeURIComponent(t)}`).join("&"),
     });
     const out: unknown = await res.json();
-    if (from !== lang || !res.ok || !Array.isArray(out) || out.length !== texts.length) return;
-    texts.forEach((t, i) => known.set(t, String(out[i])));
-    Storage.setItemSync(`tr:${lang}`, JSON.stringify([...known].slice(-STORED)));
-    changed();
+    if (from !== lang) return;
+    if (res.ok && Array.isArray(out) && out.length === texts.length) {
+      texts.forEach((t, i) => {
+        known.set(t, String(out[i]));
+        retries.delete(t);
+      });
+      Storage.setItemSync(`tr:${lang}`, JSON.stringify([...known].slice(-STORED)));
+      changed();
+      return;
+    }
   } catch {
-    // offline: left in English
+    if (from !== lang) return;
+  }
+  retry(texts);
+}
+
+/**
+ * A batch that failed, from a bad response or offline, is asked again a few
+ * times with backoff before it is left in English for the session: one
+ * request to a blocked or flaky host should not pin every string to English
+ * until the language is changed.
+ */
+function retry(texts: string[]) {
+  for (const text of texts) {
+    const tries = (retries.get(text) ?? 0) + 1;
+    retries.set(text, tries);
+    if (tries > MAX_RETRIES) continue;
+    const to = lang;
+    setTimeout(() => {
+      // still waiting on an answer for the same language: stays marked
+      // `asked`, just queued again, so a second translateLine() call for
+      // it in the meantime does not start a duplicate request.
+      if (to !== lang || !asked.has(text)) return;
+      waiting.add(text);
+      timer ??= setTimeout(send, 40);
+    }, 2 ** tries * 1000);
   }
 }
 
@@ -79,6 +113,7 @@ function load() {
   lang = getSettings().lang;
   waiting.clear();
   asked.clear();
+  retries.clear();
   try {
     known = new Map(JSON.parse(Storage.getItemSync(`tr:${lang}`) ?? "[]"));
   } catch {
