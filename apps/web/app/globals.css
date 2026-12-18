@@ -121,6 +121,15 @@ header.top{display:flex;align-items:center;gap:16px;height:60px}
 .slide h1,.slide h3{font:600 clamp(20px,2.4vw,30px)/1.35 var(--font);margin:14px 0 clamp(18px,2.5vw,32px)}
 .slide-top{display:flex;align-items:center;gap:12px}
 .slide-logo{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#fff}
+.slide-img{width:56px;height:56px;border-radius:14px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.slide.light{color:#16301F}
+.slide.light .over{color:#2E6B49;font-weight:600}
+.slide.light .slide-connect{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:-6px 0 clamp(16px,2vw,24px);font-size:13px;font-weight:600;color:#2E6B49}
+.slide-connect b.chip.sm{height:26px;padding:0 10px;font-size:12px;font-weight:600;background:#fff;color:#1F4D33;border:1px solid rgba(31,107,69,.25)}
+.sbtn{background:#1F6B45;color:#fff}
+.slide.light span[style]{border-color:rgba(31,107,69,.08)!important}
+.slide-tags{list-style:none;margin:-10px 0 clamp(16px,2vw,24px);padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.slide-tags li.chip.sm{height:30px;padding:0 12px;font-size:13px;font-weight:600;background:rgba(31,107,69,.14);color:#1F4D33}
 .sbtn{display:inline-block;background:#fff;color:#000;font:600 clamp(14px,1.3vw,17px)/24px var(--font);padding:clamp(14px,1.8vw,22px) clamp(20px,2.4vw,34px);border-radius:12px}
 .arrows{position:absolute;right:20px;bottom:20px;display:flex;gap:12px;z-index:2}
 .arrows button{width:clamp(44px,4vw,60px);height:clamp(44px,4vw,60px);border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 4px 16px rgba(0,0,0,.08)}
@@ -248,6 +257,11 @@ details.more summary::-webkit-details-marker{display:none}
   .gh-star:not(:has(b)){padding:0 12px}
   .hero{margin-top:16px;border-radius:14px}
   .arrows{right:12px;bottom:12px}
+  .hero{height:400px}
+  .slide-c{padding-bottom:84px}
+  .slide-tags{flex-wrap:nowrap;overflow:hidden}
+  .slide-tags li:nth-child(n+4){display:none}
+  .slide-top .over{font-size:12px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .app-tile{padding:14px 10px 12px}
   .app-tile .ic{width:60px;height:60px;border-radius:14px}

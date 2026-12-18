@@ -3,8 +3,9 @@ import Link from "@/components/Link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { LogoMark } from "./Sidebar";
+import { AppIcon } from "./AppIcon";
 
-export interface Slide { over: string; title: string; cta: string; href: string; bg: string; logo?: boolean }
+export interface Slide { over: string; title: string; cta: string; href: string; bg: string; logo?: boolean; img?: string; light?: boolean; connect?: { label: string; items: string[] }; tags?: string[] }
 
 export function Hero({ slides }: { slides: Slide[] }) {
   const root = useRef<HTMLElement>(null);
@@ -15,7 +16,7 @@ export function Hero({ slides }: { slides: Slide[] }) {
   const start = useRef<{ x: number; y: number; id: number } | null>(null);
   const moved = useRef(false); // true once a drag passed the click threshold
   const n = slides.length;
-  const main = slides.findIndex((s) => !s.logo); // the slide that carries the page's h1
+  const main = slides.findIndex((s) => !s.logo && !s.img); // the slide that carries the page's h1
 
   useEffect(() => {
     const f = () => {
@@ -91,16 +92,22 @@ export function Hero({ slides }: { slides: Slide[] }) {
         style={{ transform: `translateX(${-i * (w + 16) + dx}px)`, transition: dragging ? "none" : undefined }}
       >
         {slides.map((s, k) => (
-          <div key={k} className={"slide" + (k === i ? " on" : "")} style={{ width: w, background: s.bg }} aria-hidden={k !== i}>
+          <div key={k} className={"slide" + (k === i ? " on" : "") + (s.light ? " light" : "")} style={{ width: w, background: s.bg }} aria-hidden={k !== i}>
             <span style={{ position: "absolute", right: -80, top: -60, width: 520, height: 520, borderRadius: "50%", border: "70px solid rgba(255,255,255,.08)" }} />
             <span style={{ position: "absolute", right: 120, bottom: -160, width: 340, height: 340, borderRadius: "50%", background: "rgba(0,0,0,.08)" }} />
             <div className="slide-c">
-              {s.logo ? (
+              {s.img ? (
+                <div className="slide-top"><AppIcon className="slide-img" icon={s.img} name={s.over} /><span className="over">{s.over}</span></div>
+              ) : s.logo ? (
                 <div className="slide-top"><span className="slide-logo"><LogoMark size={28} /></span><span className="over">{s.over}</span></div>
               ) : (
                 <span className="over">{s.over}</span>
               )}
               {k === main ? <h1>{s.title}</h1> : <h3>{s.title}</h3>}
+              {s.tags && <ul className="slide-tags">{s.tags.map((t) => <li key={t} className="chip sm">{t}</li>)}</ul>}
+              {s.connect && (
+                <div className="slide-connect"><span>{s.connect.label}</span>{s.connect.items.map((t) => <b key={t} className="chip sm">{t}</b>)}</div>
+              )}
               <Link className="sbtn" href={s.href} draggable={false} tabIndex={k === i ? 0 : -1}>{s.cta}</Link>
             </div>
           </div>
