@@ -42,7 +42,11 @@ export async function loadReleases(owner: string, repo: string, n = 100): Promis
 async function latestRelease(owner: string, repo: string): Promise<Release | null> {
   const list = await loadReleases(owner, repo, 10).catch(() => []); // few: parsing 100 costs too much CPU
   const version = catalogGet(`${owner}/${repo}`)?.version;
-  return list.find((r) => r.tag === version) ?? list.find((r) => !r.prerelease) ?? null;
+  const pick = list.find((r) => r.tag === version) ?? list.find((r) => !r.prerelease) ?? null;
+  if (!pick || pick.body) return pick;
+  // the index has no notes for this release (it lags, or does not know the repo): one cached call asks GitHub for them
+  const live = await getLatestRelease(owner, repo, 3600, true);
+  return live && live.tag === pick.tag ? { ...pick, body: live.body, publishedAt: pick.publishedAt || live.publishedAt } : pick;
 }
 
 /**
