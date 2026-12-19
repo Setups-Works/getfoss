@@ -21,6 +21,12 @@ Created by **[Nitheesh Rajendran](https://github.com/nitheeshdr)** &nbsp;·&nbsp
 
 </div>
 
+<div align="center">
+
+<a href="https://trendshift.io/repositories/405761?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-405761" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/405761/daily?language=TypeScript" alt="Setups-Works%2Fgetfoss | Trendshift" width="250" height="55"/></a>
+
+</div>
+
 ## About
 
 GetFoss makes free software easy to find and safe to download. It reads public GitHub data (repositories, releases, READMEs) and turns it into an app-store experience: browse by platform, see icons and screenshots, and download the developer's own release file. GetFoss hosts no files and sits between nobody: if a project publishes a release, you get its real download link.
