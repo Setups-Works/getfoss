@@ -757,6 +757,7 @@ details.more summary::-webkit-details-marker{display:none}
 .sponsor input:focus-visible{outline:2px solid var(--pink)}
 .sponsor-pay{display:flex;align-items:center;justify-content:center;gap:8px;min-height:56px;border-radius:12px;background:#C2185B;color:#fff;font-weight:600;font-size:16px}
 .sponsor-pay:hover{filter:brightness(1.08)}
+.sponsor-pay.stripe{background:#635BFF}
 .sponsor-pay:disabled{opacity:.6;cursor:default;filter:none}
 .sponsor-ic{color:var(--pink)}
 .sponsor-hosted{min-height:40px}

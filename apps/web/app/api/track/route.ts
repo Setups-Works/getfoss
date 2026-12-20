@@ -6,7 +6,7 @@ import { parseDownload } from "@/lib/downloads";
 
 export const dynamic = "force-dynamic";
 
-const SPONSOR_OPTIONS = ["Razorpay button", "Buy Me a Coffee", "Amount form"];
+const SPONSOR_OPTIONS = ["Razorpay button", "Buy Me a Coffee", "Amount form", "Stripe card"];
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|monitor|uptime|curl|wget|python|axios|go-http/i;
 const clip = (s: unknown, n: number) => (typeof s === "string" ? s.slice(0, n) : "");
 

@@ -13,6 +13,6 @@ missing = [n for n in names if not os.environ.get(n)]
 if missing: sys.exit("Not set in the env file: " + ", ".join(missing))
 print("Uploading: " + ", ".join(names), file=sys.stderr)
 # the Sponsor page is optional: uploaded only when set
-names += [n for n in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET") if os.environ.get(n)]
+names += [n for n in ("RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET", "RAZORPAY_WEBHOOK_SECRET", "STRIPE_SECRET_KEY", "STRIPE_WEBHOOK_SECRET") if os.environ.get(n)]
 print(json.dumps({n: os.environ[n] for n in names}))
 ' | ${WRANGLER:-npx wrangler} secret bulk
