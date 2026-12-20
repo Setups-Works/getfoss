@@ -358,6 +358,7 @@ details.more summary::-webkit-details-marker{display:none}
 .star-pop p{font-size:15px;line-height:1.55;margin-bottom:12px}
 .star-pop p b{color:var(--text);font-weight:600}
 .star-pop .btn-dl,.star-pop .btn-2{width:100%;margin-top:0}
+.star-pop .btn-ig{text-decoration:none}
 .star-x{position:absolute;top:12px;right:12px;width:36px;height:36px}
 .star-ic{display:grid;place-items:center;width:72px;height:72px;border-radius:50%;background:linear-gradient(145deg,#FFD05A,#E8930C);color:#fff}
 .star-n{display:inline-flex;align-items:center;gap:4px;margin-left:10px;padding:2px 10px;border-radius:999px;background:rgba(255,255,255,.2);font-size:14px}

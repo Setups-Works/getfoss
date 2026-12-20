@@ -4,6 +4,7 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { Splash } from "@/components/Splash";
+import { WelcomeSheet } from "@/components/WelcomeSheet";
 import "@/lib/settings"; // applies the saved light/dark choice at startup
 import { startCounting } from "@/lib/stats";
 import { useTheme } from "@/lib/theme";
@@ -35,6 +36,7 @@ export default function RootLayout() {
         </NativeTabs.Trigger>
       </NativeTabs>
       <Splash />
+      <WelcomeSheet />
     </ThemeProvider>
   );
 }

@@ -69,6 +69,16 @@ export function StarPrompt({ repo }: { repo: string }) {
         <a className="btn-dl" href={repo} target="_blank" rel="noreferrer" onClick={() => { remember("starred"); setOpen(false); }}>
           <Icon n="github" size={20} />Star on GitHub{stars !== null && <span className="star-n"><Icon n="star" filled size={14} />{compact(stars)}</span>}
         </a>
+        <a className="btn-2 btn-ig" href="https://instagram.com/nitheesh.rajendran" target="_blank" rel="noreferrer">
+          <svg width="26" height="26" viewBox="0 0 96 96" aria-hidden="true">
+            <defs><linearGradient id="gf-ig" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stopColor="#FFC107" /><stop offset=".3" stopColor="#F47133" /><stop offset=".6" stopColor="#DD2A7B" /><stop offset="1" stopColor="#515BD4" /></linearGradient></defs>
+            <rect width="96" height="96" rx="24" fill="url(#gf-ig)" />
+            <rect x="22" y="22" width="52" height="52" rx="15" fill="none" stroke="#fff" strokeWidth="6" />
+            <circle cx="48" cy="48" r="12" fill="none" stroke="#fff" strokeWidth="6" />
+            <circle cx="64" cy="32" r="3.5" fill="#fff" />
+          </svg>
+          Follow on Instagram
+        </a>
         <button type="button" className="btn-2" onClick={later}>Maybe later</button>
       </div>
     </div>,
