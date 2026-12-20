@@ -45,7 +45,7 @@ async function latestRelease(owner: string, repo: string): Promise<Release | nul
   const pick = list.find((r) => r.tag === version) ?? list.find((r) => !r.prerelease) ?? null;
   if (!pick || pick.body) return pick;
   // the index has no notes for this release (it lags, or does not know the repo): one cached call asks GitHub for them
-  const live = await getLatestRelease(owner, repo, 3600, true);
+  const live = await getLatestRelease(owner, repo, 3600, true, true);
   return live && live.tag === pick.tag ? { ...pick, body: live.body, publishedAt: pick.publishedAt || live.publishedAt } : pick;
 }
 

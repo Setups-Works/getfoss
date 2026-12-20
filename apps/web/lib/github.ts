@@ -53,7 +53,7 @@ export class GhError extends Error {
  *  - stale entry: conditional request (If-None-Match); a 304 is free and does not count against the rate limit
  *  - rate limited / GitHub down: serve the stale copy instead of failing
  */
-async function gh<T>(path: string, revalidate = 3600, anonymous = false): Promise<T> {
+async function gh<T>(path: string, revalidate = 3600, anonymous = false, cacheable = false): Promise<T> {
   const hit = cacheGet(path);
   if (hit && Date.now() - hit.at < revalidate * 1000) return JSON.parse(hit.body) as T;
   const token = anonymous ? undefined : await githubToken();
@@ -68,7 +68,8 @@ async function gh<T>(path: string, revalidate = 3600, anonymous = false): Promis
       },
       // On Vercel the disk cache dies with each function instance, and "no-store" made every page that asks GitHub render on every
       // visit. Next's own fetch cache keeps the answer for `revalidate` seconds across instances and lets those pages be cached.
-      ...(ISR ? { next: { revalidate } } : { cache: "no-store" as const }),
+      // cacheable: called while a statically cached page renders, where "no-store" makes Next fail the page with a 500
+      ...(ISR || cacheable ? { next: { revalidate } } : { cache: "no-store" as const }),
     });
   } catch (e) {
     if (hit) return JSON.parse(hit.body) as T;
@@ -175,10 +176,10 @@ export interface Developer {
   blog: string;
 }
 
-export async function getLatestRelease(owner: string, repo: string, revalidate = 3600, anonymous = false): Promise<Release | null> {
+export async function getLatestRelease(owner: string, repo: string, revalidate = 3600, anonymous = false, cacheable = false): Promise<Release | null> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const r = await gh<any>(`/repos/${owner}/${repo}/releases/latest`, revalidate, anonymous);
+    const r = await gh<any>(`/repos/${owner}/${repo}/releases/latest`, revalidate, anonymous, cacheable);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const assets: Asset[] = (r.assets ?? []).map((a: any) => ({
       name: a.name,
