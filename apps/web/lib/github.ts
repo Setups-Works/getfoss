@@ -7,7 +7,8 @@ import { cacheGet, cacheSet } from "./diskcache";
 import { PLATFORMS, type PlatformId, platformsFromAssets } from "./platforms";
 
 const API = "https://api.github.com";
-const ISR = !!process.env.VERCEL;
+// Always on: app pages are cached statically on every host, and Next fails a cached page with a 500 if any fetch it makes uses "no-store".
+const ISR = true;
 /**
  * Fetch options for data that may be an hour old. "no-store" forces every page that asks to render on each visit; on Vercel
  * Next's fetch cache is used instead, which lets those pages be cached. Elsewhere nothing is cached, as before.
