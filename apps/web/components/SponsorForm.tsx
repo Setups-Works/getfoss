@@ -20,7 +20,7 @@ const loadCheckout = () =>
 
 const post = (url: string, body: unknown) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) }).then((r) => r.json());
 
-export function SponsorForm({ country, ready, stripeReady }: { country: string; ready: boolean; stripeReady: boolean }) {
+export function SponsorForm({ country, ready }: { country: string; ready: boolean }) {
   const [currency, setCurrency] = useState<Currency>(country && country !== "IN" ? "USD" : "INR");
   const [amount, setAmount] = useState(String(CURRENCIES[currency].presets[1]));
   const [name, setName] = useState("");
@@ -28,14 +28,6 @@ export function SponsorForm({ country, ready, stripeReady }: { country: string; 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
-  const [busyStripe, setBusyStripe] = useState(false);
-
-  // Stripe sends people back here after paying or backing out of its page
-  useEffect(() => {
-    const q = new URLSearchParams(location.search);
-    if (q.has("thanks")) setDone("stripe");
-    else if (q.has("canceled")) setError("The payment was canceled. You haven’t been charged.");
-  }, []);
 
   const pick = (c: Currency) => { setCurrency(c); setAmount(String(CURRENCIES[c].presets[1])); setError(""); };
 
@@ -83,25 +75,12 @@ export function SponsorForm({ country, ready, stripeReady }: { country: string; 
     }
   };
 
-  const payStripe = async () => {
-    setBusyStripe(true);
-    setError("");
-    try {
-      const r = await post("/api/sponsor/stripe", { amount: Number(amount), currency, name, message });
-      if (!r.ok) { setError(r.error); setBusyStripe(false); return; }
-      location.assign(r.url);
-    } catch {
-      setError("Couldn’t start the payment. Check your connection and try again.");
-      setBusyStripe(false);
-    }
-  };
-
   if (done)
     return (
       <div className="card pad sponsor" role="status">
         <span className="sponsor-ic"><Icon n="heart" size={32} /></span>
         <h2>Thank you for sponsoring GetFoss!</h2>
-        <p>{done === "stripe" ? "Your payment went through. A receipt is on its way from Stripe." : <>Your payment went through. Payment id: <code>{done}</code></>}</p>
+        <p>Your payment went through. Payment id: <code>{done}</code></p>
       </div>
     );
 
@@ -133,17 +112,12 @@ export function SponsorForm({ country, ready, stripeReady }: { country: string; 
         <span>Message (optional)</span>
         <input maxLength={200} value={message} onChange={(e) => setMessage(e.target.value)} />
       </label>
-      <button className="sponsor-pay" disabled={busy || busyStripe || !ready}>
+      <button className="sponsor-pay" disabled={busy || !ready}>
         <Icon n="heart" size={20} />{busy ? "Opening…" : `Sponsor ${c.symbol}${amount || 0}`}
       </button>
-      {stripeReady && (
-        <button type="button" className="sponsor-pay stripe" data-sponsor="Stripe card" disabled={busy || busyStripe || !amount} onClick={payStripe}>
-          <Icon n="heart" size={20} />{busyStripe ? "Opening…" : `Pay by card with Stripe ${c.symbol}${amount || 0}`}
-        </button>
-      )}
-      {!ready && <p className="note-box">{stripeReady ? "UPI and net banking aren’t available yet. You can pay by card with Stripe." : "This option isn’t available yet. Please use the Razorpay button or Buy Me a Coffee."}</p>}
+      {!ready && <p className="note-box">This option isn’t available yet. Please use the Razorpay button or Buy Me a Coffee.</p>}
       {error && <p className="sponsor-err" role="alert">{error}</p>}
-      <p className="sponsor-fine">Payments are handled securely by Razorpay or Stripe. GetFoss never sees your card, UPI or bank details. <Link href="/refund">Refund policy</Link></p>
+      <p className="sponsor-fine">Payments are handled securely by Razorpay. GetFoss never sees your card, UPI or bank details. <Link href="/refund">Refund policy</Link></p>
     </form>
   );
 }

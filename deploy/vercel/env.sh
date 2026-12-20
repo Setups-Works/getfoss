@@ -18,6 +18,6 @@ for name in SUPABASE_URL SUPABASE_SECRET_KEY ADMIN_USERS ADMIN_PASSWORD ADMIN_SE
   printf '%s' "${!name}" | ${VERCEL_BIN:-vercel} env add "$name" production --force
 done
 # the Sponsor page is optional: added only when set
-for name in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET STRIPE_SECRET_KEY STRIPE_WEBHOOK_SECRET; do
+for name in RAZORPAY_KEY_ID RAZORPAY_KEY_SECRET RAZORPAY_WEBHOOK_SECRET; do
   [ -z "${!name:-}" ] || printf '%s' "${!name}" | ${VERCEL_BIN:-vercel} env add "$name" production --force
 done

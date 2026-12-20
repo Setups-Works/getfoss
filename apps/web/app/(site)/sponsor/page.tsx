@@ -4,7 +4,6 @@ import Link from "@/components/Link";
 import { RazorpayButton } from "@/components/RazorpayButton";
 import { SponsorForm } from "@/components/SponsorForm";
 import { razorpayKeys } from "@/lib/razorpay";
-import { stripeKey } from "@/lib/stripe";
 import { abs, breadcrumbSchema } from "@/lib/seo";
 
 export const revalidate = 3600; // cached: the form picks the currency from the visitor's time zone in the browser, so no server run per visit
@@ -20,7 +19,7 @@ export default async function Sponsor() {
         <section>
           <h2>Choose a currency and amount</h2>
           <div data-sponsor="Amount form">
-            <SponsorForm country="" ready={!!razorpayKeys()} stripeReady={!!stripeKey()} />
+            <SponsorForm country="" ready={!!razorpayKeys()} />
           </div>
         </section>
 

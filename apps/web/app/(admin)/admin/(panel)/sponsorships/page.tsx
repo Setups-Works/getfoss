@@ -81,7 +81,6 @@ export default async function Sponsorships({ searchParams }: { searchParams: Pro
     <>
       <ReportHead title="Sponsorships" sub={`${days} days to ${dates.at(-1)}`} base={BASE} days={days} metric={metric.id} />
       {!s.track && <p className="adm-warn">Built-in analytics is switched off (Integrations), so visits and clicks are not counted.</p>}
-      {!!process.env.STRIPE_SECRET_KEY && !process.env.STRIPE_WEBHOOK_SECRET && <p className="adm-warn">Stripe payments are not being recorded. Set STRIPE_WEBHOOK_SECRET and add the webhook <code>/api/sponsor/stripe-webhook</code> in Stripe.</p>}
       {!process.env.RAZORPAY_WEBHOOK_SECRET && <p className="adm-warn">Payments are not being recorded. Set RAZORPAY_WEBHOOK_SECRET and add the webhook <code>/api/sponsor/webhook</code> in Razorpay.</p>}
 
       <section className="rep-money" aria-label="Money received">
@@ -115,7 +114,7 @@ export default async function Sponsorships({ searchParams }: { searchParams: Pro
           <Rank rows={clicks} />
           <h2 className="h2" style={{ marginTop: 20 }}>Payments by status</h2>
           <Rank rows={statuses} />
-          {unpaid > 0 && <p className="rep-note">“Started, not paid” means checkout was opened and never finished. Neither Razorpay nor Stripe sends an event for that, so these stay as they are.</p>}
+          {unpaid > 0 && <p className="rep-note">“Started, not paid” means checkout was opened and never finished. Razorpay sends no event for that, so these stay as they are.</p>}
         </section>
         <section className="card pad rep-card">
           <h2 className="h2">Paid, by payment method</h2>
@@ -157,7 +156,7 @@ export default async function Sponsorships({ searchParams }: { searchParams: Pro
           </div>
         )}
       </section>
-      <p className="adm-hint">Totals are captured payments on your Razorpay and Stripe accounts (Stripe ids start with pi_ or cs_) less refunds, before fees; disputed ones are left out. For events other than captured payments, tick them on the webhook in Razorpay: payment.authorized, payment.failed, payment.captured, order.paid, refund.created, refund.processed, refund.failed and payment.dispute.*. Buy Me a Coffee payments are not included: see <a href="https://studio.buymeacoffee.com/dashboard" target="_blank" rel="noreferrer">its dashboard</a>. Signed-in admins and visitors who send Do Not Track are not counted.</p>
+      <p className="adm-hint">Totals are captured payments on your Razorpay account less refunds, before fees; disputed ones are left out. For events other than captured payments, tick them on the webhook in Razorpay: payment.authorized, payment.failed, payment.captured, order.paid, refund.created, refund.processed, refund.failed and payment.dispute.*. Buy Me a Coffee payments are not included: see <a href="https://studio.buymeacoffee.com/dashboard" target="_blank" rel="noreferrer">its dashboard</a>. Signed-in admins and visitors who send Do Not Track are not counted.</p>
     </>
   );
 }
