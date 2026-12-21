@@ -36,9 +36,16 @@ export function siteSchema(): Json {
         url: SITE.url,
         logo: { "@type": "ImageObject", url: abs("/icon.svg"), width: 512, height: 512 },
         description: SITE.tagline,
-        founder: { "@type": "Person", name: "Nitheesh Rajendran", url: "https://github.com/nitheeshdr" },
-        parentOrganization: { "@type": "Organization", name: "Setups Works", url: GH_ORG },
-        sameAs: [GH_ORG, ...(SITE.repo ? [SITE.repo] : [])],
+        // the same IDs setups.works uses, so search engines join the two sites into one entity
+        founder: {
+          "@type": "Person", "@id": "https://setups.works/#founder", name: "Nitheesh Rajendran", url: "https://setups.works/about/nitheesh-rajendran",
+          sameAs: ["https://github.com/nitheeshdr", "https://www.linkedin.com/in/nitheeshdr/", "https://www.wikidata.org/wiki/Q140500455"],
+        },
+        parentOrganization: {
+          "@type": "Organization", "@id": "https://setups.works/#organization", name: "Setups Works", url: "https://setups.works",
+          sameAs: [GH_ORG, "https://www.wikidata.org/wiki/Q140500419"],
+        },
+        sameAs: [GH_ORG, "https://setups.works/products/getfoss", ...(SITE.repo ? [SITE.repo] : [])],
       },
       {
         "@type": "WebSite",
