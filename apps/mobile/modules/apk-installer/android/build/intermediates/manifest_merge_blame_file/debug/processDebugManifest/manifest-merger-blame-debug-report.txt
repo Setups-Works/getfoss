@@ -1,0 +1,40 @@
+1<?xml version="1.0" encoding="utf-8"?>
+2<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+3    package="com.setupsworks.getfoss.installer" >
+4
+5    <uses-sdk android:minSdkVersion="24" />
+5-->INJECTED
+5-->INJECTED
+6
+7    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+7-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:2:3-81
+7-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:2:20-78
+8    <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+8-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:3:3-80
+8-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:3:20-77
+9    <!-- lets the app see which launchable apps are installed, without asking for every package -->
+10    <queries>
+10-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:5:3-10:13
+11        <intent>
+11-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:6:5-9:14
+12            <action android:name="android.intent.action.MAIN" />
+12-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:7:7-59
+12-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:7:15-56
+13
+14            <category android:name="android.intent.category.LAUNCHER" />
+14-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:8:7-67
+14-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:8:17-64
+15        </intent>
+16    </queries>
+17    <!-- names the website, so it can tell that this app is installed -->
+18    <application>
+18-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:12:3-14:17
+19        <meta-data
+19-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:13:5-94
+20            android:name="asset_statements"
+20-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:13:16-47
+21            android:resource="@string/asset_statements" />
+21-->/Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/AndroidManifest.xml:13:48-91
+22    </application>
+23
+24</manifest>

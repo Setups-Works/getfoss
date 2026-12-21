@@ -2,7 +2,7 @@
   "expo": {
     "name": "GetFoss",
     "slug": "getfoss",
-    "version": "2.2.0",
+    "version": "2.3.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "getfoss",
@@ -14,10 +14,6 @@
         "light": "./assets/images/icon.png",
         "dark": "./assets/images/icon-dark.png",
         "tinted": "./assets/images/icon-tinted.png"
-      },
-      "infoPlist": {
-        "NSUserTrackingUsageDescription": "This lets us show ads that are more relevant to you.",
-        "NSAdvertisingAttributionReportEndpoint": "https://postbacks-is.com"
       }
     },
     "android": {
@@ -27,12 +23,7 @@
         "backgroundImage": "./assets/images/android-icon-background.png",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-foreground.png"
-      },
-      "permissions": [
-        "INTERNET",
-        "ACCESS_NETWORK_STATE",
-        "com.google.android.gms.permission.AD_ID"
-      ]
+      }
     },
     "plugins": [
       "expo-router",

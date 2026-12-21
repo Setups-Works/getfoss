@@ -1,0 +1,9 @@
+com.setupsworks.getfoss.installer.apk-installer-pngs-0 /Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/build/generated/res/pngs/debug
+com.setupsworks.getfoss.installer.apk-installer-updated_navigation_xml-1 /Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/build/generated/updated_navigation_xml/debug
+com.setupsworks.getfoss.installer.apk-installer-mergeDebugResources-2 /Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/build/intermediates/incremental/debug/mergeDebugResources/merged.dir
+com.setupsworks.getfoss.installer.apk-installer-mergeDebugResources-3 /Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/build/intermediates/incremental/debug/mergeDebugResources/stripped.dir
+com.setupsworks.getfoss.installer.apk-installer-debug-4 /Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/build/intermediates/merged_res/debug/mergeDebugResources
+com.setupsworks.getfoss.installer.apk-installer-debug-5 /Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/build/intermediates/packaged_res/debug/packageDebugResources
+com.setupsworks.getfoss.installer.apk-installer-debug-6 /Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/debug/res
+com.setupsworks.getfoss.installer.apk-installer-main-7 /Users/nitheeshdr/Downloads/Code/Github-AppStore/getfoss/apps/mobile/modules/apk-installer/android/src/main/res
+gradleHome-0 /Users/nitheeshdr/.gradle

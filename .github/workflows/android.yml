@@ -48,12 +48,7 @@ jobs:
 
       - name: Build
         working-directory: apps/mobile/android
-        env:
-          NODE_ENV: production
-          # LevelPlay ad ids, set under Settings > Secrets and variables > Actions > Variables. Without them the app has no ads.
-          EXPO_PUBLIC_LEVELPLAY_APP_KEY_ANDROID: ${{ vars.LEVELPLAY_APP_KEY_ANDROID }}
-          EXPO_PUBLIC_LEVELPLAY_BANNER_ANDROID: ${{ vars.LEVELPLAY_BANNER_ANDROID }}
-          EXPO_PUBLIC_LEVELPLAY_NATIVE_PLACEMENT: ${{ vars.LEVELPLAY_NATIVE_PLACEMENT }}
+        env: { NODE_ENV: production }
         run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
       - name: Collect the APK

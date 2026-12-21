@@ -5,7 +5,6 @@ import { compact } from "@getfoss/shared/format";
 import { Image } from "expo-image";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { View } from "react-native";
-import { AdNative } from "@/components/AdNative";
 import { Scroll } from "@/components/Scroll";
 import { ActionButton } from "@/components/ActionButton";
 import { Card } from "@/components/Card";
@@ -44,7 +43,6 @@ export default function Developer() {
           </Card>
           <ActionButton primary label="GitHub profile" onPress={() => openLink(d.url)} />
           {d.blog ? <ActionButton label="Website" onPress={() => openLink(/^https?:/i.test(d.blog) ? d.blog : `https://${d.blog}`)} /> : null}
-          <AdNative />
           {data.apps.length > 0 && (
             <>
               <Text style={heading}>Apps on GetFoss</Text>

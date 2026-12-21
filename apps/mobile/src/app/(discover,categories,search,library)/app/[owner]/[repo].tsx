@@ -11,8 +11,6 @@ import { useEffect, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, Share, StyleSheet, View } from "react-native";
 import { Scroll } from "@/components/Scroll";
 import { ActionButton } from "@/components/ActionButton";
-import { AdBanner } from "@/components/AdBanner";
-import { AdNative } from "@/components/AdNative";
 import { AppIcon } from "@/components/AppIcon";
 import { AppTile } from "@/components/AppTile";
 import { Card, Item } from "@/components/Card";
@@ -147,8 +145,6 @@ export default function AppDetail() {
         </ScrollView>
       )}
 
-      <AdBanner />
-
       {release?.notes ? (
         <Card title={`What’s new in ${release.tag}`}>
           <View style={long && !allNotes ? styles.clip : undefined}>
@@ -157,8 +153,6 @@ export default function AppDetail() {
           {long && <Text style={more} onPress={() => setAllNotes(!allNotes)}>{allNotes ? "Show less" : "Read more"}</Text>}
         </Card>
       ) : null}
-
-      <AdNative />
 
       <Section title="Details">
         <Row glyph="tag" label="Version" value={release?.tag ?? app.version ?? "—"} />
@@ -196,8 +190,6 @@ export default function AppDetail() {
           {installs.map((i) => <CopyItem key={i.cmd} cmd={i.cmd} label={i.manager} />)}
         </Card>
       )}
-
-      <AdBanner />
 
       {similar.length > 0 && (
         <View style={{ gap: 12 }}>

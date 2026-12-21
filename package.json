@@ -27,6 +27,7 @@
     "dev": "npm run dev -w @getfoss/web",
     "build": "npm run build -w @getfoss/web",
     "start": "npm run start -w @getfoss/web",
+    "deploy:oracle": "bash deploy/oracle/deploy.sh",
     "ingest": "npm run ingest -w @getfoss/web",
     "scan": "npm run scan -w @getfoss/web --",
     "icons": "npm run icons -w @getfoss/web",

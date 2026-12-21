@@ -6,7 +6,6 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, Share, StyleSheet, View } from "react-native";
-import { openAdsSheet } from "@/components/AdsSheet";
 import { FilterBar } from "@/components/FilterBar";
 import { Scroll } from "@/components/Scroll";
 import { Control, Row, type RowIcon, Section } from "@/components/Section";
@@ -40,7 +39,7 @@ const BLUE = "#0C85FF", GREEN = "#2FA84F", PURPLE = "#8A4FD8", ORANGE = "#E8871E
 
 export default function SettingsScreen() {
   const { c, dark } = useTheme();
-  const { theme, first, accent, links, stats, ads, lang } = useSettings();
+  const { theme, first, accent, links, stats, lang } = useSettings();
   const [cleared, setCleared] = useState(false);
   const [update, setUpdate] = useState<{ text: string; release?: AppRelease }>();
 
@@ -128,7 +127,6 @@ export default function SettingsScreen() {
 
       <Section title="App">
         <Row label="Check for updates" value={update?.text} icon={icon("arrow.down.circle", "system_update", GREEN)} onPress={checkUpdate} />
-        <Row label="Ads" value={ads === "on" ? "On" : "Off"} icon={icon("megaphone", "campaign", ORANGE)} onPress={openAdsSheet} />
         <Row label="Clear image cache" value={cleared ? "Cleared" : undefined} icon={icon("trash", "delete", RED)} onPress={clearCache} />
       </Section>
 
@@ -148,7 +146,7 @@ export default function SettingsScreen() {
         <Row label="Share GetFoss" icon={icon("square.and.arrow.up", "share", GREEN)} onPress={() => void Share.share({ message: `GetFoss: free and open-source apps ${SITE}` })} />
       </Section>
 
-      <Section title="About" note="GetFoss links to each project's own release files and hosts none itself. Ads help keep it free; turn them off under App › Ads.">
+      <Section title="About" note="GetFoss links to each project's own release files and hosts none itself. No ads in this app.">
         <Row label="About GetFoss" icon={icon("info.circle", "info", BLUE)} onPress={() => router.push("/about")} />
         <Row label="Contact" icon={icon("envelope", "mail", GREEN)} onPress={() => openLink(`${SITE}/contact`)} />
         <Row label="Privacy policy" icon={icon("hand.raised", "shield", PURPLE)} onPress={() => openLink(`${SITE}/privacy`)} />
