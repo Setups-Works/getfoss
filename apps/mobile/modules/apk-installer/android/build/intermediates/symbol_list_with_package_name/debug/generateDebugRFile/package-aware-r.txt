@@ -1,2 +1,0 @@
-com.setupsworks.getfoss.installer
-string asset_statements
