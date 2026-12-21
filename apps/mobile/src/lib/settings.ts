@@ -13,6 +13,8 @@ export interface Settings {
   links: LinkPref;
   /** anonymous install and download counts */
   stats: "on" | "off";
+  /** LevelPlay ads, off when the user turns them off */
+  ads: "on" | "off";
   /** a code from the shared LOCALES list */
   lang: string;
 }
@@ -37,6 +39,7 @@ let current: Settings = {
   accent: Object.hasOwn(ACCENTS, accent) ? (accent as AccentName) : "blue",
   links: Storage.getItemSync("links") === "browser" ? "browser" : "app",
   stats: Storage.getItemSync("stats") === "off" ? "off" : "on",
+  ads: Storage.getItemSync("ads") === "off" ? "off" : "on",
   lang: findLocale(Storage.getItemSync("lang"))?.code ?? "en",
 };
 

@@ -4,6 +4,8 @@ import { type PlatformId, PLATFORMS } from "@getfoss/shared/platforms";
 import { Link, router, Stack } from "expo-router";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { AdBanner } from "@/components/AdBanner";
+import { AdNative } from "@/components/AdNative";
 import { Scroll } from "@/components/Scroll";
 import { AppTile } from "@/components/AppTile";
 import { HeaderButton } from "@/components/HeaderButton";
@@ -48,8 +50,15 @@ export default function Discover() {
       {data && (
         <>
           <Row title="Sponsored" apps={data.sponsored} />
+          <AdBanner />
           <Row title="Editor’s picks" apps={data.picks} />
-          {platforms.map((p) => <Row key={p.id} title={PLATFORMS[p.id].label} apps={p.apps} platform={p.id} />)}
+          <AdNative />
+          {platforms.map((p, i) => (
+            <View key={p.id} style={{ gap: 16 }}>
+              <Row title={PLATFORMS[p.id].label} apps={p.apps} platform={p.id} />
+              {i < platforms.length - 1 && (i % 2 === 0 ? <AdBanner /> : <AdNative />)}
+            </View>
+          ))}
         </>
       )}
     </Scroll>
