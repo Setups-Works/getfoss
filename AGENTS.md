@@ -10,6 +10,7 @@ npm run dev        # website, http://localhost:3000 (only one dev server per che
 npm run mobile     # Expo dev server for the app
 npm run typecheck  # type check every workspace
 npm run build      # website production build
+npm run release    # new app version: pushes main and a tag, GitHub publishes the APK (only when asked)
 npm run ingest     # rebuild apps/web/data/catalog.json from GitHub (needs GITHUB_TOKEN)
 ```
 
