@@ -34,9 +34,9 @@ if (git("diff", "--cached", "--name-only")) stop("There are staged changes. Comm
 const APP = ["apps/mobile", "packages/shared", "package.json", "package-lock.json", ".github/workflows/android.yml"];
 const loose = git("status", "--porcelain", "--", ...APP);
 if (loose) stop(`Commit these first, or they will miss the release:\n${loose}`);
-git("fetch", "--quiet", "--tags", "origin");
+git("fetch", "--quiet", "origin", "main");
 if (git("rev-list", "HEAD..origin/main")) stop("GitHub has newer commits on main. Run: git pull --rebase");
-if (git("tag", "-l", tag)) stop(`${tag} already exists`);
+if (git("tag", "-l", tag) || git("ls-remote", "--tags", "origin", tag)) stop(`${tag} already exists`);
 
 const others = git("status", "--porcelain");
 if (others) console.log(`Not included, because they are not committed:\n${others}\n`);
