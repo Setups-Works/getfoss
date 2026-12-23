@@ -11,6 +11,9 @@ export interface Settings {
   track: boolean;       // built-in privacy-friendly analytics (the Analytics page)
 }
 
+/** GetFoss's own AdSense account (public by design). Used when neither the admin panel nor the environment sets one. */
+const ADSENSE_DEFAULT = "ca-pub-6621171335214437";
+
 const DEFAULTS = (): Settings => ({
   ga4: process.env.NEXT_PUBLIC_GA_ID ?? "",
   clarity: process.env.NEXT_PUBLIC_CLARITY_ID ?? "",
@@ -40,6 +43,8 @@ export async function getSettings(): Promise<Settings> {
     const saved = await store.get<Partial<Settings>>("settings");
     if (saved) v = { ...v, ...saved };
   } catch { /* keep defaults */ }
+  // Saving any integration stores a blank AdSense id too, so fall back after merging.
+  if (!v.adsense) v.adsense = ADSENSE_DEFAULT;
   cache = { at: Date.now(), v };
   return v;
 }
