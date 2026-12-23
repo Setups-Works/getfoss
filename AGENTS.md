@@ -40,7 +40,8 @@ Run these from the repository root. There is no test suite or linter. Before cal
 - Web styling lives in `apps/web/app/globals.css`. Use its CSS variables; no UI framework. The app's colours are in `packages/shared/src/theme.ts`: change both together.
 - Installed mobile apps keep calling `/api/v1`, so only add to its responses; never remove or rename fields.
 - Keep `react` and `react-dom` on the version Expo needs (see `overrides` in `package.json`).
-- Ads: only content pages render `<AdSense />`. Never place ads next to download buttons. Restricted topics are filtered in `lib/ads.ts`.
+- Ads: only content pages render `<AdSense />`. Never place ads next to download buttons. Restricted topics are filtered in `packages/shared/src/ads.ts`.
+- App ads (AdMob, banner and native only) go through `apps/mobile/src/lib/ads.ts`. Never import `react-native-google-mobile-ads` anywhere else except for types: it crashes Expo Go, which shows sample ads instead. Only APKs built from a version tag use the real ad units (`EXPO_PUBLIC_ADS` in `android.yml`); never tap live ads.
 - The public Content-Security-Policy in `apps/web/next.config.mjs` is loose because AdSense requires it. Keep the `/admin` policy strict.
 - If you add tracking, cookies or a third-party script, update `apps/web/app/(site)/privacy/page.tsx` to match.
 

@@ -1,5 +1,6 @@
 import { Text } from "@/components/Text";
 import { Icon } from "@/components/Icon";
+import { startAds } from "@/lib/ads";
 import { useTheme } from "@/lib/theme";
 import { radius } from "@getfoss/shared/theme";
 import { Image } from "expo-image";
@@ -43,13 +44,15 @@ export function WelcomeSheet() {
 
   // after the splash has faded away
   useEffect(() => {
-    if (suppressed()) return;
+    if (suppressed()) return void startAds();
     const t = setTimeout(() => setOpen(true), 1600);
     return () => clearTimeout(t);
   }, []);
 
-  const later = () => { Storage.setItemSync(KEY, String(Date.now())); setOpen(false); };
-  const done = (go: () => void) => () => { Storage.setItemSync(KEY, "done"); setOpen(false); go(); };
+  // ads wait for this sheet to go, so Google's consent form never opens on top of it
+  const close = (value: string) => { Storage.setItemSync(KEY, value); setOpen(false); setTimeout(startAds, 600); };
+  const later = () => close(String(Date.now()));
+  const done = (go: () => void) => () => { close("done"); go(); };
 
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={later} statusBarTranslucent>

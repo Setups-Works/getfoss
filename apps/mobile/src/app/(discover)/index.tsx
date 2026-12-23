@@ -2,14 +2,17 @@ import { Text } from "@/components/Text";
 import type { AppSummary, HomeResponse } from "@getfoss/shared/api";
 import { type PlatformId, PLATFORMS } from "@getfoss/shared/platforms";
 import { Link, router, Stack } from "expo-router";
+import { Fragment, useState } from "react";
 import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Scroll } from "@/components/Scroll";
+import { AdNotice } from "@/components/AdNotice";
 import { AppTile } from "@/components/AppTile";
 import { HeaderButton } from "@/components/HeaderButton";
 import { Hero } from "@/components/Hero";
 import { Loading } from "@/components/Loading";
 import { Message } from "@/components/Message";
+import { NativeAdCard } from "@/components/NativeAdCard";
 import { useApi } from "@/lib/api";
 import { useSettings } from "@/lib/settings";
 import { useTheme } from "@/lib/theme";
@@ -36,20 +39,28 @@ export default function Discover() {
   const { data, error, retry } = useApi<HomeResponse>("/api/v1/home");
   const { first } = useSettings(); // the platform chosen in Settings leads
   const { c } = useTheme();
+  const [scrolled, setScrolled] = useState(false); // the last ad is not requested for someone who never scrolls
   const insets = useSafeAreaInsets();
   const android = Platform.OS === "android";
   const settings = <HeaderButton label="Settings" ios="gearshape" android="settings" onPress={() => router.push("/settings")} />;
   const platforms = data ? [...data.platforms].sort((a, b) => Number(b.id === first) - Number(a.id === first)) : [];
   const page = (
-    <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
+    <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page} onScrollBeginDrag={() => setScrolled(true)}>
       {!android && <Stack.Screen options={{ headerRight: () => settings }} />}
       <Hero />
+      <AdNotice />
       {!data && (error ? <Message text={error} onRetry={retry} /> : <Loading />)}
       {data && (
         <>
           <Row title="Sponsored" apps={data.sponsored} />
           <Row title="Editor’s picks" apps={data.picks} />
-          {platforms.map((p) => <Row key={p.id} title={PLATFORMS[p.id].label} apps={p.apps} platform={p.id} />)}
+          {platforms.map((p, i) => (
+            <Fragment key={p.id}>
+              <Row title={PLATFORMS[p.id].label} apps={p.apps} platform={p.id} />
+              {i === 1 && <View style={{ paddingHorizontal: 16 }}><NativeAdCard /></View>}
+            </Fragment>
+          ))}
+          {scrolled && <View style={{ paddingHorizontal: 16 }}><NativeAdCard /></View>}
         </>
       )}
     </Scroll>

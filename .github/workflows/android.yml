@@ -48,7 +48,10 @@ jobs:
 
       - name: Build
         working-directory: apps/mobile/android
-        env: { NODE_ENV: production }
+        env:
+          NODE_ENV: production
+          # real ads only in tagged releases: tapping one while testing is invalid traffic
+          EXPO_PUBLIC_ADS: ${{ startsWith(github.ref, 'refs/tags/') && 'live' || 'test' }}
         run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
 
       - name: Collect the APK

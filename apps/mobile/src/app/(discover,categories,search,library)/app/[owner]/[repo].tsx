@@ -1,5 +1,6 @@
 import { t } from "@/lib/translate";
 import { Text } from "@/components/Text";
+import { adsAllowed } from "@getfoss/shared/ads";
 import type { DetailResponse } from "@getfoss/shared/api";
 import { autoCategories, CATEGORIES } from "@getfoss/shared/categories";
 import { ago, bytes, compact, isRecent } from "@getfoss/shared/format";
@@ -22,6 +23,7 @@ import { LicenseShield } from "@/components/LicenseShield";
 import { Loading } from "@/components/Loading";
 import { Markdown } from "@/components/Markdown";
 import { Message } from "@/components/Message";
+import { NativeAdCard } from "@/components/NativeAdCard";
 import { Row, Section } from "@/components/Section";
 import { SecurityBanner, SecurityCard } from "@/components/SecurityCard";
 import { VersionHistory } from "@/components/VersionHistory";
@@ -46,6 +48,7 @@ export default function AppDetail() {
   const { data, error, retry } = useApi<DetailResponse>(`/api/v1/apps/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
   const [allNotes, setAllNotes] = useState(false);
   const [allFiles, setAllFiles] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const onPhone = useInstalls();
 
   // "Download" tapped on the website (getfoss://app/owner/name?download=1). Any web page can make such a
@@ -76,11 +79,16 @@ export default function AppDetail() {
   // only a file this phone can open becomes the main button
   const mine = Platform.OS === "android" ? downloads.find((d) => d.platform === "android") : undefined;
   const platforms = downloads.map((d) => PLATFORMS[d.platform].label);
+  const showAds = !held && adsAllowed(app);
+  // The first ad goes under the notes. Notes with download links of their own, or none at all, put it above
+  // them instead, where the security card or the screenshots keep it away from the download button.
+  const adAfterNotes = !!release?.notes && !/download/i.test(release.notes);
+  const adBeforeNotes = !adAfterNotes && (!!security || screenshots.length > 0);
   const long = (release?.notes.length ?? 0) > 600;
   const more = { color: c.accent, fontSize: 15, fontWeight: "600" as const, marginTop: 12 };
 
   return (
-    <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
+    <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page} onScrollBeginDrag={() => setScrolled(true)}>
       <Stack.Screen
         options={{
           title: "",
@@ -145,6 +153,8 @@ export default function AppDetail() {
         </ScrollView>
       )}
 
+      {showAds && adBeforeNotes && <NativeAdCard />}
+
       {release?.notes ? (
         <Card title={`What’s new in ${release.tag}`}>
           <View style={long && !allNotes ? styles.clip : undefined}>
@@ -153,6 +163,8 @@ export default function AppDetail() {
           {long && <Text style={more} onPress={() => setAllNotes(!allNotes)}>{allNotes ? "Show less" : "Read more"}</Text>}
         </Card>
       ) : null}
+
+      {showAds && adAfterNotes && <NativeAdCard />}
 
       <Section title="Details">
         <Row glyph="tag" label="Version" value={release?.tag ?? app.version ?? "—"} />
@@ -199,6 +211,9 @@ export default function AppDetail() {
           </ScrollView>
         </View>
       )}
+
+      {/* the similar apps keep the ad away from the download buttons, so no ad without them */}
+      {scrolled && showAds && similar.length > 0 && <NativeAdCard />}
     </Scroll>
   );
 }

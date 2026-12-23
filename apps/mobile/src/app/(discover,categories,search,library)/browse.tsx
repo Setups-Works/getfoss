@@ -1,4 +1,5 @@
-import type { AppSummary, ListResponse } from "@getfoss/shared/api";
+import { adsAllowedFor } from "@getfoss/shared/ads";
+import type { ListResponse } from "@getfoss/shared/api";
 import { CATEGORIES, isCategory } from "@getfoss/shared/categories";
 import { isPlatform, PLATFORM_ORDER, PLATFORMS, type PlatformId } from "@getfoss/shared/platforms";
 import { Stack, useLocalSearchParams } from "expo-router";
@@ -29,6 +30,7 @@ export default function Browse() {
       <Stack.Screen options={{ title }} />
       <AppGrid
         apps={apps}
+        ads={adsAllowedFor(params.q ?? "")}
         onEndReached={list.more}
         onEndReachedThreshold={0.6}
         ListHeaderComponent={category ? <FilterBar options={FILTERS} value={filter} onChange={setFilter} /> : undefined}

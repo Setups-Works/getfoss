@@ -4,9 +4,9 @@ import { Image } from "expo-image";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useRef, useState } from "react";
-import { Keyboard, Pressable, StyleSheet, TextInput, type TextInputInstance, useWindowDimensions, View } from "react-native";
+import { Dimensions, Keyboard, Pressable, StyleSheet, TextInput, type TextInputInstance, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { initialWindowMetrics, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useInstalls } from "@/lib/installs";
 import { setMinimized, useMinimized } from "@/lib/navbar";
 import { setQuery, useQuery } from "@/lib/search";
@@ -49,9 +49,9 @@ function SearchDock({ home, onHome }: { home: string; onHome: () => void }) {
   const query = useQuery();
   const input = useRef<TextInputInstance>(null);
   const [keyboard, setKeyboard] = useState(0); // its height, 0 while hidden
+  const [height, setHeight] = useState(0); // of the area the bar floats in
 
   useEffect(() => {
-    // Android draws the app edge to edge, so the keyboard covers the window instead of resizing it
     const shown = Keyboard.addListener("keyboardDidShow", (e) => setKeyboard(e.endCoordinates.height));
     const hidden = Keyboard.addListener("keyboardDidHide", () => setKeyboard(0));
     // open the keyboard for a new search (not when coming back to results); focus needs the field on screen first
@@ -66,40 +66,46 @@ function SearchDock({ home, onHome }: { home: string; onHome: () => void }) {
   }, []);
 
   const glass = glassFor(dark);
+  // The keyboard covers the window on some phones and shrinks it on others (Expo Go too), so lift the bar
+  // only by the part that is really covered. The keyboard's height leaves out the system bar below it.
+  const keyboardTop = Dimensions.get("screen").height - keyboard - (initialWindowMetrics?.insets.bottom ?? 0);
+  const lift = keyboard ? Math.max(0, height - keyboardTop) : insets.bottom;
   return (
-    // the keyboard's height leaves out the system navigation bar below it, so that is added in both cases
-    <View style={[styles.wrap, styles.dock, { bottom: keyboard + insets.bottom + 8 }]}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Back to ${ITEMS[home].label}`}
-        onPress={() => {
-          Keyboard.dismiss();
-          onHome();
-        }}
-        style={[styles.search, glass]}
-      >
-        <Icon source={ITEMS[home].icon} size={26} color={c.text} />
-      </Pressable>
-      <Pressable accessible={false} onPress={() => input.current?.focus()} style={[styles.field, glass]}>
-        <Icon source={SEARCH_ICON} size={22} color={c.text2} />
-        <TextInput
-          ref={input}
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t("Search apps, repos…")}
-          placeholderTextColor={c.text2}
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          style={[styles.input, { color: c.text }]}
-        />
-        {query !== "" && (
-          <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={12} onPress={() => setQuery("")}>
-            <SymbolView name={{ android: "close" }} size={20} tintColor={c.text2} />
-          </Pressable>
-        )}
-      </Pressable>
-    </View>
+    <>
+      <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={(e) => setHeight(e.nativeEvent.layout.height)} />
+      <View style={[styles.wrap, styles.dock, { bottom: lift + 8 }]}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Back to ${ITEMS[home].label}`}
+          onPress={() => {
+            Keyboard.dismiss();
+            onHome();
+          }}
+          style={[styles.search, glass]}
+        >
+          <Icon source={ITEMS[home].icon} size={26} color={c.text} />
+        </Pressable>
+        <Pressable accessible={false} onPress={() => input.current?.focus()} style={[styles.field, glass]}>
+          <Icon source={SEARCH_ICON} size={22} color={c.text2} />
+          <TextInput
+            ref={input}
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t("Search apps, repos…")}
+            placeholderTextColor={c.text2}
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            style={[styles.input, { color: c.text }]}
+          />
+          {query !== "" && (
+            <Pressable accessibilityRole="button" accessibilityLabel="Clear search" hitSlop={12} onPress={() => setQuery("")}>
+              <SymbolView name={{ android: "close" }} size={20} tintColor={c.text2} />
+            </Pressable>
+          )}
+        </Pressable>
+      </View>
+    </>
   );
 }
 

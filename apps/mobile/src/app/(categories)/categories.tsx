@@ -1,6 +1,8 @@
 import type { CategoriesResponse } from "@getfoss/shared/api";
 import { router } from "expo-router";
+import { Fragment } from "react";
 import { StyleSheet } from "react-native";
+import { BannerSlot } from "@/components/BannerSlot";
 import { CategoryCard } from "@/components/CategoryCard";
 import { Loading } from "@/components/Loading";
 import { Message } from "@/components/Message";
@@ -12,8 +14,12 @@ export default function Categories() {
   return (
     <Scroll contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
       {!data && (error ? <Message text={error} onRetry={retry} /> : <Loading />)}
-      {data?.categories.filter((x) => x.count > 0).map(({ id, count }) => (
-        <CategoryCard key={id} id={id} count={count} onPress={() => router.push({ pathname: "/browse", params: { category: id } })} />
+      {data?.categories.filter((x) => x.count > 0).map(({ id, count }, i) => (
+        <Fragment key={id}>
+          {/* high enough to stay clear of the tab bar, where it would be tapped by mistake */}
+          {i === 2 && <BannerSlot size="LARGE_BANNER" />}
+          <CategoryCard id={id} count={count} onPress={() => router.push({ pathname: "/browse", params: { category: id } })} />
+        </Fragment>
       ))}
     </Scroll>
   );

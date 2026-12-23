@@ -1,5 +1,6 @@
 import { useT } from "@/lib/translate";
 import { Text } from "@/components/Text";
+import { adsAllowedFor } from "@getfoss/shared/ads";
 import type { DeveloperResponse } from "@getfoss/shared/api";
 import { compact } from "@getfoss/shared/format";
 import { Image } from "expo-image";
@@ -11,6 +12,7 @@ import { Card } from "@/components/Card";
 import { Stat } from "@/components/Icon";
 import { Loading } from "@/components/Loading";
 import { Message } from "@/components/Message";
+import { NativeAdCard } from "@/components/NativeAdCard";
 import { WrapGrid } from "@/components/WrapGrid";
 import { useApi } from "@/lib/api";
 import { openLink } from "@/lib/links";
@@ -47,6 +49,7 @@ export default function Developer() {
             <>
               <Text style={heading}>Apps on GetFoss</Text>
               <WrapGrid apps={data.apps} />
+              {data.repos.length > 0 && adsAllowedFor([d.login, d.name, d.bio, ...data.apps.map((a) => a.name)].join(" ")) && <NativeAdCard />}
             </>
           )}
           <Text style={heading}>{data.apps.length ? "More repositories" : "Repositories"}</Text>

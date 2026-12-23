@@ -11,6 +11,7 @@ import { Scroll } from "@/components/Scroll";
 import { Control, Row, type RowIcon, Section } from "@/components/Section";
 import { SponsorSection } from "@/components/SponsorSection";
 import { API_URL } from "@/lib/api";
+import { showAdChoices, useAds } from "@/lib/ads";
 import { canManage } from "@/lib/installs";
 import { openLink } from "@/lib/links";
 import { ACCENTS, type AccentName, type LinkPref, setSetting, type ThemePref, useSettings } from "@/lib/settings";
@@ -40,6 +41,7 @@ const BLUE = "#0C85FF", GREEN = "#2FA84F", PURPLE = "#8A4FD8", ORANGE = "#E8871E
 export default function SettingsScreen() {
   const { c, dark } = useTheme();
   const { theme, first, accent, links, stats, lang } = useSettings();
+  const { choices } = useAds();
   const [cleared, setCleared] = useState(false);
   const [update, setUpdate] = useState<{ text: string; release?: AppRelease }>();
 
@@ -134,6 +136,7 @@ export default function SettingsScreen() {
         <Control label="Anonymous counts" icon={icon("chart.bar", "bar_chart", BLUE)}>
           <FilterBar options={STATS} value={stats} onChange={(v) => setSetting("stats", v)} />
         </Control>
+        {choices && <Row label="Ad privacy choices" icon={icon("hand.raised", "shield", PURPLE)} onPress={showAdChoices} />}
       </Section>
 
       <SponsorSection />
@@ -146,7 +149,7 @@ export default function SettingsScreen() {
         <Row label="Share GetFoss" icon={icon("square.and.arrow.up", "share", GREEN)} onPress={() => void Share.share({ message: `GetFoss: free and open-source apps ${SITE}` })} />
       </Section>
 
-      <Section title="About" note="GetFoss links to each project's own release files and hosts none itself. No ads in this app.">
+      <Section title="About" note="GetFoss links to each project's own release files and hosts none itself.">
         <Row label="About GetFoss" icon={icon("info.circle", "info", BLUE)} onPress={() => router.push("/about")} />
         <Row label="Contact" icon={icon("envelope", "mail", GREEN)} onPress={() => openLink(`${SITE}/contact`)} />
         <Row label="Privacy policy" icon={icon("hand.raised", "shield", PURPLE)} onPress={() => openLink(`${SITE}/privacy`)} />
