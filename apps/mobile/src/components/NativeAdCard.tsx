@@ -5,6 +5,7 @@ import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
 import { AdSlot, ads, useAds } from "@/lib/ads";
 import { useTheme } from "@/lib/theme";
+import { useNear } from "@/lib/useNear";
 
 type Content = Pick<NativeAd, "headline" | "body" | "callToAction" | "advertiser" | "store"> & { icon: { url: string } | null };
 type AssetName = "HEADLINE" | "BODY" | "CALL_TO_ACTION" | "ADVERTISER" | "STORE" | "ICON";
@@ -22,6 +23,7 @@ function Frame({ ad, children }: { ad: NativeAd | null; children: ReactNode }) {
 
 /**
  * A native ad in the app's own card style, marked "Ad". The height is fixed, so nothing moves when it arrives.
+ * It is requested only when its place is about to scroll into view.
  * Lists pass a `slot` they own, so a recycled row keeps its ad.
  */
 export function NativeAdCard({ slot }: { slot?: AdSlot }) {
@@ -29,11 +31,12 @@ export function NativeAdCard({ slot }: { slot?: AdSlot }) {
   const { ready } = useAds();
   const [own] = useState(() => new AdSlot());
   const source = slot ?? own;
+  const { ref, near } = useNear(ready && !!ads);
   // undefined while loading, null when there is nothing to show
   const [ad, setAd] = useState<NativeAd | null | undefined>();
 
   useEffect(() => {
-    if (!ready || !ads) return;
+    if (!ready || !near || !ads) return;
     let gone = false;
     own.open();
     void source.load().then((x) => !gone && setAd(x));
@@ -41,11 +44,11 @@ export function NativeAdCard({ slot }: { slot?: AdSlot }) {
       gone = true;
       own.close(); // a slot from a list is closed by the list
     };
-  }, [ready, source, own]);
+  }, [ready, near, source, own]);
 
   if (!ready || (ads && ad === null)) return null;
   const card = [styles.card, { backgroundColor: c.surface }];
-  if (ads && !ad) return <View style={card} />;
+  if (ads && !ad) return <View ref={ref} collapsable={false} style={card} />;
 
   const x: Content = ad ?? SAMPLE;
   const from = x.advertiser || x.store;
