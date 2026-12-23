@@ -10,12 +10,16 @@ export interface Platform {
   asset: RegExp;
 }
 
+// Android and Alpine share an extension. Treat only a Linux/Alpine + CPU
+// suffix as a Linux package; keep ordinary Android APK names working.
+const LINUX_APK = String.raw`(?:^|[._-])(?:linux|alpine)[._-](?:amd64|x86_64|arm64|aarch64)\.apk$`;
+
 export const PLATFORMS: Record<PlatformId, Platform> = {
-  android: { id: "android", label: "Android", topics: ["android-app", "android"], minStars: 300, asset: /\.apk$/i },
+  android: { id: "android", label: "Android", topics: ["android-app", "android"], minStars: 300, asset: new RegExp(String.raw`^(?!.*${LINUX_APK}).*\.apk$`, "i") },
   ios: { id: "ios", label: "iOS", topics: ["ios-app", "ios"], minStars: 300, asset: /\.ipa$/i },
   windows: { id: "windows", label: "Windows", topics: ["windows-app", "windows"], minStars: 500, asset: /(\.exe|\.msi|\.msix|win(dows)?[-_.]?.*\.zip)$/i },
   macos: { id: "macos", label: "macOS", topics: ["macos-app", "macos"], minStars: 500, asset: /(\.dmg|\.pkg|(mac|darwin|osx).*\.zip)$/i },
-  linux: { id: "linux", label: "Linux", topics: ["linux-app", "linux"], minStars: 500, asset: /(\.appimage|\.deb|\.rpm|\.flatpak|\.snap|linux.*\.tar\.(gz|xz))$/i },
+  linux: { id: "linux", label: "Linux", topics: ["linux-app", "linux"], minStars: 500, asset: new RegExp(String.raw`(\.appimage|\.deb|\.rpm|\.flatpak|\.snap|linux.*\.tar\.(gz|xz))$|${LINUX_APK}`, "i") },
   web: { id: "web", label: "Web apps", topics: ["self-hosted"], minStars: 1500, asset: /^$/ },
 };
 
