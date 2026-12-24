@@ -9,8 +9,8 @@ import { NativeAdCard } from "./NativeAdCard";
 export const PAD = 16;
 const GAP = 12;
 
-// ads in a long list: after the 4th row, then every 10 rows, three at most
-const FIRST_AD = 4;
+// ads in a long list: after the 2nd row, then every 10 rows, three at most
+const FIRST_AD = 2;
 const AD_EVERY = 10;
 const MAX_ADS = 3;
 

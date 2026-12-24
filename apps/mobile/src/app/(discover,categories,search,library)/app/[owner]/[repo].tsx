@@ -80,10 +80,10 @@ export default function AppDetail() {
   const mine = Platform.OS === "android" ? downloads.find((d) => d.platform === "android") : undefined;
   const platforms = downloads.map((d) => PLATFORMS[d.platform].label);
   const showAds = !held && adsAllowed(app);
-  // The first ad goes under the notes. Notes with download links of their own, or none at all, put it above
-  // them instead, where the security card or the screenshots keep it away from the download button.
-  const adAfterNotes = !!release?.notes && !/download/i.test(release.notes);
-  const adBeforeNotes = !adAfterNotes && (!!security || screenshots.length > 0);
+  // The first ad goes as high as it can with the security card or the screenshots still between it and the
+  // download button. A page with neither puts it under the notes, unless those have download links of their own.
+  const adBeforeNotes = !!security || screenshots.length > 0;
+  const adAfterNotes = !adBeforeNotes && !!release?.notes && !/download/i.test(release.notes);
   const long = (release?.notes.length ?? 0) > 600;
   const more = { color: c.accent, fontSize: 15, fontWeight: "600" as const, marginTop: 12 };
 

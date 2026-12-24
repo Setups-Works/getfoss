@@ -57,7 +57,7 @@ export default function Discover() {
           {platforms.map((p, i) => (
             <Fragment key={p.id}>
               <Row title={PLATFORMS[p.id].label} apps={p.apps} platform={p.id} />
-              {i === 1 && <View style={{ paddingHorizontal: 16 }}><NativeAdCard /></View>}
+              {i === 0 && <View style={{ paddingHorizontal: 16 }}><NativeAdCard /></View>}
             </Fragment>
           ))}
           {scrolled && <View style={{ paddingHorizontal: 16 }}><NativeAdCard /></View>}

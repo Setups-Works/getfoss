@@ -94,10 +94,11 @@ export default function Search() {
             <View style={{ paddingHorizontal: 16 }}>
               {apps.error ? <Message text={apps.error} onRetry={apps.retry} />
                 : apps.loading ? <Loading />
-                  : apps.apps.length ? <WrapGrid apps={apps.apps.slice(0, 12)} />
+                  : apps.apps.length ? <WrapGrid apps={apps.apps.slice(0, 6)} />
                     : <Message text={`No apps match “${q}”.`} />}
             </View>
             {showAds && found.length >= 4 && <View style={{ paddingHorizontal: 16 }}><NativeAdCard slot={slots[0]} /></View>}
+            {found.length > 6 && <View style={{ paddingHorizontal: 16 }}><WrapGrid apps={found.slice(6, 12)} /></View>}
             {kind === "apps" && found.length > 12 && <View style={{ paddingHorizontal: 16 }}><WrapGrid apps={found.slice(12, 36)} /></View>}
             {kind === "apps" && found.length > 36 && (
               <View style={{ paddingHorizontal: 16, gap: 12 }}>
