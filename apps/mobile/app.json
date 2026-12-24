@@ -39,6 +39,7 @@
         }
       ],
       "expo-sqlite",
+      "./plugins/withMetaAds",
       ["expo-build-properties", { "android": { "extraProguardRules": "# WorkManager, which the ads SDK brings in, creates these by name at startup: without them the app crashes on launch\n-keep class * extends androidx.room.RoomDatabase { <init>(); }\n-keep class * extends androidx.work.InputMerger { <init>(); }\n-keep class * extends androidx.work.ListenableWorker { <init>(android.content.Context, androidx.work.WorkerParameters); }" } }],
       [
         "react-native-google-mobile-ads",
