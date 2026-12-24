@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Text } from "@/components/Text";
-import { ads, bannerUnit, countAdClick, useAds } from "@/lib/ads";
+import { ads, bannerUnit, countAdClick, logAdError, useAds } from "@/lib/ads";
 import { useTheme } from "@/lib/theme";
 import { useNear } from "@/lib/useNear";
 
@@ -22,7 +22,7 @@ export function BannerSlot({ size }: { size: keyof typeof SIZES }) {
       <Text style={[styles.label, { color: c.text2 }]}>Advertisement</Text>
       <View style={[SIZES[size], styles.box, { backgroundColor: c.surface }]}>
         {ads
-          ? near && <ads.BannerAd unitId={bannerUnit()} size={ads.BannerAdSize[size]} onAdClicked={countAdClick} onAdFailedToLoad={() => setEmpty(true)} />
+          ? near && <ads.BannerAd unitId={bannerUnit()} size={ads.BannerAdSize[size]} onAdClicked={countAdClick} onAdFailedToLoad={(e) => { logAdError("Banner", e); setEmpty(true); }} />
           : <Text translate={false} style={{ color: c.text2, fontSize: 14 }}>{`Sample banner ${SIZES[size].width}×${SIZES[size].height}`}</Text>}
       </View>
     </View>

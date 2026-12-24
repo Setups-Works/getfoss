@@ -65,6 +65,9 @@ function paused() {
   return left > 0 && left <= DAY; // never longer than a day, whatever the phone's clock did
 }
 
+/** Why an ad did not arrive, for `adb logcat -s ReactNativeJS`. "No fill" means Google had none to give. */
+export const logAdError = (format: string, e: unknown) => console.warn(`${format} ad not loaded: ${e instanceof Error ? e.message : String(e)}`);
+
 /** Every ad reports its taps here. Past the limit, all ads go away at once. */
 export function countAdClick() {
   const now = Date.now();
@@ -138,8 +141,9 @@ export class AdSlot {
         return ad;
       }
       ad.destroy();
-    } catch {
+    } catch (e) {
       // no ad to show right now: the place closes up
+      logAdError("Native", e);
     }
     return null;
   }
