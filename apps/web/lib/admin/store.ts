@@ -1,10 +1,10 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
 /**
  * Tiny JSON key-value store for admin data (overrides, extra apps, submissions, audit log).
  *  - SUPABASE_URL and SUPABASE_SECRET_KEY set -> Supabase table getfoss_kv (see deploy/cloudflare/schema.sql)
- *  - otherwise      -> .data/admin.json on local disk (dev, or a VPS)
+ *  - otherwise      -> files in .data/ on local disk (dev, or a VPS)
  */
 export interface Store {
   get<T>(key: string): Promise<T | null>;
@@ -14,33 +14,43 @@ export interface Store {
   kind: "supabase" | "file";
 }
 
-const FILE = join(process.cwd(), ".data", "admin.json");
+// One file per key, so reading the settings doesn't parse months of analytics.
+const DIR = join(process.cwd(), ".data");
+/** Where everything used to live in one file. Still read for keys that have no file of their own yet. */
+const OLD_FILE = join(DIR, "admin.json");
+const path = (key: string) => join(DIR, "kv", `${encodeURIComponent(key)}.json`);
+
+/** null if the file isn't there. A damaged file throws, so it is never mistaken for empty and written over. */
+function readJson(file: string): unknown {
+  try {
+    return JSON.parse(readFileSync(file, "utf8"));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return null;
+    throw e;
+  }
+}
+
+const read = <T>(key: string) => (readJson(path(key)) ?? (readJson(OLD_FILE) as Record<string, unknown> | null)?.[key] ?? null) as T | null;
 
 const fileStore: Store = {
   kind: "file",
   async get<T>(key: string) {
-    try {
-      return (JSON.parse(readFileSync(FILE, "utf8"))[key] ?? null) as T | null;
-    } catch {
-      return null;
-    }
+    return read<T>(key);
   },
   async getMany<T>(keys: string[]) {
-    try {
-      const all = JSON.parse(readFileSync(FILE, "utf8"));
-      return new Map<string, T>(keys.filter((k) => all[k] != null).map((k) => [k, all[k] as T]));
-    } catch {
-      return new Map<string, T>();
+    const found = new Map<string, T>();
+    for (const k of keys) {
+      const v = read<T>(k);
+      if (v != null) found.set(k, v);
     }
+    return found;
   },
   async set(key, value) {
-    let all: Record<string, unknown> = {};
-    try {
-      all = JSON.parse(readFileSync(FILE, "utf8"));
-    } catch { /* first write */ }
-    all[key] = value;
-    mkdirSync(dirname(FILE), { recursive: true });
-    writeFileSync(FILE, JSON.stringify(all, null, 1));
+    mkdirSync(join(DIR, "kv"), { recursive: true });
+    // Written aside and renamed, so a crash or a full disk can't leave half a file behind.
+    const tmp = `${path(key)}.${process.pid}.tmp`;
+    writeFileSync(tmp, JSON.stringify(value), { mode: 0o600 });
+    renameSync(tmp, path(key));
   },
 };
 

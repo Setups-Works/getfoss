@@ -32,11 +32,12 @@ as() { runuser -u getfoss -- "$@"; }
 as git clone --quiet --depth 1 --branch "$BRANCH" "$REPO" "$dir"
 cd "$dir"
 as npm ci --no-audit --no-fund
-as npm run build
 # Admin data and the GitHub cache live outside the release, so updates keep them.
+# Linked before the build, which reads the admin data (hidden and blocked apps) for the prerendered pages.
 rm -rf apps/web/.data apps/web/.cache
 as ln -s "$BASE/shared/data" apps/web/.data
 as ln -s "$BASE/shared/cache" apps/web/.cache
+as npm run build
 trap - ERR
 
 ln -sfn "$dir" "$BASE/current"
