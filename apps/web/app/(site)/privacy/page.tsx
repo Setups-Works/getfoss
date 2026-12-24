@@ -41,7 +41,7 @@ export default async function Privacy() {
       )}
 
       <h2>Ads in the GetFoss app</h2>
-      <p>The GetFoss app shows banner and native ads through Google AdMob. Google’s ads software in the app may collect your IP address, your phone’s advertising ID, device details, and how you interact with ads, to choose and measure ads and to detect invalid traffic. Where the law requires consent, the app asks first, and you can change your answer in the app’s settings. You can delete or reset the advertising ID in your phone’s settings. See {ext("https://policies.google.com/technologies/partner-sites", "how Google uses information from apps that use its services")}.</p>
+      <p>The GetFoss app shows banner and native ads through Google AdMob. On Android, Meta Audience Network can also bid to show them. The ads software from Google and Meta in the app may collect your IP address, your phone’s advertising ID, device details, and how you interact with ads, to choose and measure ads and to detect invalid traffic. Where the law requires consent, the app asks first, and you can change your answer in the app’s settings. You can delete or reset the advertising ID in your phone’s settings. See {ext("https://policies.google.com/technologies/partner-sites", "how Google uses information from apps that use its services")} and {ext("https://www.facebook.com/privacy/policy/", "Meta’s privacy policy")}.</p>
 
       <h2>Cookies</h2>
       <p>{s.adsense || s.ga4 || s.clarity ? "The services above may set cookies. You can block or delete them in your browser settings; the site keeps working." : "GetFoss sets no cookies for visitors."}</p>
