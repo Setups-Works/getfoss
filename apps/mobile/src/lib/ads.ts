@@ -1,6 +1,6 @@
 import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
-import { Platform, TurboModuleRegistry } from "react-native";
+import { AppState, Platform, TurboModuleRegistry } from "react-native";
 import type * as Sdk from "react-native-google-mobile-ads";
 import type { NativeAd } from "react-native-google-mobile-ads";
 import { DAY, recentClicks, tooMany } from "./adClicks";
@@ -9,8 +9,8 @@ import { DAY, recentClicks, tooMany } from "./adClicks";
 //  - only release builds made from a version tag use the real units (see .github/workflows/android.yml);
 //    Expo Go, development builds and every other APK get Google's test ads
 //  - a phone that taps ads too often stops seeing them for a day (adClicks.ts)
-//  - nothing is requested before the consent step has finished
-//  - a failed request is not repeated, and no ad is refreshed from code
+//  - nothing is requested until Google's consent SDK allows it, from this start or an earlier one
+//  - a failed request is not repeated until the user comes back to the app, minutes apart; no loaded ad is refreshed from code
 //  - ads never sit beside download buttons, and pages on restricted topics have none
 
 /**
@@ -38,8 +38,10 @@ interface State {
   ready: boolean;
   /** the law where the user lives asks for a way to change the consent choice */
   choices: boolean;
+  /** goes up when the user comes back to the app: places that got no ad may ask once more */
+  round: number;
 }
-let state: State = { ready: adPreview, choices: false };
+let state: State = { ready: adPreview, choices: false, round: 0 };
 const listeners = new Set<() => void>();
 const set = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -82,6 +84,7 @@ export function countAdClick() {
   if (!tooMany(clicks, now)) return;
   Storage.setItemSync(PAUSED, String(now + DAY));
   dropSpares();
+  started = false; // coming back to the app after the pause starts them again
   set({ ready: false });
 }
 
@@ -89,23 +92,54 @@ let started = false;
 
 /** Asks for consent where the law requires it, then starts the SDK. Called once the welcome sheet is out of the way. */
 export async function startAds() {
-  if (!ads || started || paused()) return;
+  if (!ads || started) return;
   if (!testing && !(live.banner && live.native)) return;
+  watchReturns();
+  if (paused()) return;
   started = true;
   try {
+    const consent = ads.AdsConsent.gatherConsent().catch((e) => logAdError("Consent", e));
+    // As Google advises: a yes from an earlier session counts at once, so ads don't wait for the network on every start
+    if (await readConsent(ads).catch(() => false)) await startSdk(ads);
+    await consent;
     // offline, or no consent message set up in AdMob yet: the last known answer still counts
-    await ads.AdsConsent.gatherConsent().catch(() => {});
     const allowed = await readConsent(ads).catch(() => false);
-    if (!allowed && !testing) {
-      started = false; // asked again the next time a sheet closes or the app starts
-      return;
+    if (allowed || testing) await startSdk(ads);
+    else {
+      started = false; // asked again when the user comes back to the app
+      set({ ready: false });
+      console.warn("Ads not started: consent does not allow them");
     }
-    await ads.default().setRequestConfiguration({ maxAdContentRating: ads.MaxAdContentRating.PG });
-    await ads.default().initialize();
-    set({ ready: true });
-  } catch {
+  } catch (e) {
     started = false; // the app works the same without ads
+    logAdError("First", e);
   }
+}
+
+async function startSdk(sdk: typeof Sdk) {
+  if (state.ready || paused()) return;
+  await sdk.default().setRequestConfiguration({ maxAdContentRating: sdk.MaxAdContentRating.PG });
+  await sdk.default().initialize();
+  set({ ready: true });
+}
+
+const ROUND_GAP = 3 * 60 * 1000;
+let watching = false;
+
+/** The first start may be offline and a place may get no ad: both get another try when the user comes back to the app. */
+function watchReturns() {
+  if (watching) return;
+  watching = true;
+  let last = Date.now();
+  AppState.addEventListener("change", (now) => {
+    if (now !== "active") return;
+    if (state.ready) {
+      if (Date.now() - last < ROUND_GAP) return;
+    } else if (started) return; // still starting
+    last = Date.now();
+    set({ round: state.round + 1 }); // first, so places know that a late start is not the app's opening
+    if (!state.ready) void startAds();
+  });
 }
 
 /** Google's form for changing the consent choice. */
@@ -184,18 +218,24 @@ export class AdSlot {
   private request?: Promise<Loaded | null>;
   private at = 0;
   private era = 0;
+  /** the round in which it got no ad */
+  private missed?: number;
 
   async load(): Promise<NativeAd | null> {
     if (!ads) return null;
     if (this.request && Date.now() - this.at > FRESH) this.close();
+    if (this.missed !== undefined && this.missed !== state.round) this.request = undefined;
     if (!this.request) {
+      this.missed = undefined;
       const spare = takeSpare();
       if (spare) logAd("Native", "reused");
       this.at = spare?.at ?? Date.now();
       this.era = era;
       this.request = spare ? Promise.resolve(spare) : requestNative(ads);
     }
-    return (await this.request)?.ad ?? null;
+    const loaded = await this.request;
+    if (!loaded) this.missed ??= state.round;
+    return loaded?.ad ?? null;
   }
 
   /** Gives the ad up. One that nobody saw, or that is still on its way, goes to the next place that asks. */

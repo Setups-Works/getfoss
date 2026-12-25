@@ -1,10 +1,11 @@
 import { radius } from "@getfoss/shared/theme";
-import { type ReactElement, type ReactNode, useEffect, useState } from "react";
+import { type ReactElement, type ReactNode, useEffect, useEffectEvent, useState } from "react";
 // plain Text: an advertiser's words must be shown as they are, never translated
 import { Image, Platform, StyleSheet, Text, View } from "react-native";
 import type { NativeAd } from "react-native-google-mobile-ads";
-import { AdSlot, ads, useAds } from "@/lib/ads";
+import { AdSlot, ads } from "@/lib/ads";
 import { useTheme } from "@/lib/theme";
+import { useAdPlace } from "@/lib/useAdPlace";
 import { useNear } from "@/lib/useNear";
 
 type Content = Pick<NativeAd, "headline" | "body" | "callToAction" | "advertiser" | "store"> & { icon: { url: string } | null };
@@ -27,25 +28,32 @@ function Frame({ ad, children }: { ad: NativeAd | null; children: ReactNode }) {
  * Lists pass a `slot` they own, so a recycled row keeps its ad.
  */
 export function NativeAdCard({ slot }: { slot?: AdSlot }) {
+  const { open, ref, close } = useAdPlace();
+  return open ? <Card slot={slot} onEmpty={close} /> : <View ref={ref} collapsable={false} />;
+}
+
+function Card({ slot, onEmpty }: { slot?: AdSlot; onEmpty: () => void }) {
   const { c } = useTheme();
-  const { ready } = useAds();
   const [own] = useState(() => new AdSlot());
   const source = slot ?? own;
-  const { ref, near } = useNear(ready && !!ads);
-  // undefined while loading, null when there is nothing to show
-  const [ad, setAd] = useState<NativeAd | null | undefined>();
+  const { ref, near } = useNear(!!ads);
+  const [ad, setAd] = useState<NativeAd>();
+  const nothing = useEffectEvent(onEmpty);
 
   useEffect(() => {
-    if (!ready || !near || !ads) return;
+    if (!near || !ads) return;
     let gone = false;
-    void source.load().then((x) => !gone && setAd(x));
+    void source.load().then((x) => {
+      if (gone) return;
+      if (x) setAd(x);
+      else nothing();
+    });
     return () => {
       gone = true;
       own.close(); // a slot from a list is closed by the list
     };
-  }, [ready, near, source, own]);
+  }, [near, source, own]);
 
-  if (!ready || (ads && ad === null)) return null;
   const card = [styles.card, { backgroundColor: c.surface }];
   if (ads && !ad) return <View ref={ref} collapsable={false} style={card} />;
 

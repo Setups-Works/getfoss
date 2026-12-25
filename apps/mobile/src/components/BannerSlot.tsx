@@ -1,8 +1,8 @@
-import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Text } from "@/components/Text";
-import { ads, bannerUnit, countAdClick, logAd, logAdError, useAds } from "@/lib/ads";
+import { ads, bannerUnit, countAdClick, logAd, logAdError } from "@/lib/ads";
 import { useTheme } from "@/lib/theme";
+import { useAdPlace } from "@/lib/useAdPlace";
 import { useNear } from "@/lib/useNear";
 
 const SIZES = {
@@ -10,19 +10,22 @@ const SIZES = {
   MEDIUM_RECTANGLE: { width: 300, height: 250 },
 };
 
-/** A banner inside the page. Its height is fixed up front, so content never jumps under a finger. Requested only when about to scroll into view. */
+/** A banner inside the page. Without an ad it closes up (see useAdPlace). */
 export function BannerSlot({ size }: { size: keyof typeof SIZES }) {
+  const { open, ref, close } = useAdPlace();
+  return open ? <Banner size={size} onEmpty={close} /> : <View ref={ref} collapsable={false} />;
+}
+
+/** Its height is fixed up front, so content never jumps under a finger. Requested only when about to scroll into view. */
+function Banner({ size, onEmpty }: { size: keyof typeof SIZES; onEmpty: () => void }) {
   const { c } = useTheme();
-  const { ready } = useAds();
-  const [empty, setEmpty] = useState(false);
-  const { ref, near } = useNear(ready && !!ads);
-  if (!ready || empty) return null;
+  const { ref, near } = useNear(!!ads);
   return (
     <View ref={ref} collapsable={false} style={styles.slot}>
       <Text style={[styles.label, { color: c.text2 }]}>Advertisement</Text>
       <View style={[SIZES[size], styles.box, { backgroundColor: c.surface }]}>
         {ads
-          ? near && <ads.BannerAd unitId={bannerUnit()} size={ads.BannerAdSize[size]} onAdClicked={countAdClick} onAdLoaded={() => logAd("Banner", "loaded")} onAdImpression={() => logAd("Banner", "shown")} onAdFailedToLoad={(e) => { logAdError("Banner", e); setEmpty(true); }} />
+          ? near && <ads.BannerAd unitId={bannerUnit()} size={ads.BannerAdSize[size]} onAdClicked={countAdClick} onAdLoaded={() => logAd("Banner", "loaded")} onAdImpression={() => logAd("Banner", "shown")} onAdFailedToLoad={(e) => { logAdError("Banner", e); onEmpty(); }} />
           : <Text translate={false} style={{ color: c.text2, fontSize: 14 }}>{`Sample banner ${SIZES[size].width}×${SIZES[size].height}`}</Text>}
       </View>
     </View>
