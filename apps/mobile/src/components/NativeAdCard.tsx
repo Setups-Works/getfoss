@@ -56,38 +56,36 @@ export function NativeAdCard({ slot }: { slot?: AdSlot }) {
     <Frame ad={ad ?? null}>
       <View style={card}>
         <View style={styles.row}>
-          {ads ? <ads.NativeMediaView resizeMode="cover" style={styles.media} /> : <View style={[styles.media, { backgroundColor: c.surface2 }]} />}
+          {x.icon ? <Asset name="ICON"><Image source={{ uri: x.icon.url }} style={styles.icon} /></Asset> : null}
           <View style={styles.words}>
+            <Asset name="HEADLINE"><Text numberOfLines={1} style={[styles.headline, { color: c.text }]}>{x.headline}</Text></Asset>
             <View style={styles.line}>
               <Text style={[styles.badge, { color: c.text, borderColor: c.text2 }]}>Ad</Text>
               {from ? <Asset name={x.advertiser ? "ADVERTISER" : "STORE"}><Text numberOfLines={1} style={[styles.from, { color: c.text2 }]}>{from}</Text></Asset> : null}
             </View>
-            <Asset name="HEADLINE"><Text numberOfLines={2} style={[styles.headline, { color: c.text }]}>{x.headline}</Text></Asset>
-            {x.body ? <Asset name="BODY"><Text numberOfLines={3} style={[styles.body, { color: c.text2 }]}>{x.body}</Text></Asset> : null}
           </View>
         </View>
-        <View style={styles.foot}>
-          {x.icon ? <Asset name="ICON"><Image source={{ uri: x.icon.url }} style={styles.icon} /></Asset> : <View />}
-          {x.callToAction ? <Asset name="CALL_TO_ACTION"><Text numberOfLines={1} style={[styles.action, { color: c.text, backgroundColor: c.surface3 }]}>{x.callToAction}</Text></Asset> : null}
-        </View>
+        {x.body ? <Asset name="BODY"><Text numberOfLines={2} style={[styles.body, { color: c.text2 }]}>{x.body}</Text></Asset> : null}
+        {/* the whole picture, never cropped */}
+        {ads ? <ads.NativeMediaView resizeMode="contain" style={styles.media} /> : <View style={[styles.media, { backgroundColor: c.surface2 }]} />}
+        {x.callToAction ? <Asset name="CALL_TO_ACTION"><Text numberOfLines={1} style={[styles.action, { color: c.text, backgroundColor: c.surface3 }]}>{x.callToAction}</Text></Asset> : null}
       </View>
     </Frame>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { height: 208, padding: 14, gap: 12, borderRadius: Platform.OS === "android" ? 28 : radius.card + 8, borderCurve: "continuous", overflow: "hidden" },
-  row: { flexDirection: "row", gap: 14, height: 128 },
-  // Google asks for at least 120 x 120 for video
-  media: { width: 128, height: 128, aspectRatio: 1, borderRadius: 14, overflow: "hidden" },
-  words: { flex: 1, gap: 4 },
+  card: { height: 378, padding: 14, gap: 10, borderRadius: Platform.OS === "android" ? 28 : radius.card + 8, borderCurve: "continuous", overflow: "hidden" },
   // the SDK draws its AdChoices mark in the top right corner
-  line: { flexDirection: "row", alignItems: "center", gap: 6, paddingRight: 24 },
+  row: { flexDirection: "row", alignItems: "center", gap: 12, height: 44, paddingRight: 24 },
+  icon: { width: 44, height: 44, borderRadius: 10 },
+  words: { flex: 1, gap: 4 },
+  line: { flexDirection: "row", alignItems: "center", gap: 6 },
   badge: { fontSize: 11, fontWeight: "700", paddingHorizontal: 5, paddingVertical: 1, borderWidth: 1, borderRadius: 4 },
   from: { flexShrink: 1, fontSize: 12 },
   headline: { fontSize: 16, lineHeight: 20, fontWeight: "700" },
-  body: { fontSize: 13, lineHeight: 18 },
-  foot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", height: 40 },
-  icon: { width: 36, height: 36, borderRadius: 8 },
-  action: { minWidth: 110, maxWidth: 220, lineHeight: 40, paddingHorizontal: 20, borderRadius: 20, overflow: "hidden", textAlign: "center", fontSize: 14, fontWeight: "600" },
+  body: { fontSize: 13, lineHeight: 18, height: 36 },
+  // takes what is left; Google asks for at least 120 x 120 for video
+  media: { flex: 1, minHeight: 180, borderRadius: 14, overflow: "hidden" },
+  action: { lineHeight: 44, borderRadius: 22, overflow: "hidden", textAlign: "center", fontSize: 15, fontWeight: "700" },
 });

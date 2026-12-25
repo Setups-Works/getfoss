@@ -135,7 +135,7 @@ export class AdSlot {
   private async fetch() {
     if (!ads) return null;
     try {
-      const ad = await ads.NativeAd.createForAdRequest(nativeUnit(), { aspectRatio: ads.NativeMediaAspectRatio.SQUARE, startVideoMuted: true });
+      const ad = await ads.NativeAd.createForAdRequest(nativeUnit(), { aspectRatio: ads.NativeMediaAspectRatio.LANDSCAPE, startVideoMuted: true });
       if (!this.closed) {
         ad.addAdEventListener(ads.NativeAdEventType.CLICKED, countAdClick);
         return ad;

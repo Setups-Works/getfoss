@@ -17,7 +17,7 @@ export default function Categories() {
       {data?.categories.filter((x) => x.count > 0).map(({ id, count }, i) => (
         <Fragment key={id}>
           {/* high enough to stay clear of the tab bar, where it would be tapped by mistake */}
-          {i === 2 && <BannerSlot size="LARGE_BANNER" />}
+          {i === 2 && <BannerSlot size="MEDIUM_RECTANGLE" />}
           <CategoryCard id={id} count={count} onPress={() => router.push({ pathname: "/browse", params: { category: id } })} />
         </Fragment>
       ))}
