@@ -4,7 +4,7 @@ import { CONFIG_FILES, configPackage, playPackage, playUrl } from "./playstore";
 import type { CategoryId } from "./categories";
 import { githubToken } from "./auth";
 import { cacheGet, cacheSet } from "./diskcache";
-import { PLATFORMS, type PlatformId, platformsFromAssets } from "./platforms";
+import { PLATFORMS, PLATFORM_ORDER, type PlatformId, platformsFromAssets } from "./platforms";
 
 const API = "https://api.github.com";
 // Always on: app pages are cached statically on every host, and Next fails a cached page with a 500 if any fetch it makes uses "no-store".
@@ -45,6 +45,17 @@ export class GhError extends Error {
   get missing() { return this.status === 404; }
 }
 
+// GitHub allows 60 anonymous calls an hour per server. Lookups for unlisted apps may use this many of them, so that
+// crawlers opening unlisted pages can't use up what GetFoss's own update check needs.
+const SPARE_CALLS = 40;
+let spare = { hour: 0, used: 0 };
+
+function takeSpare(): boolean {
+  const hour = Math.floor(Date.now() / 3_600_000);
+  if (spare.hour !== hour) spare = { hour, used: 0 };
+  return spare.used++ < SPARE_CALLS;
+}
+
 /**
  * GitHub REST call, for the ingest and scan scripts. The website takes its data from the catalog and
  * ecosyste.ms (lib/repo.ts); its few calls here are anonymous, so they spend nobody's token allowance.
@@ -53,10 +64,15 @@ export class GhError extends Error {
  *  - fresh entry (< revalidate seconds): no request at all
  *  - stale entry: conditional request (If-None-Match); a 304 is free and does not count against the rate limit
  *  - rate limited / GitHub down: serve the stale copy instead of failing
+ * limited: count the call against SPARE_CALLS, and act as if rate limited once those are used up.
  */
-async function gh<T>(path: string, revalidate = 3600, anonymous = false, cacheable = false): Promise<T> {
+async function gh<T>(path: string, revalidate = 3600, anonymous = false, cacheable = false, limited = false): Promise<T> {
   const hit = cacheGet(path);
   if (hit && Date.now() - hit.at < revalidate * 1000) return JSON.parse(hit.body) as T;
+  if (limited && !takeSpare()) {
+    if (hit) return JSON.parse(hit.body) as T;
+    throw new GhError(429, path);
+  }
   const token = anonymous ? undefined : await githubToken();
   let res: Response;
   try {
@@ -141,6 +157,16 @@ export function pickAsset(assets: Asset[], id: PlatformId): Asset | undefined {
   return assets.find((a) => re.test(a.name) && !JUNK.test(a.name));
 }
 
+/** The main download for each platform a release has a file for. */
+export function downloadsOf(release: Release | null): Partial<Record<PlatformId, Download>> {
+  const downloads: Partial<Record<PlatformId, Download>> = {};
+  for (const id of PLATFORM_ORDER) {
+    const a = release && id !== "web" ? pickAsset(release.assets, id) : undefined;
+    if (a) downloads[id] = { url: a.url, name: a.name, size: a.size, file: true };
+  }
+  return downloads;
+}
+
 /** Candidate repos for a platform: `pages` x 100 results per topic. Used by the ingest job. */
 export async function discoverPlatform(id: PlatformId, pages = 2): Promise<App[]> {
   const p = PLATFORMS[id];
@@ -177,10 +203,15 @@ export interface Developer {
   blog: string;
 }
 
-export async function getLatestRelease(owner: string, repo: string, revalidate = 3600, anonymous = false, cacheable = false): Promise<Release | null> {
+/** A repo's facts from GitHub itself, for repos the index does not have. Anonymous, and counted against SPARE_CALLS. */
+export async function getRepo(owner: string, repo: string): Promise<App> {
+  return toApp(await gh(`/repos/${owner}/${repo}`, 3600, true, true, true));
+}
+
+export async function getLatestRelease(owner: string, repo: string, revalidate = 3600, anonymous = false, cacheable = false, limited = false): Promise<Release | null> {
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const r = await gh<any>(`/repos/${owner}/${repo}/releases/latest`, revalidate, anonymous, cacheable);
+    const r = await gh<any>(`/repos/${owner}/${repo}/releases/latest`, revalidate, anonymous, cacheable, limited);
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const assets: Asset[] = (r.assets ?? []).map((a: any) => ({
       name: a.name,

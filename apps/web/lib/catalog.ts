@@ -19,6 +19,10 @@ export function catalogEverything(): App[] {
   return [...catalog.apps, ...extras.filter((e) => !seen.has(lc(e.fullName)))];
 }
 
+const daily = new Set(catalog.apps.map((a) => lc(a.fullName)));
+/** In the catalog the daily job rebuilds. Manually added apps are not: their stored version stays as it was when added. */
+export const isDaily = (fullName: string) => daily.has(lc(fullName));
+
 export function isBlocked(fullName: string): boolean {
   const { o } = runtime();
   const owner = lc(fullName.split("/")[0] ?? "");

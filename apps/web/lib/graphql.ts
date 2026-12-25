@@ -1,8 +1,7 @@
 import { createHash } from "node:crypto";
 import { githubToken } from "./auth";
 import { cacheGet, cacheSet } from "./diskcache";
-import { FRESH, GhError, pickAsset, sha256Of, type App, type Download, type Release } from "./github";
-import { PLATFORM_ORDER, type PlatformId } from "./platforms";
+import { downloadsOf, FRESH, GhError, sha256Of, type App, type Release } from "./github";
 
 /**
  * GitHub GraphQL: one request returns repo facts + latest release + its files for many repos.
@@ -45,14 +44,7 @@ function toRepo(n: Node): RepoData {
         })),
       }
     : null;
-  const downloads: Partial<Record<PlatformId, Download>> = {};
-  if (release) {
-    for (const id of PLATFORM_ORDER) {
-      if (id === "web") continue;
-      const a = pickAsset(release.assets, id);
-      if (a) downloads[id] = { url: a.url, name: a.name, size: a.size, file: true };
-    }
-  }
+  const downloads = downloadsOf(release);
   const app: App = {
     owner: n.owner.login,
     name: n.name,

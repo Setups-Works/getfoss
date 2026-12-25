@@ -1,5 +1,5 @@
 import { githubToken } from "../auth";
-import { getIcon, getInstallCommands, getScreenshots, type App } from "../github";
+import { downloadsOf, getIcon, getInstallCommands, getScreenshots, type App } from "../github";
 import { reposBatch } from "../graphql";
 import { loadRepo } from "../repo";
 import { audit, getExtras, saveExtras } from "./data";
@@ -11,7 +11,10 @@ export const REPO_RE = /^[\w.-]+\/[\w.-]+$/;
 export async function buildApp(fullName: string): Promise<App> {
   const [owner, name] = fullName.split("/");
   const hit = (await reposBatch([fullName])).get(fullName.toLowerCase());
-  const base = hit ? hit.app : (await loadRepo(owner, name)).app;
+  const base = hit ? hit.app : await loadRepo(owner, name).then(({ app, release }) => {
+    const downloads = downloadsOf(release);
+    return { ...app, version: release?.tag, downloads: Object.keys(downloads).length ? downloads : undefined };
+  });
   const icon = await getIcon(owner, name, true).catch(() => undefined);
   const [installs, screenshots] = await Promise.all([getInstallCommands(owner, name), getScreenshots(owner, name, icon)]);
   return { ...base, icon, ...(installs.length ? { installs } : {}), ...(screenshots.length ? { screenshots } : {}) };

@@ -17,7 +17,7 @@ export async function GET(req: Request) {
   if (isBlocked(repo)) return NextResponse.json({ error: "App not found" }, { status: 404 });
   const held = isHeld(repo);
   try {
-    const releases = await loadReleases(owner, name, 20);
+    const releases = await loadReleases(owner, name, 20, true);
     return NextResponse.json(
       releases.map((r) => {
         const assets = held ? [] : r.assets; // a flagged project offers no files until it is reviewed
