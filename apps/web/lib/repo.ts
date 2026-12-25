@@ -43,14 +43,15 @@ async function latestRelease(owner: string, repo: string): Promise<Release | nul
   const list = await loadReleases(owner, repo, 10).catch(() => []); // few: parsing 100 costs too much CPU
   const version = catalogGet(`${owner}/${repo}`)?.version;
   const pick = list.find((r) => r.tag === version) ?? list.find((r) => !r.prerelease) ?? null;
-  if (!pick || pick.body) return pick;
-  // the index has no notes for this release (it lags, or does not know the repo): one cached call asks GitHub for them
+  if (pick?.body || !list.length || (!pick && version)) return pick;
+  // The index may have only prereleases or lack notes. Reuse the cached anonymous lookup.
   const live = await getLatestRelease(owner, repo, 3600, true, true);
+  if (!pick) return live;
   return live && live.tag === pick.tag ? { ...pick, body: live.body, publishedAt: pick.publishedAt || live.publishedAt } : pick;
 }
 
 /**
- * Everything an app page needs: the catalog first, ecosyste.ms for the rest. GitHub's API is not used.
+ * Everything an app page needs: the catalog first, ecosyste.ms for the rest. GitHub can fill gaps in the release index.
  * Throws GhError(404) for a repo neither of them has. Memoised per request.
  */
 export const loadRepo = cache(async (owner: string, repo: string): Promise<RepoView> => {
