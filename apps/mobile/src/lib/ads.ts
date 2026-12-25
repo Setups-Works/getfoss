@@ -66,7 +66,13 @@ function paused() {
 }
 
 /** Why an ad did not arrive, for `adb logcat -s ReactNativeJS`. "No fill" means Google had none to give. */
-export const logAdError = (format: string, e: unknown) => console.warn(`${format} ad not loaded: ${e instanceof Error ? e.message : String(e)}`);
+export function logAdError(format: string, e: unknown) {
+  const code = (e as { code?: unknown } | null)?.code;
+  console.warn(`${format} ad not loaded${code ? ` [${String(code)}]` : ""}: ${e instanceof Error ? e.message : String(e)}`);
+}
+
+/** What became of an ad ("loaded", "shown", "reused"), in the same log. Loaded but never shown earns nothing. */
+export const logAd = (format: string, event: string) => console.log(`${format} ad ${event}`);
 
 /** Every ad reports its taps here. Past the limit, all ads go away at once. */
 export function countAdClick() {
@@ -75,6 +81,7 @@ export function countAdClick() {
   Storage.setItemSync(CLICKS, JSON.stringify(clicks));
   if (!tooMany(clicks, now)) return;
   Storage.setItemSync(PAUSED, String(now + DAY));
+  dropSpares();
   set({ ready: false });
 }
 
@@ -105,6 +112,7 @@ export async function startAds() {
 export async function showAdChoices() {
   if (!ads) return;
   await ads.AdsConsent.showPrivacyOptionsForm().catch(() => {});
+  dropSpares(); // they were requested under the earlier choice
   const allowed = await readConsent(ads).catch(() => false);
   if (!allowed && !testing) {
     started = false;
@@ -114,49 +122,87 @@ export async function showAdChoices() {
 
 const FRESH = 55 * 60 * 1000; // Google drops native ads that were not shown within an hour
 
-/** One place for a native ad. It keeps its ad while a list recycles the row, so scrolling back costs no new request. */
-export class AdSlot {
-  private request?: Promise<NativeAd | null>;
-  private closed = false;
-  private at = 0;
+interface Loaded {
+  ad: NativeAd;
+  /** when it was requested */
+  at: number;
+  /** Google counted its impression, or it was tapped: it must not be used again */
+  used: boolean;
+}
 
-  load(): Promise<NativeAd | null> {
-    if (this.request && Date.now() - this.at > FRESH) {
-      this.close();
-      this.open();
-    }
-    if (!this.request) {
-      this.at = Date.now();
-      this.request = this.fetch();
-    }
-    return this.request;
-  }
+// Ads that arrived but were never seen, because their screen closed first. The next place shows one of these
+// instead of requesting another, so fewer ads go to waste.
+const MAX_SPARES = 3;
+let spares: Loaded[] = [];
+/** Goes up when the spares are dropped, so an ad requested before that is not kept either. */
+let era = 0;
 
-  private async fetch() {
-    if (!ads) return null;
-    try {
-      const ad = await ads.NativeAd.createForAdRequest(nativeUnit(), { aspectRatio: ads.NativeMediaAspectRatio.LANDSCAPE, startVideoMuted: true });
-      if (!this.closed) {
-        ad.addAdEventListener(ads.NativeAdEventType.CLICKED, countAdClick);
-        return ad;
-      }
-      ad.destroy();
-    } catch (e) {
-      // no ad to show right now: the place closes up
-      logAdError("Native", e);
-    }
+function dropSpares() {
+  era++;
+  spares.forEach((x) => x.ad.destroy());
+  spares = [];
+}
+
+const usable = (x: Loaded) => !x.used && Date.now() - x.at < FRESH;
+
+function takeSpare() {
+  spares.filter((x) => !usable(x)).forEach((x) => x.ad.destroy());
+  spares = spares.filter(usable);
+  return spares.shift(); // the oldest first, before it goes stale
+}
+
+/** Keeps an ad nobody saw for the next place, and destroys any other. */
+function release(x: Loaded, from: number) {
+  if (from !== era || !usable(x) || spares.length >= MAX_SPARES) return x.ad.destroy();
+  spares.push(x);
+}
+
+async function requestNative(sdk: typeof Sdk): Promise<Loaded | null> {
+  const at = Date.now();
+  try {
+    const ad = await sdk.NativeAd.createForAdRequest(nativeUnit(), { aspectRatio: sdk.NativeMediaAspectRatio.LANDSCAPE, startVideoMuted: true });
+    const loaded: Loaded = { ad, at, used: false };
+    ad.addAdEventListener(sdk.NativeAdEventType.IMPRESSION, () => {
+      loaded.used = true;
+      logAd("Native", "shown");
+    });
+    ad.addAdEventListener(sdk.NativeAdEventType.CLICKED, () => {
+      loaded.used = true;
+      countAdClick();
+    });
+    logAd("Native", "loaded");
+    return loaded;
+  } catch (e) {
+    // no ad to show right now: the place closes up
+    logAdError("Native", e);
     return null;
   }
+}
 
-  close() {
-    this.closed = true;
-    void this.request?.then((ad) => ad?.destroy());
-    this.request = undefined;
+/** One place for a native ad. It keeps its ad while a list recycles the row, so scrolling back costs no new request. */
+export class AdSlot {
+  private request?: Promise<Loaded | null>;
+  private at = 0;
+  private era = 0;
+
+  async load(): Promise<NativeAd | null> {
+    if (!ads) return null;
+    if (this.request && Date.now() - this.at > FRESH) this.close();
+    if (!this.request) {
+      const spare = takeSpare();
+      if (spare) logAd("Native", "reused");
+      this.at = spare?.at ?? Date.now();
+      this.era = era;
+      this.request = spare ? Promise.resolve(spare) : requestNative(ads);
+    }
+    return (await this.request)?.ad ?? null;
   }
 
-  /** Ready for use again after close(). */
-  open() {
-    this.closed = false;
+  /** Gives the ad up. One that nobody saw, or that is still on its way, goes to the next place that asks. */
+  close() {
+    const from = this.era;
+    void this.request?.then((x) => x && release(x, from));
+    this.request = undefined;
   }
 }
 

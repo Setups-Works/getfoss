@@ -38,7 +38,6 @@ export function NativeAdCard({ slot }: { slot?: AdSlot }) {
   useEffect(() => {
     if (!ready || !near || !ads) return;
     let gone = false;
-    own.open();
     void source.load().then((x) => !gone && setAd(x));
     return () => {
       gone = true;

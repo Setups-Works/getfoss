@@ -32,10 +32,7 @@ export function AppGrid({ apps, ads = false, ...rest }: Props) {
   const onScroll = useNavScroll();
   const { width } = useWindowDimensions();
   const [slots] = useState(() => Array.from({ length: MAX_ADS }, () => new AdSlot()));
-  useEffect(() => {
-    slots.forEach((s) => s.open());
-    return () => slots.forEach((s) => s.close());
-  }, [slots]);
+  useEffect(() => () => slots.forEach((s) => s.close()), [slots]);
   const columns = Math.max(2, Math.floor((width - PAD) / 180));
   const tile = Math.floor((width - PAD * 2 - GAP * (columns - 1)) / columns);
   return (

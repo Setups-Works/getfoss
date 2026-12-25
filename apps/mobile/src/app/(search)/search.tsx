@@ -46,10 +46,7 @@ export default function Search() {
   const live = useApi<SearchResponse>(ready && kind !== "apps" ? `/api/v1/search?q=${encodeURIComponent(q)}` : null);
   // the native ads belong to the screen, so typing another search does not ask for new ones
   const [slots] = useState(() => [new AdSlot(), new AdSlot()]);
-  useEffect(() => {
-    slots.forEach((s) => s.open());
-    return () => slots.forEach((s) => s.close());
-  }, [slots]);
+  useEffect(() => () => slots.forEach((s) => s.close()), [slots]);
   // the banner waits until these results are scrolled, not just typed past
   const [scrolledFor, setScrolledFor] = useState("");
   // ads only among results, never on an empty or restricted search
