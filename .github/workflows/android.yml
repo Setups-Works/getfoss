@@ -81,7 +81,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: write }
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with: { name: getfoss-apk }
       - env: { GH_TOKEN: "${{ github.token }}" }
         run: gh release create "$GITHUB_REF_NAME" *.apk --repo "$GITHUB_REPOSITORY" --title "GetFoss $GITHUB_REF_NAME" --generate-notes
