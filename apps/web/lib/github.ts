@@ -154,7 +154,10 @@ const JUNK = /(source|src|debug|sha\d*|checksum|\.sig|\.asc|\.sbom|\.blockmap|\.
 /** Best release file for a platform (skips checksums, sources, debug builds). */
 export function pickAsset(assets: Asset[], id: PlatformId): Asset | undefined {
   const re = PLATFORMS[id].asset;
-  return assets.find((a) => re.test(a.name) && !JUNK.test(a.name));
+  const matches = (a: Asset) => re.test(a.name) && !JUNK.test(a.name);
+  // Prefer a general Linux download over a distro-specific Alpine package.
+  return (id === "linux" ? assets.find((a) => matches(a) && !/\.apk$/i.test(a.name)) : undefined)
+    ?? assets.find(matches);
 }
 
 /** The main download for each platform a release has a file for. */
@@ -387,7 +390,8 @@ const MANAGERS: [string, RegExp][] = [
   ["composer", /^composer\s+(global\s+)?(require|create-project)\s+\S/],
   ["dotnet", /^dotnet\s+tool\s+install\s+\S/],
   ["docker", /^docker\s+(pull|run|compose up)\s+\S/],
-  ["winget", /^(winget|choco|scoop)\s+install\s+\S/],
+  ["winget", /^(winget|choco)\s+install\s+\S/],
+  ["scoop", /^scoop\s+install\s+\S/],
   ["linux", /^(sudo\s+)?(apt(-get)?|snap|flatpak|dnf|pacman|yay|nix-env|nix profile)\s+(-S\s+|install\s+)\S/],
   ["shell", /^curl\s[^|]*\|\s*(sudo\s+)?(ba|z)?sh/],
 ];
