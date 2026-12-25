@@ -320,7 +320,8 @@ async function treeIcon(owner: string, repo: string): Promise<string | undefined
       if (f.type !== "blob" || ICON_SKIP.test(f.path)) continue;
       const size = f.size ?? 0;
       if (size < 300 || size > 2_000_000) continue;
-      const rule = ICON_RULES.find((r) => r.re.test(f.path));
+      const named = f.path.split("/").pop()!.toLowerCase() === `${repo}.png`.toLowerCase(); // v2rayN.png in 2dust/v2rayN
+      const rule = ICON_RULES.find((r) => r.re.test(f.path)) ?? (named ? { score: 70 } : undefined);
       if (!rule) continue;
       let score = rule.score - (f.path.split("/").length - 1) * 3;
       if (/(-(can|dev|pre|int|universal|universaldev|canary|nightly|beta|insiders?)\b|canary|nightly|beta|insider|\/dev\/|\/debug\/)/i.test(f.path)) score -= 15; // prefer the stable build's icon

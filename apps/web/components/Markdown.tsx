@@ -25,6 +25,14 @@ export function imgTagsToMarkdown(text: string): string {
     .join("");
 }
 
+/** Shorter text for a link pasted as a bare address: "v1.0...v1.1", "#12" or "example.com/page". */
+export function linkText(href: string): string {
+  const gh = href.match(/^https:\/\/github\.com\/[^/]+\/[^/]+\/(?:compare\/([^?#]+)|(?:pull|issues)\/(\d+)|releases\/tag\/([^?#]+))\/?$/i);
+  const name = gh && (gh[1] ?? (gh[2] ? `#${gh[2]}` : gh[3]));
+  const text = name ?? href.replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+  try { return decodeURIComponent(text); } catch { return text; }
+}
+
 /**
  * Renders GitHub-flavoured Markdown (release notes). Raw HTML in the text is NOT rendered
  * (react-markdown escapes it), apart from <img> tags, which become Markdown images, so untrusted release bodies can't inject markup or scripts.
@@ -38,7 +46,7 @@ export function Markdown({ children }: { children: string }) {
         urlTransform={(url) => (/^(https?:|mailto:|#)/i.test(url) ? url : "")}
         components={{
           a: ({ href, children }) => (
-            <a href={href} target="_blank" rel="noopener noreferrer nofollow">{children}</a>
+            <a href={href} target="_blank" rel="noopener noreferrer nofollow">{typeof children === "string" && children === href ? linkText(href) : children}</a>
           ),
           // eslint-disable-next-line @next/next/no-img-element
           img: ({ src, alt }) => (typeof src === "string" ? <img src={src} alt={alt ?? ""} loading="lazy" /> : null),

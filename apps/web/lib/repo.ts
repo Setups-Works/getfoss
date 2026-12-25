@@ -66,7 +66,12 @@ async function latestRelease(owner: string, repo: string): Promise<Release | nul
 export const loadRepo = cache(async (owner: string, repo: string): Promise<RepoView> => {
   const known = catalogGet(`${owner}/${repo}`);
   // if GitHub can't help either, the index's own answer (missing, or busy) is the one to report
-  const app = known ?? (await getApp(owner, repo).catch((e) => getRepo(owner, repo).catch(() => { throw e; })));
+  let app = known ?? (await getApp(owner, repo).catch((e) => getRepo(owner, repo).catch(() => { throw e; })));
+  if (known && !isDaily(known.fullName)) {
+    // a manually added app is stored as it was that day: its stars, license and dates need asking for again
+    const now = await getRepo(owner, repo).catch(() => null);
+    if (now) app = { ...known, stars: now.stars, forks: now.forks, license: now.license || known.license, pushedAt: now.pushedAt, language: now.language, description: known.description || now.description, topics: known.topics.length ? known.topics : now.topics };
+  }
   const release = await latestRelease(owner, repo);
   if (!known || isDaily(known.fullName) || !release || release.tag === known.version) return { app, release };
   // a manually added app with a newer release than when it was added

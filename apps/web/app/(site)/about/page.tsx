@@ -28,14 +28,17 @@ export default function About() {
       <h2>List your open-source app</h2>
       <p>Any open-source project can be listed. Publish a release with installable files, keep an open-source <code>LICENSE</code>, and add a topic such as <code>android</code>, <code>windows</code> or <code>self-hosted</code>. Not showing up yet? Use <Link href="/submit">Submit</Link> to check what’s missing and request a listing.</p>
 
+      <h2>How overviews are written</h2>
+      <p>Prominent apps have an “About” section: what the app does, who it suits, how to start and how it compares. It is based on the project’s own documentation and shows the date it was last reviewed. Editor’s picks need an open-source license, a published release and a record of use. GetFoss’s own projects say so on their pages.</p>
+
       <h2>A note on safety</h2>
-      <p>Listing doesn’t mean audited, and GetFoss never promises that an app is safe. Each app page says what was and wasn’t checked:</p>
+      <p>Listing doesn’t mean audited, and GetFoss never promises that an app is safe. Each app page shows the checks we have results for:</p>
       <ul>
-        <li><b>Malware scan.</b> The main download for each platform is scanned with <a href="https://www.clamav.net" target="_blank" rel="noopener noreferrer">ClamAV</a>. It only recognises known malware and cannot open every installer format. A flagged project has its downloads withheld until somebody reviews it.</li>
-        <li><b>Fingerprint.</b> Results belong to the exact file, by its SHA-256. A new or replaced file shows as not scanned. The Android app also compares each download with GitHub’s fingerprint before installing it.</li>
+        <li><b>Checksum.</b> The SHA-256 that GitHub recorded for each main download, so you can confirm that you got the developer’s file. The Android app compares it for you before installing.</li>
+        <li><b>Malware scan.</b> Most listed files have not been scanned by GetFoss. When a file has been, with <a href="https://www.clamav.net" target="_blank" rel="noopener noreferrer">ClamAV</a>, its page shows the result. A scan only recognises known malware. A flagged project has its downloads withheld until somebody reviews it.</li>
         <li><b>Vulnerabilities.</b> The security advisories the project has published on GitHub, and its <a href="https://scorecard.dev" target="_blank" rel="noopener noreferrer">OpenSSF Scorecard</a>, which rates development practices.</li>
       </ul>
-      <p>The checks are open source too: read the <a href="https://github.com/Setups-Works/getfoss/blob/main/apps/web/scripts/scan.ts" target="_blank" rel="noopener noreferrer">scanner</a> and the <a href="https://github.com/Setups-Works/getfoss/actions/workflows/scan.yml" target="_blank" rel="noopener noreferrer">scan runs</a>. GetFoss doesn’t review the apps’ source code, so check a project before installing anything.</p>
+      <p>The checks are open source too: read the <a href="https://github.com/Setups-Works/getfoss/blob/main/apps/web/scripts/scan.ts" target="_blank" rel="noopener noreferrer">scanner</a>. GetFoss doesn’t review the apps’ source code, so check a project before installing anything.</p>
 
       <p><Link href="/submit">Check whether your app is listed →</Link></p>
     </article>

@@ -13,7 +13,7 @@ function badges(app: App): { text: string; cls: string }[] {
   if (!app.license) out.push({ text: "No license", cls: "warn" });
   const ids = Object.keys(app.downloads ?? {}) as PlatformId[];
   const min = ids.length ? Math.min(...ids.map((i) => PLATFORMS[i].minStars)) : 0;
-  if (ids.length && app.stars < min) out.push({ text: `${app.stars}★ · low stars`, cls: "warn" });
+  if (ids.length && app.stars > 0 && app.stars < min) out.push({ text: `${app.stars}★ · low stars`, cls: "warn" });
   if (!ids.length && !app.version) out.push({ text: "No release", cls: "mute" });
   if (app.sponsored) out.unshift({ text: "Sponsored", cls: "spon" });
   return out;
@@ -34,8 +34,8 @@ export function AppTile({ app, platform, bare }: { app: App; platform?: Platform
       {d?.file && d.size > 0 && <span className="size">{bytes(d.size)}</span>}
       <AppIcon icon={app.icon} name={app.name} platform={appPlatform(app, platform)} />
       <span className="t"><span translate="no">{app.name}</span><LicenseShield license={app.license} /></span>
-      <span className="v">{app.version ?? `★ ${compact(app.stars)}`}</span>
-      <span className="c">{app.version ? `★ ${compact(app.stars)} · ` : ""}<span translate="no">{app.language ?? app.license}</span></span>
+      <span className="v">{app.version ?? (app.stars > 0 ? `★ ${compact(app.stars)}` : "")}</span>
+      <span className="c">{app.version && app.stars > 0 ? `★ ${compact(app.stars)} · ` : ""}<span translate="no">{app.language ?? app.license}</span></span>
       {cat !== "other" && <span className="cat-bdg"><Icon n={CATEGORIES[cat].icon} />{CATEGORIES[cat].label}</span>}
       {bs.length > 0 && <span className="bdg">{bs.map((b) => <i key={b.text} className={b.cls}>{b.text}</i>)}</span>}
     </div>

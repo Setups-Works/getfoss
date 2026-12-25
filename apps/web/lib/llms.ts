@@ -1,7 +1,7 @@
 import { SITE } from "./site";
 import { abs } from "./seo";
 import { catalogAll, catalogDate } from "./catalog";
-import { PLATFORMS, PLATFORM_ORDER } from "./platforms";
+import { appsLabel, PLATFORMS, PLATFORM_ORDER } from "./platforms";
 import type { App } from "./github";
 
 const oneLine = (s: string, n = 160) => (s || "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -34,7 +34,7 @@ export function llmsTxt(): string {
   for (const id of PLATFORM_ORDER) {
     const top = apps.filter((a) => a.downloads?.[id]).slice(0, 15);
     if (!top.length) continue;
-    out.push(`## Top ${PLATFORMS[id].label} apps`, ...top.map(line), "");
+    out.push(`## Top ${appsLabel(id)}`, ...top.map(line), "");
   }
   out.push("## Optional", `- [Full catalog](${abs("/llms-full.txt")}): every listed app with description, license, version and links`, "");
   return out.join("\n");

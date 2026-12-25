@@ -46,9 +46,8 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 
 /* ───────── shell ───────── */
 .wrap{margin-left:var(--wrap-l);padding:24px var(--pad-r) 96px 0;max-width:1520px}
-.sponsor-bar{display:flex;align-items:center;gap:4px;margin-bottom:16px;padding:4px 6px 4px 4px;border-radius:12px;background:var(--surface-2);border:1px solid color-mix(in srgb,var(--danger) 35%,transparent);color:var(--text);font-size:14px;line-height:20px}
+.sponsor-bar{display:flex;align-items:center;gap:4px;margin-bottom:16px;padding:4px 6px 4px 4px;border-radius:12px;background:var(--surface-2);border:1px solid var(--surface-3);color:var(--text);font-size:14px;line-height:20px}
 .sponsor-bar a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:12px;padding:5px 8px;border-radius:8px}
-.sponsor-bar em{flex:none;font-style:normal;font-weight:700;font-size:11px;line-height:18px;letter-spacing:.06em;text-transform:uppercase;padding:1px 8px;border-radius:6px;background:var(--danger);color:#fff}
 .sponsor-bar span{min-width:0;font-weight:500}
 .sponsor-bar b{flex:none;display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#fff;font-weight:600;padding:5px 14px;border-radius:999px;white-space:nowrap}
 .sponsor-bar b svg.i{color:#fff}
@@ -56,17 +55,6 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;str
 .sponsor-bar button:hover{color:var(--text);background:var(--surface-3)}
 .sponsor-bar button svg.i{color:inherit}
 [data-nobar] .sponsor-bar{display:none}
-.sponsor-usage{margin-top:20px;padding:0 4px;font-size:13px;line-height:20px;color:var(--text-2)}
-.sponsor-usage p{margin:0;font-size:13px}
-.sponsor-usage em{margin-right:8px;font-style:normal;font-weight:700;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--danger)}
-.sponsor-usage dl{margin:12px 0 8px;display:grid;gap:10px}
-.sponsor-usage dl div{display:grid;grid-template-columns:1fr auto;gap:4px}
-.sponsor-usage dd{margin:0;color:var(--text)}
-.sponsor-usage meter{grid-column:1/-1;width:100%;height:4px;appearance:none;border:0;border-radius:999px;overflow:hidden;background:var(--surface-2)}
-.sponsor-usage meter::-webkit-meter-bar{height:4px;border:0;border-radius:999px;background:var(--surface-2)}
-.sponsor-usage meter::-webkit-meter-optimum-value{background:var(--danger);border-radius:999px}
-.sponsor-usage meter::-moz-meter-bar{background:var(--danger);border-radius:999px}
-.sponsor-usage small{font-size:12px}
 header.top{display:flex;align-items:center;gap:16px;height:60px}
 .hbrand{display:none}
 .search{position:relative;flex:1;max-width:640px;height:60px;border-radius:var(--r-btn);background:var(--surface-2);display:flex;align-items:center;gap:12px;padding:0 16px 0 18px;color:var(--text-2);min-width:0}
@@ -112,7 +100,7 @@ header.top{display:flex;align-items:center;gap:16px;height:60px}
 .size{position:absolute;right:12px;top:12px;background:var(--surface-2);color:var(--text-2);font:600 12px/20px var(--font);padding:1px 8px;border-radius:8px;z-index:2}
 
 /* ───────── hero ───────── */
-.hero{position:relative;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;margin-top:24px;height:clamp(260px,30vw,400px);overflow:hidden;border-radius:var(--r-card)}
+.hero{position:relative;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;margin-top:24px;height:clamp(360px,30vw,400px);overflow:hidden;border-radius:var(--r-card)}
 .track{display:flex;gap:16px;height:100%;transition:transform .35s cubic-bezier(.3,.7,.2,1)}
 .slide{position:relative;flex:none;height:100%;border-radius:var(--r-card);overflow:hidden;transition:opacity .35s;color:#fff}
 .slide:not(.on){opacity:.55}
@@ -141,6 +129,12 @@ header.top{display:flex;align-items:center;gap:16px;height:60px}
 .totop:hover{background:var(--surface-3)}
 
 /* ───────── detail ───────── */
+.about p{line-height:1.7;color:var(--text)}
+.about p + p{margin-top:12px}
+.about h3{font:600 16px/24px var(--font);color:var(--text);margin:20px 0 6px}
+.about ul,.about ol{margin:0 0 0 20px;line-height:1.7;color:var(--text)}
+.about li{margin-top:4px}
+.about .src{margin-top:20px;font-size:13px;color:var(--text-2)}
 .crumbs{margin-top:24px;font-size:14px;line-height:24px;display:flex;flex-wrap:wrap;gap:8px 12px}
 .crumbs a:hover{color:var(--text)}
 .crumbs .cur{color:var(--text-3)}
@@ -150,7 +144,6 @@ header.top{display:flex;align-items:center;gap:16px;height:60px}
 .h2{font:600 20px/32px var(--font);color:var(--text);margin-bottom:16px}
 .hcard{position:relative;overflow:hidden}
 .band{height:clamp(140px,18vw,200px);position:relative;overflow:hidden;background:var(--surface-2)}
-.band img{position:absolute;inset:-40px;width:calc(100% + 80px);height:calc(100% + 80px);object-fit:cover;filter:blur(40px);opacity:.7}
 .badge-up{position:absolute;left:20px;top:20px;background:var(--success);color:#fff;font:700 12px/16px var(--font);padding:6px 8px;border-radius:6px;z-index:2}
 .big-ic{position:absolute;left:24px;top:clamp(80px,12vw,138px);z-index:2;width:clamp(88px,11vw,126px);height:clamp(88px,11vw,126px);border-radius:clamp(20px,2.4vw,28px);background:#fff;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08);object-fit:contain}
 .acts{display:flex;justify-content:flex-end;gap:8px;padding:16px 16px 0;min-height:64px}
@@ -244,9 +237,8 @@ details.more summary::-webkit-details-marker{display:none}
   .wrap{padding:12px var(--pad-r) calc(96px + env(safe-area-inset-bottom))}
   .sponsor-bar{margin-bottom:12px;padding:6px 2px 6px 6px;gap:0}
   .sponsor-bar a{display:grid;grid-template-columns:minmax(0,1fr) auto;justify-items:start;gap:4px 10px;padding:4px 2px 4px 6px}
-  .sponsor-bar span{grid-column:1;font-size:13px;line-height:18px}
-  .sponsor-bar b{grid-column:2;grid-row:1 / span 2;align-self:center;padding:8px 14px}
-  .sponsor-bar em{grid-column:1}
+  .sponsor-bar span{grid-column:1;align-self:center;font-size:13px;line-height:18px}
+  .sponsor-bar b{grid-column:2;grid-row:1;align-self:center;padding:8px 14px}
   header.top{height:48px;gap:12px}
   .hbrand{display:grid;place-items:center;flex:none}
   .search{height:48px;padding:0 12px 0 14px}

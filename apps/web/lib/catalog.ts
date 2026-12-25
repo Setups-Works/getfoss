@@ -79,10 +79,19 @@ function visible(): App[] {
 
 export const catalogAll = visible;
 
-/** Editor's picks, in the admin's chosen order. */
+/** Shown as Editor's picks after the admin's own choices, to fill the row. Each has a write-up in lib/writeups.ts. */
+const EDITOR_PICKS = ["immich-app/immich", "rustdesk/rustdesk", "microsoft/PowerToys", "usememos/memos", "louislam/uptime-kuma", "Genymobile/scrcpy", "siyuan-note/siyuan", "marktext/marktext"];
+
+/** Fewest stars an app needs to be promoted as a pick. */
+export const PICK_MIN_STARS = 100;
+/** Good enough to promote: a license, a release and some use. Other featured apps stay listed, but in their normal place. */
+export const pickReady = (a: App) => !!a.license && !!a.version && a.stars >= PICK_MIN_STARS;
+
+/** Editor's picks: the admin's choices that are ready, in their order, then the standing picks. */
 export function catalogFeatured(n = 8): App[] {
   const v = visible();
-  return runtime().o.featured.map((f) => v.find((a) => lc(a.fullName) === lc(f))).filter((a): a is App => !!a).slice(0, n);
+  const names = [...new Set([...runtime().o.featured, ...EDITOR_PICKS].map(lc))];
+  return names.map((f) => v.find((a) => lc(a.fullName) === f)).filter((a): a is App => !!a && pickReady(a)).slice(0, n);
 }
 
 /** Apps with an active paid placement (labelled Sponsored). */
@@ -101,7 +110,7 @@ export function catalogPlatform(id: PlatformId, n: number): App[] {
   const spon = activeSponsors().map((s) => lc(s.repo));
   const list = visible().filter((a) => a.downloads?.[id]);
   // paid placements first (labelled), then the admin's featured apps, then by stars (the catalog is already sorted by stars)
-  const rank = (a: App) => (spon.includes(lc(a.fullName)) ? 0 : feat.includes(lc(a.fullName)) ? 1 : 2);
+  const rank = (a: App) => (spon.includes(lc(a.fullName)) ? 0 : feat.includes(lc(a.fullName)) && pickReady(a) ? 1 : 2);
   const ordered = [...list].sort((a, b) => rank(a) - rank(b));
   return ordered
     .slice(0, n)
@@ -147,7 +156,7 @@ export function catalogGet(fullName: string): App | undefined {
 export function catalogCategory(id: CategoryId, n = 2000, platform?: PlatformId): App[] {
   const feat = runtime().o.featured.map(lc);
   const spon = activeSponsors().map((s) => lc(s.repo));
-  const rank = (a: App) => (spon.includes(lc(a.fullName)) ? 0 : feat.includes(lc(a.fullName)) ? 1 : 2);
+  const rank = (a: App) => (spon.includes(lc(a.fullName)) ? 0 : feat.includes(lc(a.fullName)) && pickReady(a) ? 1 : 2);
   return visible()
     .filter((a) => a.categories?.includes(id) && (!platform || a.downloads?.[platform]))
     .sort((a, b) => rank(a) - rank(b))

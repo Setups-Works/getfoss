@@ -53,7 +53,7 @@ export const GUIDES: Guide[] = [
       {
         h: "4. Check the file before you install",
         p: [
-          "If the release page shows a SHA-256 checksum, compare it with the file you downloaded (our checksum guide shows how). GetFoss app pages also show a malware-scan result for the file. A scan only catches known malware, so treat it as one signal and not a guarantee.",
+          "If the release page shows a SHA-256 checksum, compare it with the file you downloaded (our checksum guide shows how). GetFoss app pages show the checksum GitHub recorded, when there is one. A match proves you have the developer’s file, not that the app is harmless.",
           "Look at the permissions Android lists when it asks to install. A flashlight app that wants your contacts and SMS is a reason to stop.",
         ],
       },
@@ -367,7 +367,7 @@ export const GUIDES: Guide[] = [
         ],
       },
     ],
-    picks: [{ repo: "Setups-Works/Naazhi", why: "The Naazhi project page with release downloads and the malware-scan result." }],
+    picks: [{ repo: "Setups-Works/Naazhi", why: "The Naazhi project page with an overview and release downloads." }],
   },
   {
     slug: "ai-expense-tracker-private-sms-budgeting",
@@ -417,7 +417,7 @@ export const GUIDES: Guide[] = [
         p: ["It is Android only, and it depends on your bank’s SMS format, so some messages may not be recognised. It is released under the MIT license."],
       },
     ],
-    picks: [{ repo: "nitheeshdr/AI-Expense-Tracker-App", why: "The AI Expense Tracker project page with the APK download and scan result." }],
+    picks: [{ repo: "nitheeshdr/AI-Expense-Tracker-App", why: "The AI Expense Tracker project page with an overview and the APK download." }],
   },
   {
     slug: "foss-vs-open-source-vs-freeware",

@@ -28,7 +28,8 @@ import { Markdown } from "@/components/Markdown";
 import { Expandable } from "@/components/Expandable";
 import { ShareButton } from "@/components/ShareButton";
 import { DownloadRows, PrimaryDownload } from "@/components/PlatformFirst";
-import { SITE } from "@/lib/site";
+import { writeupOf } from "@/lib/writeups";
+import { AboutApp } from "@/components/AboutApp";
 import { PLATFORMS, PLATFORM_ORDER, type PlatformId } from "@/lib/platforms";
 import { ago, bytes, compact, isRecent } from "@/lib/format";
 
@@ -59,8 +60,8 @@ export async function generateMetadata({ params }: { params: Promise<{ owner: st
     keywords: [app.name, `${app.name} download`, `${app.name} open source`, ...app.topics.slice(0, 8)],
     alternates: { canonical: path },
     authors: [{ name: app.owner, url: `/developer/${app.owner}` }],
-    // repos with no license/release stay reachable but aren't pushed into the index
-    robots: app.license || SITE.products.some((r) => r.toLowerCase() === app.fullName.toLowerCase()) ? { index: true, follow: true } : { index: false, follow: true },
+    // only apps with a license and our own write-up are for search engines; the rest stay reachable
+    robots: app.license && writeupOf(app.fullName) ? { index: true, follow: true } : { index: false, follow: true },
     openGraph: { type: "website", url: path, title: `${app.name}${where}`, description, images: ["/og.png"] },
     twitter: { card: "summary_large_image", title: `${app.name}${where}`, description },
   };
@@ -88,6 +89,8 @@ export default async function AppPage({ params }: { params: Promise<{ owner: str
   ]);
   const icon = catalogGet(app.fullName)?.icon ?? liveIcon;
   const cats = categoriesOf(app);
+  const writeup = writeupOf(app.fullName);
+  const showAds = !!writeup && !!app.license && adsAllowed(app); // ads only beside our own text
 
   // one direct download per platform
   const perPlatform: { p: PlatformId; a: Asset }[] = [];
@@ -142,14 +145,14 @@ export default async function AppPage({ params }: { params: Promise<{ owner: str
           breadcrumbSchema([{ name: "Home", path: "/" }, { name: schemaPlats[0] ? PLATFORMS[schemaPlats[0]].label : "Apps", path: schemaPlats[0] ? `/platform/${schemaPlats[0]}` : "/" }, { name: app.name, path: `/app/${app.owner}/${app.name}` }]),
         ]}
       />
-      {app.license && adsAllowed(app) && <AdSense />}
+      {showAds && <AdSense />}
       <nav className="crumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link><span>/</span><Link href={`/developer/${app.owner}`}>{app.owner}</Link><span>/</span><span className="cur" translate="no">{app.name}</span>
       </nav>
       <div className="detail">
         <div className="col">
           <article className="card hcard o1">
-            <div className="band" style={!icon && platform ? { background: PLATFORM_BG[platform], opacity: 0.35 } : undefined}>{icon && /* eslint-disable-next-line @next/next/no-img-element */ <img src={icon} alt="" />}</div>
+            <div className="band" style={platform ? { background: PLATFORM_BG[platform], opacity: 0.35 } : undefined} />
             <BackButton />
             {isRecent(app.pushedAt) && <span className="badge-up">UPDATED</span>}
             <AppIcon icon={icon} name={app.name} platform={platform} className="big-ic" />
@@ -159,14 +162,16 @@ export default async function AppPage({ params }: { params: Promise<{ owner: str
               {app.homepage && <a href={app.homepage} target="_blank" rel="noreferrer" aria-label="Website"><Icon n="external" /></a>}
             </div>
             <div className="meta">
-              <span><Icon n="star" filled />{compact(app.stars)}</span>
-              <span><Icon n="fork" />{compact(app.forks)}</span>
+              {app.stars > 0 && <span><Icon n="star" filled />{compact(app.stars)}</span>}
+              {app.forks > 0 && <span><Icon n="fork" />{compact(app.forks)}</span>}
               <span><Icon n="clock" />{ago(app.pushedAt)}</span>
             </div>
             <h1><span translate="no">{app.name}</span> <LicenseShield license={app.license} size={24} /></h1>
             <p className="desc">{app.description || "No description provided."}</p>
             <div className="tags">{app.topics.slice(0, 10).map((t) => <Link key={t} href={`/search?q=${t}`} rel="nofollow" prefetch={false}>{t}</Link>)}</div>
           </article>
+
+          {writeup && <AboutApp name={app.name} w={writeup} />}
 
           {shots.length > 0 && (
             <section className="card pad o1 shots" aria-label="Screenshots">
@@ -197,7 +202,7 @@ export default async function AppPage({ params }: { params: Promise<{ owner: str
               <dt>{cats.length > 1 ? "Categories" : "Category"}</dt>
               <dd>{cats.map((c, i) => <span key={c}>{i > 0 && ", "}<Link className="link" href={`/category/${c}`}>{CATEGORIES[c].label}</Link></span>)}</dd>
               <dt>Developer</dt><dd><Link className="link" href={`/developer/${app.owner}`}>{app.owner}</Link></dd>
-              <dt>License</dt><dd>{app.license ? `Free · Open source (${app.license})` : "No license specified"}</dd>
+              <dt>License</dt><dd>{app.license ? `Free · Open source (${app.license})` : "None found"}</dd>
               <dt>Platforms</dt><dd>{platformNames.length ? platformNames.join(", ") : installs.length ? "Command line" : "Source code"}</dd>
               {playId && (<><dt>Package</dt><dd>{playId}</dd></>)}
               {app.language && (<><dt>Language</dt><dd translate="no">{app.language}</dd></>)}
@@ -232,7 +237,7 @@ export default async function AppPage({ params }: { params: Promise<{ owner: str
               </a>
             )}
             {!held && release && <ReleasesModal repo={app.fullName} repoUrl={app.url} />}
-            <div className="safe"><Icon n="shield" size={22} /><span>{app.license ? `Open source · license ${app.license}` : "Public repository · no license file"}</span></div>
+            <div className="safe"><Icon n="shield" size={22} /><span>{app.license ? `Open source · license ${app.license}` : "The code is public, but we found no license file. Without one you may not have the right to reuse or share it. Ask the developer first."}</span></div>
           </section>
 
           <SecurityCard security={security} />
@@ -286,7 +291,7 @@ export default async function AppPage({ params }: { params: Promise<{ owner: str
             </section>
           )}
 
-          {app.license && adsAllowed(app) && <SidebarAd key={app.fullName} />}
+          {showAds && <SidebarAd key={app.fullName} />}
         </aside>
       </div>
     </>

@@ -1,10 +1,11 @@
 import { ensureRuntime } from "@/lib/admin/runtime";
 import type { MetadataRoute } from "next";
 import { SITE } from "@/lib/site";
-import { catalogAll, catalogDate, catalogOwnerList, isBlocked } from "@/lib/catalog";
+import { catalogAll, catalogDate, catalogOwnerList } from "@/lib/catalog";
 import { PLATFORM_ORDER } from "@/lib/platforms";
 import { CATEGORY_ORDER } from "@/lib/categories";
 import { GUIDES } from "@/lib/guides";
+import { writeupOf } from "@/lib/writeups";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await ensureRuntime();
@@ -26,11 +27,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: u("/refund"), changeFrequency: "yearly", priority: 0.2 },
     { url: u("/terms"), changeFrequency: "yearly", priority: 0.2 },
     { url: u("/privacy"), changeFrequency: "yearly", priority: 0.2 },
-    ...SITE.products
-      .filter((r) => !isBlocked(r))
-      .map((r) => ({ url: u(`/app/${r}`), lastModified: built, changeFrequency: "weekly" as const, priority: 0.9 })),
+    // the same rule as the app page's robots tag: only apps with our own write-up
     ...catalogAll()
-      .filter((a) => !SITE.products.some((r) => r.toLowerCase() === a.fullName.toLowerCase()))
+      .filter((a) => writeupOf(a.fullName))
       .map((a) => ({
       url: u(`/app/${a.owner}/${a.name}`),
       lastModified: new Date(a.pushedAt || built),

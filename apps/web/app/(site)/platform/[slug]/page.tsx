@@ -7,7 +7,7 @@ import { breadcrumbSchema, itemListSchema } from "@/lib/seo";
 import { Grid } from "@/components/AppTile";
 import { MoreGrid } from "@/components/MoreGrid";
 import { catalogPlatform } from "@/lib/catalog";
-import { PLATFORMS, PLATFORM_ORDER, isPlatform } from "@/lib/platforms";
+import { appsLabel, PLATFORMS, PLATFORM_ORDER, isPlatform } from "@/lib/platforms";
 
 export const revalidate = 3600; // admin changes show up at once: the admin actions revalidate
 export const dynamicParams = false;
@@ -34,12 +34,11 @@ const GUIDE: Record<string, string[]> = {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   if (!isPlatform(slug)) return {};
-  const label = PLATFORMS[slug].label;
   return {
-    title: `Open-source ${label} apps`,
+    title: `Open-source ${appsLabel(slug)}`,
     description: BLURB[slug],
     alternates: { canonical: `/platform/${slug}` },
-    openGraph: { type: "website", url: `/platform/${slug}`, title: `Open-source ${label} apps`, description: BLURB[slug], images: ["/og.png"] },
+    openGraph: { type: "website", url: `/platform/${slug}`, title: `Open-source ${appsLabel(slug)}`, description: BLURB[slug], images: ["/og.png"] },
   };
 }
 
@@ -50,11 +49,11 @@ export default async function PlatformPage({ params }: { params: Promise<{ slug:
   const apps = catalogPlatform(slug, 2000);
   return (
     <>
-      <JsonLd data={[itemListSchema(`Open-source ${PLATFORMS[slug].label} apps`, apps, `/platform/${slug}`), breadcrumbSchema([{ name: "Home", path: "/" }, { name: PLATFORMS[slug].label, path: `/platform/${slug}` }])]} />
+      <JsonLd data={[itemListSchema(`Open-source ${appsLabel(slug)}`, apps, `/platform/${slug}`), breadcrumbSchema([{ name: "Home", path: "/" }, { name: PLATFORMS[slug].label, path: `/platform/${slug}` }])]} />
       <AdSense />
       <nav className="crumbs"><a href="/">Home</a><span>/</span><span className="cur">{PLATFORMS[slug].label}</span></nav>
       <section className="sec" style={{ marginTop: 24 }}>
-        <div className="sec-h"><h1>{PLATFORMS[slug].label} apps</h1><span style={{ fontSize: 14 }}>{apps.length} apps</span></div>
+        <div className="sec-h"><h1>{appsLabel(slug)}</h1><span style={{ fontSize: 14 }}>{apps.length} apps</span></div>
         <p className="cat-sub">{BLURB[slug]}</p>
         {apps.length ? <MoreGrid apps={apps} platform={slug} /> : <Grid apps={apps} platform={slug} />}
       </section>

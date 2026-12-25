@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AppIcon } from "@/components/AppIcon";
 import { saveDetails, toggleFeatured, toggleHidden } from "../../actions";
-import { catalogEverything, categoriesOf, categoryOverride, isBlocked, isFeatured, isHidden } from "@/lib/catalog";
+import { catalogEverything, categoriesOf, categoryOverride, isBlocked, isFeatured, isHidden, PICK_MIN_STARS, pickReady } from "@/lib/catalog";
 import { CATEGORIES, CATEGORY_ORDER, MAX_CATEGORIES, autoCategories, isCategory } from "@/lib/categories";
 import { ensureRuntime, runtime } from "@/lib/admin/runtime";
 import { appPlatform } from "@/lib/icon";
@@ -69,7 +69,7 @@ export default async function AppsAdmin({ searchParams }: { searchParams: Promis
                 <Link href={`/app/${a.owner}/${a.name}`} target="_blank" className="adm-name">{a.fullName}</Link>
                 <span className="adm-sub">★ {compact(a.stars)} · {Object.keys(a.downloads ?? {}).map((p) => PLATFORMS[p as keyof typeof PLATFORMS]?.label).filter(Boolean).join(", ") || "no installers"}{a.license ? ` · ${a.license}` : " · no license"} · {cats.map((c) => CATEGORIES[c].label).join(", ")}</span>
                 <span className="adm-badges">
-                  {featured && <i className="ok">Featured</i>}
+                  {featured && (pickReady(a) ? <i className="ok">Featured</i> : <i className="warn">Featured, not promoted: needs a license, a release and {PICK_MIN_STARS} stars</i>)}
                   {hidden && <i className="warn">Hidden</i>}
                   {blocked && <i className="bad">Blocked</i>}
                   {extras.has(a.fullName) && <i>Manual</i>}

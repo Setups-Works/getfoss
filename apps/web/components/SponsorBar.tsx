@@ -16,8 +16,7 @@ export function SponsorBar() {
   return (
     <aside className="sponsor-bar" aria-label="Sponsor GetFoss">
       <Link href="/sponsor">
-        <em>Urgent</em>
-        <span>Our free server limit is almost used up. The site may go offline soon.</span>
+        <span>GetFoss is free for everyone. Sponsors help pay for the server.</span>
         <b><Icon n="heart" filled size={14} />Sponsor</b>
       </Link>
       <button type="button" onClick={close} aria-label="Close"><Icon n="close" size={18} /></button>
